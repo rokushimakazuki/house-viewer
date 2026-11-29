@@ -92,6 +92,13 @@
     <button data-f="flat">なし 2.4m</button>
   </div>
 
+  <div class="lbl">玄関まわりの間取り</div>
+  <div class="row" id="plans">
+    <button data-plan="">11/27（今）</button>
+    <button data-plan="1129">11/29 案（家族用シューズクローク）</button>
+  </div>
+  <p class="sub" id="plannote" style="margin:4px 0 0"></p>
+
   <div class="lbl">リビングの大きい窓の高さ（床から上端まで・仮の窓）</div>
   <div class="row" id="hts">
     <button data-h="20">2.0m</button>
@@ -239,9 +246,15 @@ const VOID_CEIL = { full: 5.4, half: 3.9, flat: 2.4 };   // 吹抜けの天井�
 const VOID_NAME = { full: '吹抜け通常', half: 'ハーフ吹抜け', flat: '吹抜けなし' };
 const VOID_NEXT = { full: 'half', half: 'flat', flat: 'full' };
 
-const VARS = ['U'];   // 11/20 プランだけ
-const state = { v: 'U', f: 'flat', h: '22', start: 'out', stakeMode: false, stakeStep: 0, help: true };
+const P1129 = new URLSearchParams(location.search).get('plan') === '1129';   // 11/29 の玄関まわり案（?plan=1129）
+const VARS = [P1129 ? 'U1129' : 'U'];   // 11/20 プラン（玄関まわりは 11/27 か 11/29 案）
+const state = { v: VARS[0], f: 'flat', h: '22', start: 'out', stakeMode: false, stakeStep: 0, help: true };
 const $ = (s) => document.querySelector(s);
+document.querySelectorAll('#plans button').forEach((b) => {
+  b.classList.toggle('on', (b.dataset.plan === '1129') === P1129);
+  b.onclick = () => { if ((b.dataset.plan === '1129') !== P1129) location.search = b.dataset.plan ? '?plan=1129' : ''; };
+});
+if (P1129) $('#plannote').textContent = '11/29 案：ホールの西半分を家族用シューズクローク（土間）にし、奥で上がると手洗い（西の壁・鏡は東向き）。トイレは今の収納(2)の場所。ポーチと玄関は東へ広げてホールの線にそろえ、今のシューズクロークはダイニング側に扉を付けた壁の収納。ベビーカーの置き場・収納の中身は仮。';
 const msg = (t) => { $('#msg').textContent = t; };
 
 // ---- three.js ----
@@ -548,7 +561,7 @@ async function showCurrent() {
 showCurrent().then(async () => {
   loadFurniture();
   // 残りの組み合わせを裏で読んでおく（切り替えを速くする）
-  (async () => { for (const h of ['20', '22', '24']) await loadModel('U_' + h).catch(() => {}); })();
+  (async () => { for (const h of ['20', '22', '24']) await loadModel(VARS[0] + '_' + h).catch(() => {}); })();
   const ar = navigator.xr && await navigator.xr.isSessionSupported('immersive-ar').catch(() => false);
   const vr = navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(() => false);
   $('#ar').disabled = !ar; $('#vr').disabled = !vr;
@@ -821,7 +834,7 @@ const VPS = {
   kitchen: { name: 'キッチンからリビングを見る',     p: [2.522, -2.895], d: [-0.5, 1.5],  pitch: 10,  fl: '1' },
   stair1:  { name: '階段の上り口（見上げる）',       p: [-2.047, -0.895], d: [0, 1],       pitch: 25,  fl: '1' },
   washitsu:{ name: '和室（小上がり）',               p: [-0.228, 0.905], d: [1, 0],       pitch: 15,  fl: 'w' },
-  hall1:   { name: '玄関ホール',                     p: [-3.678, -1.095], d: [0.3, 1],     pitch: 0,   fl: '1' },
+  hall1:   { name: '玄関ホール',                     p: P1129 ? [-2.9575, -1.095] : [-3.678, -1.095], d: [0.3, 1],     pitch: 0,   fl: '1' },
   hall2:   { name: '2階 廊下（階段を見下ろす）',     p: [-2.958, 0.205], d: [1, 0.6],     pitch: -20, fl: '2' },
   corr:    { name: '2階 廊下の東の端（ロフトの下）', p: [1.623, -0.915], d: [0, 1],       pitch: 20,  fl: '2' },
   y3:      { name: '2階 洋室3',                      p: [2.223, -0.895], d: [1, -1],      pitch: 0,   fl: '2' },
@@ -863,7 +876,7 @@ async function updateSee() {
 function label() {
   const dh = camera.position.y - eyeY();   // 2本指で上下に動かした分
   const hs = Math.abs(dh) < 0.05 ? (seated() ? '座った目線' : '立った目線') : '目の高さ 床から' + (camera.position.y - vpFloor(VPS[inside.vp])).toFixed(1) + 'm';
-  $('#vpname').textContent = VPS[inside.vp].name + '・' + hs + '・11/27 プラン・リビング窓' + (state.h / 10).toFixed(1) + 'm';
+  $('#vpname').textContent = VPS[inside.vp].name + '・' + hs + (P1129 ? '・11/29 案' : '・11/27 プラン') + '・リビング窓' + (state.h / 10).toFixed(1) + 'm';
 }
 // 比較画像の立ち位置
 const SHEET_VPS = ['sofa', 'dining', 'garden', 'nbr_g', 'nbr_2f', 'road_w'];
