@@ -50,8 +50,8 @@ const P1129 = new URLSearchParams(location.search).get('plan') === '1129';   // 
 if (P1129) {
   const R = (id) => ROOMS.find((r) => r.id === id);
   R('porch').r = [[0, 0, 227.5, 136.5]]; R('genkan').r = [[0, 136.5, 227.5, 227.5]];
-  Object.assign(R('shoecl'), { name: '家族用シューズクローク', r: [[0, 227.5, 136.5, 455]] });
-  Object.assign(R('hall'), { name: 'ホール', r: [[136.5, 227.5, 227.5, 640]] });
+  Object.assign(R('shoecl'), { name: '家族用シューズクローク', r: [[0, 227.5, 105, 265], [0, 265, 136.5, 455]] });
+  Object.assign(R('hall'), { name: 'ホール', r: [[105, 227.5, 227.5, 265], [136.5, 265, 227.5, 640]] });
   R('toil1').r = [[0, 546, 136.5, 637]];
   ROOMS.splice(ROOMS.indexOf(R('toil1')), 0, { id: 'tearai', name: '手洗い', fl: 1, r: [[0, 455, 136.5, 546]], area: '手洗い' });
 }

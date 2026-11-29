@@ -40,12 +40,12 @@ const E = `road-porch_o porch_o-porch bike-porch_o bike-road porch-genkan genkan
 const P1129 = new URLSearchParams(location.search).get('plan') === '1129';   // 11/29 の玄関まわり案（?plan=1129）
 if (P1129) {   // 11/29 の玄関まわり案：家族用シューズクローク → 框で上がる → 手洗い → ホール
   Object.assign(N, {
-    porch: [110, 70, -0.35, 'ポーチ'], genkan: [110, 185, -0.12, '玄関'], shoecl: [75, 330, -0.12, 'シューズクローク'],
+    porch: [110, 70, -0.35, 'ポーチ'], genkan: [100, 185, -0.12, '玄関'], shoecl: [70, 330, -0.12, 'シューズクローク'], sc_s: [100, 425, -0.12, 'シューズクローク'],
     hall_n: [182, 285, 0, 'ホール'], hall_m: [182, 390, 0, 'ホール'], tearai: [62, 500, 0, '手洗い'], hall_s: [182, 500, 0, 'ホール'],
     toil1_d: [175, 591, 0, '1階トイレの前'], toil1: [75, 591, 0, '1階トイレ'], under: [190, 612, 0, '階段下'],
   });
   for (let i = E.length - 1; i >= 0; i--) if (E[i].join('-') === 'hall_m-tearai') E.splice(i, 1);
-  E.push(['shoecl', 'tearai'], ['tearai', 'hall_s']);
+  E.push(['shoecl', 'sc_s'], ['sc_s', 'tearai'], ['sc_s', 'hall_m'], ['tearai', 'hall_s']);   // 框は L 字（南の y=455 と東の x=136.5）
 }
 const STAIR = new Set(['stair_b', 's8', 'w1', 'w2', 's13', 'top']);
 const SMALL = { toil1: '1階トイレ', toil2: '2階トイレ', senmen: '2階の洗面所', datsui: '脱衣所', bath: '浴室', tearai: '1階の手洗い', genkan: '玄関', shoecl: 'シューズクローク' };

@@ -459,8 +459,8 @@ if (P1129) {   // 11/29 の玄関まわり案。決まっていない所は【�
   UNITS.unshift(
     Object.assign({}, old.shoe, { name: '家族用シューズクロークの棚（西の壁）', r: [8, 262, 38, 450], f: 'E',
       note: '【仮】西の壁に奥行30cm・長さ約1.9m・7段（11/27 の棚は約2.1m）' }),
-    Object.assign({}, old.stroller, { r: [96, 300, 131, 400], f: 'W', note: '【仮】置き場は未定。たたんで東の壁ぞいに置くと、棚との間の通り道は約55cm' }),
-    Object.assign({}, old.balls, { r: [96, 405, 131, 448], f: 'W', note: '【仮】かごに入れて置く' }),
+    Object.assign({}, old.stroller, { r: [96, 300, 131, 385], f: 'W', note: '【仮】置き場は未定。たたんで家族用シューズクロークの東の壁ぞいに置くと、棚との間の通り道は約58cm' }),
+    Object.assign({}, old.balls, { r: [42, 418, 80, 450], f: 'E', note: '【仮】家族用シューズクロークの奥（框の手前）にかごで置く' }),
     { id: 'closet_a', name: '壁の収納（北の扉）', lv: '1', r: [233, 5, 313, 112], h: [0, 2.2], f: 'E', kind: 'shelf', col: 0x6b8f5e, sd: 0.6,
       b: old.store2.b, it: old.store2.it, door: { type: 'leaf', x: 318.5, y0: 14, y1: 113, h0: 0, h1: 2.2, sync: 'door' },
       note: '【仮】今の収納(2)の物をここへ。扉はダイニング側。中の奥行は約80cm' },
