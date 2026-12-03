@@ -601,6 +601,19 @@ function pick(cx, cy) {
   }
   return null;
 }
+// 測るモード用：タップした所の一番手前の面の点（世界座標）。ガラス・名札・測った線は通り抜ける
+function pickPoint(cx, cy) {
+  const d = window._dbg; if (!d) return null;
+  const r = d.renderer.domElement.getBoundingClientRect();
+  ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  d.camera.updateMatrixWorld(); ray.setFromCamera(ndc, d.camera); ray.firstHitOnly = false;
+  for (const h of ray.intersectObject(d.rig, true)) {
+    if (!h.object.isMesh || h.object.userData.measure || !visibleChain(h.object)) continue;
+    const m = h.object.material; if (m && (m.name === 'glass' || (m.transparent && m.opacity < 0.3))) continue;
+    return h.point.clone();
+  }
+  return null;
+}
 {
   const cv = () => window._dbg && window._dbg.renderer.domElement;
   let t0 = null, touches = 0;
@@ -612,6 +625,7 @@ function pick(cx, cy) {
       touches = Math.max(0, touches - 1);
       if (!t0 || e.type !== 'pointerup' || performance.now() - t0.t > 400) { t0 = null; return; }
       t0 = null;
+      if (window._measure && window._measure.on) { const p = pickPoint(e.clientX, e.clientY); if (p) window._measure.tap(p); return; }   // 測るモード（u.html）
       if (window._sim && window._sim.isOpen && window._sim.isOpen()) return;   // 暮らしの動きを見ている間は、色選び・収納の板を出さない
       const hit = pick(e.clientX, e.clientY);
       const st = window._store;

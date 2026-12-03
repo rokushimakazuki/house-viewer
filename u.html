@@ -41,6 +41,9 @@
   body.inside #updn { display:flex; }
   #updn button { width:52px; height:52px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--card); backdrop-filter:blur(6px); color:var(--fg, #fff); font-size:13px; line-height:1.1; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
   #updn button:active { background:var(--accent); }
+  #measb { position:fixed; right:12px; bottom:max(84px, calc(env(safe-area-inset-bottom, 0px) + 84px)); z-index:40; width:52px; height:52px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--card); backdrop-filter:blur(6px); color:var(--fg, #fff); font-size:13px; line-height:1.1; user-select:none; -webkit-user-select:none; }
+  #measb.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  #meastip { position:fixed; left:50%; top:max(10px, env(safe-area-inset-top, 0px)); transform:translateX(-50%); z-index:41; display:none; max-width:calc(100% - 24px); padding:8px 14px; border-radius:12px; background:rgba(20,22,24,0.88); color:#fff; font-size:14px; line-height:1.5; text-align:center; pointer-events:none; }
   #bar .sunrow { flex:1; min-width:0; }
   #bar .sunrow select { flex:0 0 auto; }
   #bar button { padding:9px 11px; font-size:14px; }
@@ -184,6 +187,8 @@
 <button id="show">操作パネル</button>
 <div id="vpname"></div>
 <div id="updn"><button id="upb" title="押している間 上へ">▲<br>上へ</button><button id="dnb" title="押している間 下へ">▼<br>下へ</button></div>
+<button id="measb" title="2点をタップして長さを測る">測る</button>
+<div id="meastip"></div>
 <div id="bar">
   <button id="barmin" title="操作をたたむ">▼ たたむ</button>
   <div class="row">
@@ -1024,6 +1029,26 @@ renderer.domElement.addEventListener('pointercancel', endDrag);
 renderer.domElement.addEventListener('wheel', (e) => { if (inside.on) { e.preventDefault(); if (e.shiftKey) rise(-Math.sign(e.deltaY || e.deltaX) * 0.2); else walk(-Math.sign(e.deltaY) * 0.3); } }, { passive: false });   // Shift＋ホイール＝上下
 
 // ▲▼ 押している間だけ進む／下がる
+// 測る：オンの間は、タップした2点の間の長さを出す（色選び・収納の板は出さない）。3回目のタップで消して新しく始める（12/4）
+{
+  const mb = $('#measb'), tip = $('#meastip');
+  const showTip = (t) => { tip.textContent = t; tip.style.display = t ? 'block' : 'none'; };
+  const cm = (m) => Math.round(m * 100).toLocaleString() + 'cm';
+  window._measure = {
+    on: false,
+    tap(worldPoint) {
+      const r = ext && ext.measureAt ? ext.measureAt(worldPoint) : null; if (!r) return;
+      if (r.step === 1) showTip('2点目をタップ');
+      else showTip(`長さ ${r.L.toFixed(2)}m（${cm(r.L)}）・水平 ${cm(r.dh)}・高さの差 ${cm(r.dv)}　／　もう一度タップで測り直し`);
+    },
+  };
+  mb.addEventListener('click', () => {
+    const on = !window._measure.on; window._measure.on = on;
+    mb.classList.toggle('on', on); mb.innerHTML = on ? '測る<br>中' : '測る';
+    if (ext && ext.clearMeasure) ext.clearMeasure();
+    showTip(on ? '測りたい1点目をタップ（色選び・収納はお休み）' : '');
+  });
+}
 // 上へ／下へ：押している間だけ上下に動く（11/27）
 for (const [id, dir] of [['#upb', 1], ['#dnb', -1]]) {
   const b = $(id);

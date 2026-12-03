@@ -361,26 +361,38 @@ export function initExtras(ctx) {
     ring.material.color.set(teleportHeld ? 0x6fe39a : 0xffb27a);
     if (hit) { ring.visible = true; ring.position.copy(hit.point).add(new THREE.Vector3(0, 0.01, 0)); } else ring.visible = false;
   };
-  function labelSprite(text) {
+  function labelSprite(text, screen) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 96;
     const g = c.getContext('2d'); g.fillStyle = 'rgba(20,22,24,0.85)'; g.beginPath(); g.roundRect(0, 0, 256, 96, 20); g.fill();
     g.fillStyle = '#fff'; g.font = 'bold 56px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 50);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false })); s.scale.set(0.24, 0.09, 1); s.renderOrder = 999; return s;
+    // screen＝スマホ・パソコン：離れて見ても読めるように、画面の上の大きさを一定にする
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, sizeAttenuation: !screen }));
+    if (screen) s.scale.set(0.4, 0.15, 1); else s.scale.set(0.24, 0.09, 1);
+    s.renderOrder = 999; return s;
   }
   // 右トリガー：1回目＝始点、2回目＝終点（長さを表示）、3回目＝消して新しく始める
+  // 点（世界座標）を受け取って測る。1回目＝始点、2回目＝終点（長さ）、3回目＝消して新しく始める
+  // 戻り値：始点だけなら { step: 1 }、終点なら { step: 2, L, dh, dv }（全体・水平・高さの差、m）
+  function measureAt(worldPoint, screen) {
+    rig.updateMatrixWorld(true);
+    const p = rig.worldToLocal(worldPoint.clone());
+    const r = screen ? 0.025 : 0.015;
+    const dot = (v) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffb27a, depthTest: false })); m.renderOrder = 998; m.position.copy(v); m.userData.measure = true; return m; };
+    if (!mA || mLabel) { measure.clear(); mA = p; mLabel = null; measure.add(dot(p)); return { step: 1 }; }
+    const L = mA.distanceTo(p), dv = Math.abs(p.y - mA.y), dh = Math.hypot(p.x - mA.x, p.z - mA.z);
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([mA, p]), new THREE.LineBasicMaterial({ color: 0xffb27a, depthTest: false })); line.renderOrder = 998;
+    mLabel = labelSprite(L.toFixed(2) + ' m', screen); mLabel.position.copy(mA).add(p).multiplyScalar(0.5).add(new THREE.Vector3(0, screen ? 0 : 0.08, 0));
+    measure.add(dot(p), line, mLabel);
+    return { step: 2, L, dh, dv };
+  }
   ext.measureClick = () => {
     const hit = xr.aimHit; if (!hit) return null;
-    rig.updateMatrixWorld(true);
-    const p = rig.worldToLocal(hit.point.clone());
-    const dot = (v) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.015, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffb27a, depthTest: false })); m.renderOrder = 998; m.position.copy(v); return m; };
-    if (!mA || mLabel) { measure.clear(); mA = p; mLabel = null; measure.add(dot(p)); return null; }
-    const L = mA.distanceTo(p);
-    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([mA, p]), new THREE.LineBasicMaterial({ color: 0xffb27a, depthTest: false })); line.renderOrder = 998;
-    mLabel = labelSprite(L.toFixed(2) + ' m'); mLabel.position.copy(mA).add(p).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.08, 0));
-    measure.add(dot(p), line, mLabel);
-    return L;
+    const m = measureAt(hit.point, false);
+    return m.step === 2 ? m.L : null;
   };
+  ext.measureAt = (worldPoint) => measureAt(worldPoint, true);
+  ext.measureGroup = measure;
   ext.clearMeasure = () => { measure.clear(); mA = null; mLabel = null; };
   // 右グリップを離したところへ移動。指した面が足元（現実の床）に来るようにする
   ext.teleport = (headPos) => {
