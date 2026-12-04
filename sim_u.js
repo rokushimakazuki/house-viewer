@@ -247,6 +247,7 @@ const css = `
 #simbox.min .simbody,#simbox.min .simttl{display:none}
 #simbox .simhead{display:flex;align-items:center;gap:4px}
 #simbox .simhead button{min-width:44px;min-height:40px;font-size:15px}
+#simbox #simx{background:#e86a33;border-color:#e86a33;color:#fff;font-weight:700;white-space:nowrap;padding:0 10px}
 #simbox button,#simbox select,#simbox summary{touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,255,255,.2)}
 #simbox button,#simbox select{font:inherit;font-size:13px;border-radius:8px;border:1px solid #555;background:#2c3035;color:#fff;padding:5px 9px;margin:2px 2px}
 #simbox summary{cursor:pointer;padding:4px 0}
@@ -274,7 +275,7 @@ function build() {
   document.head.append(el(`<style>${css}</style>`));
   // 上の1行（時計・再生・たたむ・閉じる）はたたんでも残す。たたむと、この1行だけの小さな板になる
   const box = el(`<div id="simbox"><div class="simhead"><b class="simttl" style="font-size:13px">暮らしの動き</b><span class="clock" id="simclk">6:00</span>
-    <button id="simplay" aria-label="再生">▶</button><span style="flex:1"></span><button id="simmin">たたむ</button><button id="simx" aria-label="閉じる">✕</button></div>
+    <button id="simplay" aria-label="再生">▶</button><span style="flex:1"></span><button id="simmin">たたむ</button><button id="simx" title="暮らしの動きを終えて、自分で動かす見方に戻る">✕ 終わる</button></div>
   <div class="simbody">
     <div><select id="simsc" aria-label="シーン">${SCENES.map((x) => `<option value="${x.id}">${x.name}</option>`).join('')}</select><select id="simspd"><option value="10">10倍</option><option value="30">30倍</option><option value="60" selected>60倍</option><option value="120">120倍</option></select>
       <select id="simssn" aria-label="季節"><option value="12-22">冬至（12/22）</option><option value="3-20">春分（3/20）</option><option value="6-21">夏至（6/21）</option><option value="9-23">秋分（9/23）</option><option value="today">今日</option></select></div>
@@ -782,11 +783,16 @@ function loop() {
 }
 function open() {
   if (!state && !build()) return;
+  if (state.box.style.display !== 'block') {   // 開く前の見方（外から／中から・カメラの位置）を覚えておき、終わったら戻す（12/4）
+    const d = state.d, o = d.orbit;
+    state.cam0 = { inside: !!d.inside.on, pos: d.camera.position.clone(), tgt: o ? o.target.clone() : null, yaw: d.inside.yaw, pitch: d.inside.pitch, vp: d.inside.vp };
+  }
   state.box.style.display = 'block'; state.root.visible = true;
   const ui = document.getElementById('ui'); if (ui) { state.uiDisp = ui.style.display; ui.style.display = 'none'; }   // スマホで重ならないように、説明の板は隠す
   window._design && window._design.closePop && window._design.closePop(); window._store && window._store.closePop && window._store.closePop();   // 下に出ている色選び・収納の板は閉じる
   if (!state.P) loadScene('am'); else { applyView(true); sunSync(true); }
   if (!state.indRun) { state.indRun = true; requestAnimationFrame(indLoop); }
+  labelBtns();
 }
 function close() {
   if (state.view === 'eye') { state.view = 'auto'; for (const b of state.box.querySelectorAll('[data-view]')) b.classList.toggle('on', b.dataset.view === 'auto'); }
@@ -794,14 +800,39 @@ function close() {
   if (state.tags) for (const t of state.tags) t.style.display = 'none';
   const ui = document.getElementById('ui'); if (ui && !state.d.inside.on) ui.style.display = state.uiDisp || '';
   state.play = false; sunRestore(); state.box.style.display = 'none'; state.root.visible = false; state.ind.style.display = 'none'; state.d.renderer.clippingPlanes = []; lastFloor = null; state.d.applySun && state.d.applySun(); inval();   // 日の当たる床の面積は閉じてから計算し直す
+  restoreCam();
+  labelBtns();
 }
+// 終わったら、自分で動かす見方に戻す（12/4）
+// ・上から見ていたとき：開く前の見方（外から＝その位置、中から＝その立ち位置と向き）へ戻す
+// ・「中から」「目線で歩く」で終えたとき：その場所のまま、中から自分で歩ける状態にする（下の操作も出す）
+function restoreCam() {
+  const d = state.d, c = state.cam0, ui = document.getElementById('ui'), bar = document.getElementById('bar');
+  if (d.inside.on) { if (bar) bar.style.display = 'block'; if (ui) ui.style.display = 'none'; return; }
+  if (c && c.inside) {
+    d.enterInside();
+    if (d.goVP && c.vp != null) d.goVP(c.vp);
+    d.camera.position.copy(c.pos); d.inside.yaw = c.yaw; d.inside.pitch = c.pitch;
+  } else if (d.orbit) {
+    if (c) { d.camera.position.copy(c.pos); if (c.tgt) d.orbit.target.copy(c.tgt); } else { d.camera.position.set(6, 9, 22); d.orbit.target.set(0, 2.5, 0); }
+    d.orbit.enabled = true; d.orbit.update();
+    if (ui) ui.style.display = state.uiDisp || '';
+  }
+  d.drawHud && d.drawHud(); inval();
+}
+// 開いている間は、入口のボタンを「終わる」に変える
+function labelBtns() {
+  const on = !!state && state.box.style.display !== 'none';
+  for (const b of document.querySelectorAll('.simopen')) { b.textContent = on ? b.dataset.on : b.dataset.label; b.classList.toggle('on', on); }
+}
+function toggle() { if (state && state.box.style.display !== 'none') close(); else open(); }
 // ボタンを置く（外から見るときの左の板と、中から見るときの下の操作）
 function addButtons() {
   const ui = document.getElementById('ui'), bar = document.querySelector('#bar #exit');
   if (!ui || !bar) return setTimeout(addButtons, 500);
   const b1 = document.createElement('button'); b1.textContent = '暮らしの動き（朝・夜）'; b1.style.cssText = 'margin:6px 0;font-weight:600';
-  b1.onclick = open; const sub = ui.querySelector('p.sub'); (sub ? sub.parentNode.insertBefore(b1, sub.nextSibling) : ui.prepend(b1));
-  const b2 = document.createElement('button'); b2.textContent = '暮らしの動き'; b2.onclick = open; bar.parentNode.insertBefore(b2, bar);
+  b1.className = 'simopen'; b1.dataset.label = b1.textContent; b1.dataset.on = '✕ 暮らしの動きを終わる（自分で動かす）'; b1.onclick = toggle; const sub = ui.querySelector('p.sub'); (sub ? sub.parentNode.insertBefore(b1, sub.nextSibling) : ui.prepend(b1));
+  const b2 = document.createElement('button'); b2.textContent = '暮らしの動き'; b2.className = 'simopen'; b2.dataset.label = b2.textContent; b2.dataset.on = '✕ 終わる'; b2.onclick = toggle; bar.parentNode.insertBefore(b2, bar);
 }
 addButtons();
 (function hook() { const d = window._dbg; if (d && d.setRenderHook) d.setRenderHook(() => splitRender()); else setTimeout(hook, 300); })();
