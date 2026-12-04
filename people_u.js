@@ -48,8 +48,10 @@ function build(p) {
   const head = new THREE.Group(); head.position.y = D.neck; neck.add(head); J.head = head;
   const hm = mesh(new THREE.SphereGeometry(0.5, 20, 14), skin); hm.scale.set(D.hw, D.head, D.hd); hm.position.set(0, D.head * 0.5, D.head * 0.03); head.add(hm);
   // 髪（長い髪は後ろへ長く）。顔は出す
+  // 傾けるのは形（球）の方で、縦長の頭の形には合わせたまま。物ごと傾けると縦長の髪が後ろへ倒れ、頭のてっぺんの前が出てしまう（12/4）
   const long = p.long, hg = new THREE.SphereGeometry(0.5, 20, 12, 0, 2 * PI, 0, PI * (long ? 0.64 : 0.52));
-  const hc = mesh(hg, hair); hc.scale.set(D.hw * 1.07, D.head * 1.04, D.hd * 1.07); hc.position.copy(hm.position); hc.rotation.x = long ? -0.95 : -0.5; head.add(hc);
+  hg.rotateX(long ? -0.95 : -0.5);
+  const hc = mesh(hg, hair); hc.scale.set(D.hw * 1.07, D.head * 1.05, D.hd * 1.07); hc.position.copy(hm.position); head.add(hc);
   for (const s of [1, -1]) { const e = mesh(new THREE.SphereGeometry(D.head * 0.035, 8, 6), mat(0x202020, 0.4)); e.position.set(s * D.hw * 0.2, D.head * 0.56, D.head * 0.03 + D.hd * 0.47); head.add(e); }
   const nose = mesh(new THREE.SphereGeometry(D.head * 0.045, 8, 6), skin); nose.position.set(0, D.head * 0.45, D.head * 0.03 + D.hd * 0.5); head.add(nose);
   const eye = new THREE.Object3D(); eye.position.set(0, D.head * 0.56, D.head * 0.03 + D.hd * 0.45); head.add(eye); J.eye = eye;
