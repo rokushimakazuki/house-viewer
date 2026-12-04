@@ -136,13 +136,13 @@ function pose(J, name, o = {}) {
 }
 
 // ---------------- 家族・来客 ----------------
-// 父・母の身長は画面で変えられる（はじめは 172・160cm＝仮）。子どもは平均くらい（厚労省・文科省の発育の統計の目安）
+// 父・母の身長は画面で変えられる（はじめは 165・155cm＝本人に聞いた値 12/4）。子どもは平均くらい（厚労省・文科省の発育の統計の目安）
 const AGE = {
   move: { label: '引っ越しの頃（2027）', k1: { age: 5, H: 108 }, k2: { age: 3, H: 93 }, k3: { age: 0.5, H: 67, name: '赤ちゃん' } },
   y5: { label: '5年後（2032）', k1: { age: 10, H: 138 }, k2: { age: 8, H: 126 }, k3: { age: 5, H: 109, name: '3人目' } },
 };
-let parentH = { papa: 172, mama: 160 };
-try { const s = JSON.parse(localStorage.getItem('ppl_h_u') || 'null'); if (s && s.papa > 100 && s.mama > 100) parentH = s; } catch (e) { /* 使えないときは仮の値 */ }
+let parentH = { papa: 165, mama: 155 };
+try { const s = JSON.parse(localStorage.getItem('ppl_h_u2') || 'null'); if (s && s.papa > 100 && s.mama > 100) parentH = s; } catch (e) { /* 使えないときは仮の値 */ }
 function person(id, mode) {
   const A = AGE[mode];
   switch (id) {
@@ -535,7 +535,7 @@ function buildUI() {
   dm.onchange = () => { st.dims = dm.checked; save(); const g = st.root && st.root.getObjectByName('pplDims'); if (g) g.visible = st.dims; inval(); };
   const hp = sec.querySelector('#pplhp'), hm = sec.querySelector('#pplhm');
   hp.value = parentH.papa; hm.value = parentH.mama;
-  const onH = () => { const a = +hp.value, b = +hm.value; if (a >= 120 && a <= 210 && b >= 120 && b <= 210) { parentH = { papa: a, mama: b }; try { localStorage.setItem('ppl_h_u', JSON.stringify(parentH)); } catch (e) { /* なくてもよい */ } set(st.scene ? st.scene.id : null); } };
+  const onH = () => { const a = +hp.value, b = +hm.value; if (a >= 120 && a <= 210 && b >= 120 && b <= 210) { parentH = { papa: a, mama: b }; try { localStorage.setItem('ppl_h_u2', JSON.stringify(parentH)); } catch (e) { /* なくてもよい */ } set(st.scene ? st.scene.id : null); } };
   hp.onchange = onH; hm.onchange = onH;
   sec.querySelector('#pplgo').onclick = viewScene;
   // 中から見る（下の板）：場面と目線を選ぶ

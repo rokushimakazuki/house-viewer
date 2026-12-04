@@ -68,8 +68,8 @@ function route(a, b) {   // いちばん短い道（ダイクストラ）
 // 時間割の1行：[出発する時刻, 行き先, していること, いっしょに動く組（同じ組なら同じ部屋にいても混雑にしない）]
 // 行き先 'mom' は「お母さんに抱っこ」
 const PEOPLE = [
-  { id: 'papa', name: '父（31）', col: 0x3f6fb0, h: 1.72, v: 1.15 },
-  { id: 'mama', name: '母（32）', col: 0xd05a5a, h: 1.60, v: 1.1 },
+  { id: 'papa', name: '父（31）', col: 0x3f6fb0, h: 1.65, v: 1.15 },
+  { id: 'mama', name: '母（32）', col: 0xd05a5a, h: 1.55, v: 1.1 },
   { id: 'k1', name: '息子（4）', col: 0xe89a20, h: 1.03, v: 0.85 },
   { id: 'k2', name: '娘（2）', col: 0x4aa060, h: 0.86, v: 0.7 },
   { id: 'baby', name: '赤ちゃん（0）', col: 0xe880b0, h: 0.6, v: 1.1, baby: true },
