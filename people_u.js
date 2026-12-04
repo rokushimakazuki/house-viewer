@@ -374,7 +374,7 @@ function clearScene() {
   const d = window._dbg;
   if (st.root) { st.root.parent && st.root.parent.remove(st.root); st.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); }
   st.root = null; st.figs = {}; st.sign = null;
-  for (const g of st.hidden) g.visible = true; st.hidden = [];
+  for (const g of st.hidden) g.visible = !g.userData.mvHidden; st.hidden = [];   // 「家具を動かす」で消した物は消したまま
   if (st.sofaWas !== null && window._sofa) { window._sofa.set(st.sofaWas); st.sofaWas = null; }
   if (d) inval();
 }

@@ -527,7 +527,7 @@ function loadFurniture() {
         if (!src[id]) continue;
         const o = src[id].clone(true);
         o.position.set((x - 477.75) / 100, FL1, (y - 409.5) / 100);
-        o.rotation.y = -a + FURN_ROT[id];
+        o.rotation.y = -a + FURN_ROT[id]; o.userData.moveId = id;   // 家具を動かす（move_u.js）
         o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.material.envMapIntensity = 0.45; } });
         furn.add(o);
       }
@@ -1121,5 +1121,6 @@ function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 15
 <script type="module" src="sim_u.js"></script>
 <script type="module" src="light_u.js"></script>
 <script type="module" src="people_u.js"></script>
+<script type="module" src="move_u.js"></script>
 </body>
 </html>

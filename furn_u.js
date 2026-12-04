@@ -183,14 +183,15 @@ function setSofa(on) {
 export function addSimpleFurniture(furn, FL1) {
   const put = (o, x, y, a) => { o.position.set(PX(x), FL1, PZ(y)); o.rotation.y = -a; furn.add(o); };
   // ソファは東（テレビ）を向く。以前のモデルと同じ位置（中心 x=684, y=515）
-  sofaObj = sofa(); put(sofaObj, 684, 515, -Math.PI / 2); sofaObj.visible = false;
+  sofaObj = sofa(); put(sofaObj, 684, 515, -Math.PI / 2); sofaObj.visible = false; sofaObj.userData.moveId = 'sofa';   // moveId：家具を動かす（move_u.js）
   { const note = document.querySelector('#designnote'); if (note) { const b = sofaButton(); b.style.marginTop = '6px'; note.after(b); } }
   { const ds = document.querySelector('#designsel'); if (ds) { const grp = document.createElement('span'); grp.className = 'grp'; grp.append(sofaButton()); ds.parentElement.after(grp); } }
   // ラグ（extras 側で作られる）を見つけたら見た目を替える
   const tryRug = () => { const d = window._dbg; if (!(d && styleRug(d.rig))) setTimeout(tryRug, 500); };
   tryRug();
-  put(table(), 501.5, 212.5, 0);
-  for (const x of [441.5, 501.5, 561.5]) { put(chair(), x, 150, 0); put(chair(), x, 275, Math.PI); }
+  const tb = table(); tb.userData.moveId = 'dtable'; put(tb, 501.5, 212.5, 0);
+  let ci = 0;
+  for (const x of [441.5, 501.5, 561.5]) for (const [y, a] of [[150, 0], [275, Math.PI]]) { const c = chair(); c.userData.moveId = 'chair' + (++ci); put(c, x, y, a); }
   addKitchenDetails(furn, FL1);
   addStorage(furn, FL1);
 }
@@ -649,11 +650,13 @@ if (P1129) for (const f of FIX) {   // 11/29 案：トイレは今の収納(2)�
   if (f[0] === 'toilet' && f[1] === '1') f[3] = 591.5;
   if (f[0] === 'basin2' && f[1] === '1') { f[2] = 30; f[3] = 500.5; }
 }
+let nBed = 0;
 function addFixtures(furn, FL1) {
   const fg = new THREE.Group(); fg.name = 'fixtures';
   for (const [t, lv, x, y, w, d, h, a, o] of FIX) {
     const g = new THREE.Group(); g.position.set(PX(x), FL1 + LV[lv], PZ(y)); g.rotation.y = -a;
     buildModel(t, g, w / 100, d / 100, h / 100, o); bake(g); fg.add(g);
+    if (t === 'bed') g.userData.moveId = 'bed' + (++nBed);   // ベッドは動かせる（move_u.js）
   }
   furn.add(fg);
 }
