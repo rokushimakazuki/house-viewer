@@ -169,7 +169,7 @@
       <tr><td>左スティック</td><td>歩く（家の中・外を移動）</td></tr>
       <tr><td>右スティック 左右</td><td>向きを変える</td></tr>
       <tr><td>右スティック 上下</td><td>家・周りの家・地面をまとめて上げ下げ（床合わせ／手前に倒すと脚立に乗ったのと同じ）。手元に「目の高さ：床から ○m」と窓の上端との差が出る</td></tr>
-      <tr><td>A ボタン</td><td>（このページでは使いません）</td></tr>
+      <tr><td>A ボタン</td><td>暮らしのイメージ（人の場面）を順に切り替え。押すとその場面を見る位置へ移動（最後の次は「なし」）</td></tr>
       <tr><td>B ボタン</td><td>はじめの位置に戻す（今いる場所・向きが基準）</td></tr>
       <tr><td>X ボタン</td><td>敷地合わせモード 入／切（敷地で AR のときに使う）</td></tr>
       <tr><td>右トリガー</td><td>（敷地合わせ中）①南西の角の境界標（画面では緑の印）の中心に右手の先を当てて押す → ②南東の角の境界標（黄色の印）で押す → ③道路の路面に当てて押す＝高さを道路に合わせる（北の私道 GL−150 がおすすめ。X で省略）。①②は水平の位置だけ、高さは③で決まる</td></tr>
@@ -702,9 +702,10 @@ function drawHud() {
   if (line3) fitText(c, line3, 28, 140, 25, tw);
   if (line4) { c.fillStyle = '#ffd2b0'; fitText(c, line4, 28, 174, 25, tw); }
   if (poseKind) drawPose(c, poseKind, 575, 168);
-  c.fillStyle = '#ffe08a'; fitText(c, '日差し ' + sunLabel(), 28, 214, 25, 590);
+  const pplSc = window._people && window._people.current();
+  c.fillStyle = '#ffe08a'; fitText(c, '日差し ' + sunLabel() + (pplSc ? '／人：' + pplSc.name : ''), 28, 214, 25, 590);
   c.fillStyle = '#d9dde0'; c.font = '24px sans-serif';
-  const t = ['左スティック：歩く（押し込み＝季節）', '右スティック：左右＝向き／上下＝家ごと上下（押込＝+1時間）', '左グリップ：リビング窓の高さ　B：はじめの位置へ', '右トリガー：メジャー　右グリップ：狙って離すと移動', 'X：敷地合わせ（①②境界標 ③道路で高さ）入／切　Y：表示を消す'];
+  const t = ['左スティック：歩く（押し込み＝季節）', '右スティック：左右＝向き／上下＝家ごと上下（押込＝+1時間）', '左グリップ：窓の高さ　A：人の場面（次へ）　B：はじめの位置へ', '右トリガー：メジャー　右グリップ：狙って離すと移動', 'X：敷地合わせ（①②境界標 ③道路で高さ）入／切　Y：表示を消す'];
   t.forEach((s, i) => fitText(c, s, 28, 258 + i * 42, 24, 590));
   hudTex.needsUpdate = true;
 }
@@ -816,7 +817,7 @@ renderer.setAnimationLoop((t, frame) => {
         if (edge(0)) { if (state.stakeMode) onTrigger('right'); else ext.measureClick(); }
         teleHeld = !!pressed[1];
         if (was[1] && !pressed[1]) { ext.teleport(head); drawHud(); }                       // 右グリップを離す
-        if (edge(4)) { /* 1通りなので切り替えなし */ }   // A：A通常→B通常→Aハーフ→Bハーフ→Aなし→Bなし
+        if (edge(4)) { if (window._people) window._people.next(); drawHud(); }               // A：暮らしのイメージ（人の場面）を順に切り替え
         if (edge(5)) resetPlacement();                                                        // B
         if (edge(3)) { setHour(sunState.hour >= 17 ? 7 : Math.floor(sunState.hour) + 1); drawHud(); }   // 右スティック押し込み
       }
@@ -1119,5 +1120,6 @@ function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 15
 <script type="module" src="design_u.js"></script>
 <script type="module" src="sim_u.js"></script>
 <script type="module" src="light_u.js"></script>
+<script type="module" src="people_u.js"></script>
 </body>
 </html>

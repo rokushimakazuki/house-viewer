@@ -244,6 +244,7 @@ function tvSelect() {
 }
 setInterval(applyTV, 1500);   // 窓の高さを変えて別のモデルを読み込んだときにも当てる
 window._tv = { setTV, TVS, tvInfo };
+window._sofa = { set: setSofa, get: () => !!(sofaObj && sofaObj.visible) };   // 暮らしのイメージ（people_u.js）でテレビの場面の間だけ出す
 
 // ---- テレビにサンプル映像を映す（11/26）。絵はこのファイルの中で描く（山と湖の風景。雲と光がゆっくり動く） ----
 const SCR_W = 1.218 / 1.23, SCR_H = 0.685 / 0.715;   // 外形に対する画面の割合（55インチの値。どのサイズもほぼ同じ）
