@@ -25,6 +25,79 @@ const load = (k, def) => { try { return JSON.parse(localStorage.getItem(k) || 'n
 let elec = load('elec_u', []), notes = load('note_u', []);
 const vis = load('marks_vis_u', { elec: true, note: true });
 const save = () => { try { localStorage.setItem('elec_u', JSON.stringify(elec)); localStorage.setItem('note_u', JSON.stringify(notes)); localStorage.setItem('marks_vis_u', JSON.stringify(vis)); } catch (e) { /* 保存できなくても置ける */ } };
+
+// ---- 最初から置いておく案（12/5）。一般的な置き方のたたき台で、まだ何も決まっていない【推測】。動かす・消す・足すは自由 ----
+// 位置は 3D の家（11/27 のプランシート）の壁に当てて求めたもの。2階の水回りは 11/27 の配置（トイレは浴室の南・脱衣所は浴室の西）
+// [種類, 高さcm, x, z, 床の高さ fy, 向き ry, nx, nz, 階, 部屋, 壁, メモ]（x・z・fy は家具の置き場 furn の中の m）
+const DEF_VER = 1;
+const DEFAULTS = [
+  // 1階：玄関・ホール・トイレ・書斎
+  ['sw', 110, -3.178, -2.651, 0.47, 0, 0, 1, 1, '玄関', '北の壁', '玄関・ポーチ・ホールの照明（入ってすぐ）'],
+  ['out', 25, -4.698, -1.095, 0.59, 1.5708, 1, 0, 1, 'ホール', '西の壁', 'ホールの掃除機用'],
+  ['high', 100, -2.878, -3.295, 0.59, 1.5708, 1, 0, 1, 'シューズクローク', '西の壁', '電動自転車の電池の充電・靴の乾燥機'],
+  ['sw', 110, -2.449, -0.695, 0.59, 1.5708, 1, 0, 1, 'LDK（ホールからの入口）', '西の壁', 'LDK・階段の照明（ホールから入ってすぐ）'],
+  ['ic', 145, -1.978, -1.766, 0.59, 0, 0, 1, 1, 'LDK（ホールからの入口）', '北の壁', 'インターホンの親機（LDKの入口の横。玄関へすぐ出られる）'],
+  ['out', 40, -4.698, 1.205, 0.59, 1.5708, 1, 0, 1, '1階トイレ', '西の壁', '温水洗浄便座（便器の横）'],
+  ['sw', 110, -3.358, 1.365, 0.59, 1.5708, 1, 0, 1, 'ホール', '西の壁', 'トイレの照明・換気（トイレの外）'],
+  ['high', 85, -4.178, 4.016, 0.59, 3.1416, 0, -1, 1, '書斎', '南の壁', '机の上（パソコン・スタンド）'],
+  ['tv', 25, -3.178, 4.016, 0.59, 3.1416, 0, -1, 1, '書斎', '南の壁', 'LAN（パソコン・プリンター）'],
+  ['sw', 110, -3.478, 2.329, 0.59, 0, 0, 1, 1, '書斎', '北の壁', '書斎の照明（入口の横）'],
+  ['out', 25, -2.582, 2.905, 0.59, -1.5708, -1, 0, 1, '書斎', '東の壁', '書斎の暖房・扇風機など'],
+  // 1階：和室・階段下
+  ['out', 25, -0.278, 2.196, 0.83, 3.1416, 0, -1, 1, '和室', '南の壁', '和室（布団で寝る日の充電・扇風機）'],
+  ['sw', 110, -1.539, 0.905, 0.83, 1.5708, 1, 0, 1, '和室', '西の壁', '和室の照明'],
+  ['tv', 40, -2.449, 1.905, 0.83, 1.5708, 1, 0, 1, '収納(1)（階段下）', '西の壁', '光回線・Wi-Fiルーター（家の真ん中）。ルーターの電源も'],
+  // 1階：LDK
+  ['usb', 25, -1.539, -2.595, 0.59, 1.5708, 1, 0, 1, 'ダイニング', '西の壁', 'ダイニング（スマホの充電・掃除機）'],
+  ['high', 105, 1.623, -4.016, 0.59, 0, 0, 1, 1, 'キッチン', '北の壁', 'カップボードの上（電子レンジ）'],
+  ['high', 105, 2.522, -4.016, 0.59, 0, 0, 1, 1, 'キッチン', '北の壁', 'カップボードの上（炊飯器・ポット）'],
+  ['high', 105, 3.422, -4.016, 0.59, 0, 0, 1, 1, 'キッチン', '北の壁', 'カップボードの上（トースター・コーヒー）'],
+  ['high', 195, 4.698, -2.095, 0.59, -1.5708, -1, 0, 1, 'キッチン', '東の壁', '冷蔵庫の専用（冷蔵庫の上・目線より上）'],
+  ['out', 80, 1.169, -1.745, 0.59, -1.5708, -1, 0, 1, 'ダイニング', 'キッチンの端（ダイニング側）', 'ホットプレート用（テーブルの天板より少し上）'],
+  ['tv', 25, 4.578, 0.805, 0.59, -1.5708, -1, 0, 1, 'リビング', '東の壁', 'テレビ・レコーダー（アンテナ・LAN）'],
+  ['out', 25, 4.578, 1.305, 0.59, -1.5708, -1, 0, 1, 'リビング', '東の壁', 'テレビまわり（ゲーム機など）'],
+  ['usb', 25, 1.323, 2.196, 0.59, 3.1416, 0, -1, 1, 'リビング', '南の壁', 'ソファの横（スマホの充電）'],
+  ['out', 25, 4.572, 2.196, 0.59, 3.1416, 0, -1, 1, 'リビング', '南の壁', 'リビング（掃除機・季節の家電）'],
+  ['ac', 210, 4.698, -0.795, 0.59, -1.5708, -1, 0, 1, 'LDK', '東の壁', 'LDKのエアコン（吹抜けがあるので能力は相談。室外機は東）'],
+  // 2階：水回り・ランドリー・WIC・廊下
+  ['out', 40, -0.737, -1.515, 3.59, -1.5708, -1, 0, 2, '2階トイレ', '東の壁', '温水洗浄便座（便器の横）'],
+  ['sw', 110, -1.377, -1.311, 3.59, 0, 0, 1, 2, '2階の廊下', '北の壁', '2階トイレの照明・換気（トイレの外）'],
+  ['high', 110, -4.698, -1.945, 3.59, 1.5708, 1, 0, 2, '洗面所', '西の壁', 'ドライヤー・電動歯ブラシ（洗面台の端・鏡の横）'],
+  ['sw', 110, -3.011, -1.495, 3.59, -1.5708, -1, 0, 2, '洗面所', '東の壁', '洗面所・脱衣所の照明'],
+  ['high', 100, -3.789, -3.495, 3.59, 1.5708, 1, 0, 2, '脱衣所', '西の壁', '脱衣所のヒーター・除湿機（水がかからない高さ）'],
+  ['sw', 110, -3.011, -3.245, 3.59, -1.5708, -1, 0, 2, '脱衣所', '東の壁', '浴室の照明・換気（脱衣所の中）'],
+  ['high', 125, -4.698, 0.025, 3.59, 1.5708, 1, 0, 2, 'ランドリー', '西の壁', '洗濯機の専用（洗濯機の上・アース付き）'],
+  ['high', 100, -4.698, 1.805, 3.59, 1.5708, 1, 0, 2, 'ランドリー', '西の壁', '除湿機・アイロン・衣類スチーマー'],
+  ['sw', 110, -3.467, 1.505, 3.59, -1.5708, -1, 0, 2, 'ランドリー', '東の壁', 'ランドリーの照明'],
+  ['sw', 110, -4.698, 2.055, 3.59, 1.5708, 1, 0, 2, 'ランドリー', '西の壁', 'WICの照明（ランドリー側）'],
+  ['out', 25, -2.126, 3.105, 3.59, -1.5708, -1, 0, 2, 'WIC', '東の壁', 'WIC（除湿機・掃除機）'],
+  ['out', 25, 1.222, -1.311, 3.59, 0, 0, 1, 2, '2階の廊下', '北の壁', '2階の掃除機用'],
+  ['sw', 110, -3.358, 0.355, 3.59, 1.5708, 1, 0, 2, '2階の廊下（階段の上）', '西の壁', '階段・廊下の照明（1階と2階の両方で点け消し）'],
+  // 2階：洋室
+  ['sw', 110, -0.578, -0.401, 3.59, 0, 0, 1, 2, '洋室1', '北の壁', '洋室1の照明（入口の横）'],
+  ['usb', 25, 0.623, -0.401, 3.59, 0, 0, 1, 2, '洋室1', '北の壁', 'ベッドの頭（スマホの充電・ライト）'],
+  ['out', 25, -1.539, 1.505, 3.59, 1.5708, 1, 0, 2, '洋室1', '西の壁', '机（勉強机を置くなら）'],
+  ['ac', 210, 0.823, 2.196, 3.59, 3.1416, 0, -1, 2, '洋室1', '南の壁', '洋室1のエアコン（室外機は南）'],
+  ['sw', 110, 0.323, -1.419, 3.59, 3.1416, 0, -1, 2, '洋室2', '南の壁', '洋室2の照明（入口の横）'],
+  ['usb', 25, -0.628, -3.495, 3.59, 1.5708, 1, 0, 2, '洋室2', '西の壁', 'ベッドの頭（スマホの充電・ライト）'],
+  ['out', 25, 1.993, -2.095, 3.59, -1.5708, -1, 0, 2, '洋室2', '東の壁', '机・本棚の側'],
+  ['ac', 210, 1.623, -4.016, 3.59, 0, 0, 1, 2, '洋室2', '北の壁', '洋室2のエアコン（室外機は北）'],
+  ['sw', 110, 2.102, -1.545, 3.59, 1.5708, 1, 0, 2, '洋室3（寝室）', '西の壁', '寝室の照明（入口の横）'],
+  ['usb', 60, 4.698, -2.915, 3.59, -1.5708, -1, 0, 2, '洋室3（寝室）', '東の壁', '枕元（スマホの充電・ライト）'],
+  ['usb', 60, 4.698, -1.875, 3.59, -1.5708, -1, 0, 2, '洋室3（寝室）', '東の壁', '枕元（スマホの充電・ライト）'],
+  ['ac', 210, 2.422, -4.016, 3.59, 0, 0, 1, 2, '洋室3（寝室）', '北の壁', '寝室のエアコン（足元側。寝ている顔に風が直接当たらない案。室外機は北）'],
+  ['out', 25, 3.422, -0.509, 3.59, 3.1416, 0, -1, 2, '洋室3（寝室）', '南の壁', '寝室の掃除機・加湿器'],
+  // ロフト
+  ['out', 25, 4.698, 0.905, 4.64, -1.5708, -1, 0, 'L', 'ロフト', '東の壁', 'ロフト（照明スタンド・扇風機）'],
+];
+function addDefaults() {
+  let u = elec.reduce((m, q) => Math.max(m, q.u), 0);
+  for (const [t, h, x, z, fy, ry, nx, nz, fl, room, wall, memo] of DEFAULTS) elec.push({ u: ++u, t, h, memo, x, z, fy, ry, nx, nz, fl, room, wall, def: 1 });
+}
+if (+(localStorage.getItem('elec_def_u') || 0) < DEF_VER) {   // この端末で初めて開いたときだけ入れる（あとで動かした・消した物は、そのまま覚えておく）
+  addDefaults(); save();
+  try { localStorage.setItem('elec_def_u', String(DEF_VER)); } catch (e) { /* 保存できなくても見られる */ }
+}
 const st = { on: false, tab: 'elec', type: 'out', std: true, sel: null, pending: null, moving: false, msg: '', box: null };
 const d = () => window._dbg;
 const inval = () => { const x = d(); x && x.ext && x.ext.invalidate && x.ext.invalidate(); };
@@ -35,6 +108,9 @@ const COL = { 'LDK': '#fff3d6', '和室': '#dcebcb', '水回り': '#d5e6f7', '�
 fetch('madori_u.html').then((r) => r.text()).then((t) => { const m = t.match(/const D = (\{[\s\S]*?\});\s*\n/); if (m) PLAN = JSON.parse(m[1]); }).catch(() => {});
 function roomAt(fl, x, y) {
   if (fl === 'L') return 'ロフト'; if (fl === 'G') return '外';
+  // 先に照明計画（light_u.js）の部屋：11/27 の水回りの変更と 11/29 案の玄関まわりが入っている。無い所は madori の部屋
+  const LR = window._light && window._light.ROOMS;
+  if (LR) for (const r of LR) { if (r.fl !== fl) continue; for (const [x0, y0, x1, y1] of r.r) if (x >= x0 && x <= x1 && y >= y0 && y <= y1) return r.name; }
   const f = PLAN && PLAN.floors[fl === 2 ? 1 : 0]; if (!f) return '';
   for (const r of f.rooms) for (const [x0, y0, x1, y1] of r.rects) if (x >= x0 * 91 && x <= x1 * 91 && y >= y0 * 91 && y <= y1 * 91) return r.name;
   return x < 0 || y < 0 || x > 955.5 || y > 819 ? '外' : '';
@@ -111,14 +187,17 @@ function rebuild() {
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), dn = new THREE.Raycaster();
 function visibleChain(o) { for (; o; o = o.parent) if (!o.visible) return false; return true; }
 function mineOf(o) { for (; o; o = o.parent) { if (o.userData.markU != null) return { k: 'e', u: o.userData.markU }; if (o.userData.noteU != null) return { k: 'n', u: o.userData.noteU }; } return null; }
-function hitAt(cx, cy) {
+function inFurn(o) { const f = d().furn; for (; o; o = o.parent) if (o === f) return true; return false; }
+// wallOnly：電気を置くとき。家具・収納・人（furn の中）は通り抜けて、家の壁・キッチンに当てる
+function hitAt(cx, cy, skipMine, wallOnly) {
   const x = d(), r = x.renderer.domElement.getBoundingClientRect();
   ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   x.camera.updateMatrixWorld(); ray.setFromCamera(ndc, x.camera); ray.firstHitOnly = false;
   for (const h of ray.intersectObject(x.rig, true)) {
     const o = h.object; if (!visibleChain(o)) continue;
-    const mine = mineOf(o); if (mine) return { mine };
+    const mine = mineOf(o); if (mine) { if (skipMine) continue; return { mine }; }
     if (!o.isMesh || o.userData.person || o.userData.measure) continue;
+    if (wallOnly && inFurn(o)) continue;
     const m = o.material; if (m && (m.name === 'glass' || (m.transparent && m.opacity < 0.3))) continue;
     const nW = h.face ? h.face.normal.clone().transformDirection(o.matrixWorld) : new THREE.Vector3(0, 1, 0);
     if (nW.dot(ray.ray.direction) > 0) nW.negate();   // 裏から当たったときも手前を向ける
@@ -127,11 +206,13 @@ function hitAt(cx, cy) {
   }
   return null;
 }
+const FLOOR_MATS = new Set(['floor', 'tatami', 'tile']);
 // その点の下の床（高さが分かっている床だけ。カウンターや家具の上は通り抜ける）
 function floorOf(pW, nW, pL) {
   const x = d(); dn.set(pW.clone().addScaledVector(nW, 0.05), new THREE.Vector3(0, -1, 0)); dn.far = 6; dn.camera = x.camera;   // 名札（Sprite）に当てるのに要る
   for (const h of dn.intersectObject(x.rig, true)) {
-    const o = h.object; if (!o.isMesh || !visibleChain(o) || !h.face) continue;
+    const o = h.object; if (!o.isMesh || !visibleChain(o) || !h.face || inFurn(o)) continue;
+    if (!FLOOR_MATS.has(o.material && o.material.name)) continue;
     const yr = x.furn.worldToLocal(h.point.clone()).y - FL1, lv = LEVELS.find((l) => Math.abs(l[0] - yr) < 0.03);
     if (lv) return FL1 + lv[0];
   }
@@ -151,15 +232,14 @@ function goView(v) {
 }
 function tap(cx, cy) {
   if (!groups()) return;
-  const h = hitAt(cx, cy); if (!h) return;
+  st.ask = null;
+  const h = hitAt(cx, cy, false, st.tab === 'elec' || st.moving); if (!h) return;
   if (h.mine && !st.moving) { st.sel = h.mine; st.tab = h.mine.k === 'e' ? 'elec' : 'note'; st.pending = null; st.msg = ''; selBox(); panel(); return; }
   if (h.mine) return;
   const pl = toPlan(h.p);
   if (st.tab === 'elec' || st.moving) {
     if (Math.abs(h.n.y) > 0.5) { st.msg = '壁をタップしてください（床・天井には置けません）'; panel(); return; }
-    const fy = floorOf(h.pW, h.nW, h.p), fl = flOf(fy), nx = h.n.x, nz = h.n.z, L = Math.hypot(nx, nz) || 1;
-    const spot = { x: +(h.p.x + nx / L * 0.004).toFixed(3), z: +(h.p.z + nz / L * 0.004).toFixed(3), fy: +fy.toFixed(3), ry: +Math.atan2(nx, nz).toFixed(4), nx: +(nx / L).toFixed(3), nz: +(nz / L).toFixed(3), fl,
-      room: roomAt(fl, pl.x + nx / L * 15, pl.y + nz / L * 15), wall: wallOf(nx / L, nz / L) };
+    const spot = spotOf(h), fy = spot.fy;
     if (st.moving && st.sel && st.sel.k === 'e') {
       const e = elec.find((q) => q.u === st.sel.u);
       if (e) { const keepH = e.h; Object.assign(e, spot); e.h = keepH; }
@@ -177,6 +257,45 @@ function tap(cx, cy) {
   st.sel = null; selBox(); panel();
   setTimeout(() => { const ta = document.getElementById('mknew'); ta && ta.focus(); }, 50);
 }
+
+// 壁に当たった所 → 電気を置く場所（高さ h は別。床からの高さのまま）
+function spotOf(h) {
+  const pl = toPlan(h.p), fy = floorOf(h.pW, h.nW, h.p), fl = flOf(fy), nx = h.n.x, nz = h.n.z, L = Math.hypot(nx, nz) || 1;
+  return { x: +(h.p.x + nx / L * 0.004).toFixed(3), z: +(h.p.z + nz / L * 0.004).toFixed(3), fy: +fy.toFixed(3), ry: +Math.atan2(nx, nz).toFixed(4), nx: +(nx / L).toFixed(3), nz: +(nz / L).toFixed(3), fl,
+    room: roomAt(fl, pl.x + nx / L * 15, pl.y + nz / L * 15), wall: wallOf(nx / L, nz / L) };
+}
+
+// ---- 置いた電気を指で引っぱる：壁に沿って動く（床・天井の上では止まる）。動かさずに離したら「選ぶ」 ----
+// 家の向きを変える操作（見回し・回転）より先に受け取って、ほかへは渡さない
+const drag = { u: null, id: null, x: 0, y: 0, moved: false };
+window.addEventListener('pointerdown', (e) => {
+  if (!st.on || st.moving || !EG || !vis.elec || (e.button != null && e.button > 0)) return;
+  const x = d(); if (!x || e.target !== x.renderer.domElement) return;
+  const h = hitAt(e.clientX, e.clientY, false, true); if (!h || !h.mine || h.mine.k !== 'e') return;
+  e.stopPropagation();
+  Object.assign(drag, { u: h.mine.u, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false });
+  st.sel = h.mine; st.tab = 'elec'; st.pending = null; selBox();
+}, true);
+window.addEventListener('pointermove', (e) => {
+  if (drag.u == null || e.pointerId !== drag.id) return;
+  e.stopPropagation();
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+  drag.moved = true;
+  const h = hitAt(e.clientX, e.clientY, true, true); if (!h || h.mine || Math.abs(h.n.y) > 0.5) return;
+  const q = elec.find((v) => v.u === drag.u); if (!q) return;
+  const keepH = q.h; Object.assign(q, spotOf(h)); q.h = keepH;
+  const g = objOf({ k: 'e', u: q.u }); if (g) { g.position.set(q.x, q.fy + q.h / 100, q.z); g.rotation.y = q.ry; }
+  updBox(); inval();
+}, true);
+function endDrag(e) {
+  if (drag.u == null || e.pointerId !== drag.id) return;
+  e.stopPropagation();
+  const moved = drag.moved; drag.u = null; drag.id = null;
+  if (moved) { save(); rebuild(); st.msg = '動かしました'; } else st.msg = '';
+  selBox(); panel();
+}
+window.addEventListener('pointerup', endDrag, true);
+window.addEventListener('pointercancel', endDrag, true);
 
 // ---- 選んだ物の枠 ----
 function objOf(sel) { const G = sel && (sel.k === 'e' ? EG : NG); if (!G) return null; return G.children.find((g) => g.children.some((c) => (sel.k === 'e' ? c.userData.markU : c.userData.noteU) === sel.u)) || null; }
@@ -240,7 +359,8 @@ function elecPanel() {
   const e = st.sel && st.sel.k === 'e' && elec.find((q) => q.u === st.sel.u);
   if (e) {
     const i = elec.indexOf(e), T = TY[e.t], b = el('div', null, 'row');
-    b.append(el('div', `<b style="color:#ffb27a">${i + 1}　${esc(T.name)}</b>　<span class="sub">${flName(e.fl)}${e.room ? '・' + esc(e.room) : ''}・${e.wall}・${hTxt(e)}</span>`));
+    b.append(el('div', `<b style="color:#ffb27a">${i + 1}　${esc(T.name)}</b>　<span class="sub">${flName(e.fl)}${e.room ? '・' + esc(e.room) : ''}・${e.wall}・${hTxt(e)}${e.def ? '・最初の案' : ''}</span>`));
+    b.append(el('div', '指で引っぱると壁に沿って動きます', 'sub'));
     const r = el('div');
     btn(r, '▼ 5cm', () => { e.h = Math.max(5, e.h - 5); save(); rebuild(); panel(); });
     btn(r, '▲ 5cm', () => { e.h = Math.min(260, e.h + 5); save(); rebuild(); panel(); });
@@ -256,7 +376,7 @@ function elecPanel() {
     pn.append(b);
     return;
   }
-  pn.append(el('div', '置く物を選んで、<b>壁をタップ</b>すると置けます。置いた物をタップすると選べます', 'sub'));
+  pn.append(el('div', '置く物を選んで、<b>壁をタップ</b>すると置けます。置いた物は<b>指で引っぱると壁に沿って動き</b>、タップすると選べます（高さ・種類・メモ・消す）', 'sub'));
   const r = el('div');
   for (const t of TYPES) {
     const b = btn(r, t.short, () => { st.type = t.id; panel(); }, 'chip' + (st.type === t.id ? ' on' : ''));
@@ -270,6 +390,14 @@ function elecPanel() {
     const cnt = {}; for (const q of elec) cnt[q.t] = (cnt[q.t] || 0) + 1;
     pn.append(el('div', '置いた数：' + TYPES.filter((t) => cnt[t.id]).map((t) => `${t.short} ${cnt[t.id]}`).join('・'), 'sub'));
   }
+  // 最初の案（一般的な置き方のたたき台）：元に戻す・ぜんぶ消す。どちらも、自分で置いた物はそのまま
+  const nd = elec.filter((q) => q.def).length;
+  const rr = el('div', null, 'row');
+  rr.append(el('div', `最初の案（一般的な置き方のたたき台・${DEFAULTS.length}個）：今 ${nd} 個`, 'sub'));
+  const ask = (k, label, sure, f) => btn(rr, st.ask === k ? sure : label, () => { if (st.ask === k) { st.ask = null; f(); } else { st.ask = k; panel(); } }, st.ask === k ? 'on chip' : 'chip');
+  ask('reset', '最初の案に戻す', 'もう一度押すと戻します', () => { elec = elec.filter((q) => !q.def); addDefaults(); st.sel = null; st.msg = '最初の案に戻しました（自分で置いた物はそのまま）'; save(); rebuild(); selBox(); panel(); });
+  if (nd) ask('clear', '最初の案をぜんぶ消す', 'もう一度押すと消します', () => { elec = elec.filter((q) => !q.def); st.sel = null; st.msg = '最初の案を消しました（自分で置いた物はそのまま）'; save(); rebuild(); selBox(); panel(); });
+  pn.append(rr);
 }
 function notePanel() {
   if (st.pending) {
@@ -319,7 +447,7 @@ function setOn(on) {
     const ui = document.getElementById('ui'), hd = document.getElementById('hide');   // スマホ：外から見るときの説明カードもたたむ
     if (innerWidth < 700 && ui && hd && ui.style.display !== 'none' && ui.getBoundingClientRect().height > 0) { hd.click(); st.uiHid = true; }
   } else {
-    st.sel = null; st.pending = null; st.moving = false; st.msg = ''; selBox();
+    st.sel = null; st.pending = null; st.moving = false; st.msg = ''; st.ask = null; selBox();
     if (st.folded) { st.folded = false; const bar = document.getElementById('bar'), bm = document.getElementById('barmin'); if (bar && bm && bar.classList.contains('min')) bm.click(); }
     if (st.uiHid) { st.uiHid = false; const ui = document.getElementById('ui'), sh = document.getElementById('show'); if (ui && sh && ui.style.display === 'none' && !(window._dbg && window._dbg.inside && window._dbg.inside.on)) sh.click(); }
   }
@@ -361,7 +489,7 @@ function drawSheet() {
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#222'; g.font = F(34, 700); g.fillText('電気（コンセント・スイッチ）の案と、打合せで聞きたいこと', mx, 56);
   const dt = new Date(); g.font = F(18); g.fillStyle = '#666';
-  g.fillText(`${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()}　間取りの線は 11/27 のプランシートを元にした大まかなもの${P1129 ? '（玄関まわりは 11/29 案の3Dで置いた位置）' : ''}。高さは床から（和室は畳から）の目安`, mx, 88);
+  g.fillText(`${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()}　間取りは 11/27 のプランシートを元にした大まかなもの。最初の案は一般的な置き方のたたき台（何も決まっていない）${P1129 ? '（玄関まわりは 11/29 案の3Dで置いた位置）' : ''}。高さは床から（和室は畳から）の目安`, mx, 88);
   // 凡例
   let lx = mx; g.font = F(18);
   for (const t of TYPES) { const n = elec.filter((e) => e.t === t.id).length; g.fillStyle = hex(t.col); g.beginPath(); g.arc(lx + 9, 116, 9, 0, 7); g.fill(); g.fillStyle = '#333'; const s = `${t.short}${n ? ' ' + n : ''}`; g.fillText(s, lx + 24, 122); lx += g.measureText(s).width + 60; }
@@ -370,7 +498,28 @@ function drawSheet() {
     const ox = mx + k * (FW + gap), oy = top, f = PLAN && PLAN.floors[k];
     g.fillStyle = '#222'; g.font = F(24, 700); g.fillText(fl === 1 ? '1階' : '2階（ロフトの物もここに）', ox, oy - 12);
     g.save(); g.translate(ox, oy);
-    if (f) {
+    const LR = fl === 2 && window._light && window._light.ROOMS;
+    if (f && LR) {
+      // 2階：madori の2階は 11/27 の水回りの変更より前なので、部屋は照明計画（light_u.js）の 11/27 の長方形で描く。外壁・手すり・吹抜けは madori から
+      const KIND = { senmen: '水回り', datsui: '水回り', bath: '水回り', toil2: '水回り', laundry: '水回り', corr: '通路', yo1: '個室', yo2: '個室', yo3: '個室', wic: '収納' };
+      const R2 = LR.filter((r) => r.fl === 2);
+      for (const r of f.rooms) { g.fillStyle = COL[r.kind] || '#f4f4f4'; for (const [x0, y0, x1, y1] of r.rects) g.fillRect(x0 * M * S, y0 * M * S, (x1 - x0) * M * S, (y1 - y0) * M * S); }
+      for (const r of R2) { g.fillStyle = COL[KIND[r.id]] || '#f4f4f4'; for (const [x0, y0, x1, y1] of r.r) g.fillRect(x0 * S, y0 * S, (x1 - x0) * S, (y1 - y0) * S); }
+      g.strokeStyle = '#222'; g.lineWidth = 2.5;
+      for (const r of R2) for (const [x0, y0, x1, y1] of r.r) g.strokeRect(x0 * S, y0 * S, (x1 - x0) * S, (y1 - y0) * S);
+      g.lineCap = 'square';
+      for (const [[x0, y0, x1, y1], k2] of f.walls) {
+        if (k2 !== 'ext' && k2 !== 'rail') continue;
+        g.lineWidth = k2 === 'ext' ? 6 : 2; g.setLineDash(k2 === 'rail' ? [6, 5] : []);
+        g.beginPath(); g.moveTo(x0 * M * S, y0 * M * S); g.lineTo(x1 * M * S, y1 * M * S); g.stroke();
+      }
+      g.setLineDash([8, 6]); g.lineWidth = 2; g.strokeStyle = '#888'; g.strokeRect(600 * S, 372 * S, 345 * S, 258 * S); g.setLineDash([]);   // ロフト（吹抜けの上）
+      g.fillStyle = '#666'; g.font = F(17); g.textAlign = 'center';
+      const big = (rs) => rs.reduce((a, b) => ((b[2] - b[0]) * (b[3] - b[1]) > (a[2] - a[0]) * (a[3] - a[1]) ? b : a));
+      for (const r of R2) { const [x0, y0, x1, y1] = big(r.r); g.fillText(r.name.replace('（寝室）', ''), (x0 + x1) / 2 * S, (y0 + y1) / 2 * S + 6); }
+      g.fillText('吹抜け（上にロフト）', 773 * S, 470 * S); g.fillText('階段', 273 * S, 560 * S);
+      g.textAlign = 'left';
+    } else if (f) {
       for (const r of f.rooms) { g.fillStyle = COL[r.kind] || '#f4f4f4'; for (const [x0, y0, x1, y1] of r.rects) g.fillRect(x0 * M * S, y0 * M * S, (x1 - x0) * M * S, (y1 - y0) * M * S); }
       g.strokeStyle = '#222'; g.lineCap = 'square';
       for (const [[x0, y0, x1, y1], k2] of f.walls) {

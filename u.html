@@ -72,7 +72,7 @@
   #sheetbox a, #sheetbox button { background:#fff; color:#22262a; text-decoration:none; border-radius:10px; padding:10px 16px; font-weight:600; border:0; }
   #vars, #voids, #grpv, #bar button[data-v], #bar button[data-f] { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261205b","./furn_u.js":"./furn_u.js?v=20261205b","./props_u.js":"./props_u.js?v=20261205b","./catalog_u.js":"./catalog_u.js?v=20261205b","./around.js":"./around.js?v=20261205b","./around_data.js":"./around_data.js?v=20261205b","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261205c","./furn_u.js":"./furn_u.js?v=20261205c","./props_u.js":"./props_u.js?v=20261205c","./catalog_u.js":"./catalog_u.js?v=20261205c","./around.js":"./around.js?v=20261205c","./around_data.js":"./around_data.js?v=20261205c","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -1118,11 +1118,11 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261205b"></script>
-<script type="module" src="sim_u.js?v=20261205b"></script>
-<script type="module" src="light_u.js?v=20261205b"></script>
-<script type="module" src="people_u.js?v=20261205b"></script>
-<script type="module" src="move_u.js?v=20261205b"></script>
-<script type="module" src="marks_u.js?v=20261205b"></script>
+<script type="module" src="design_u.js?v=20261205c"></script>
+<script type="module" src="sim_u.js?v=20261205c"></script>
+<script type="module" src="light_u.js?v=20261205c"></script>
+<script type="module" src="people_u.js?v=20261205c"></script>
+<script type="module" src="move_u.js?v=20261205c"></script>
+<script type="module" src="marks_u.js?v=20261205c"></script>
 </body>
 </html>
