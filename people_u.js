@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const P1129 = new URLSearchParams(location.search).get('plan') === '1129';   // 11/29 の玄関まわり案（?plan=1129）
+const P1205 = new URLSearchParams(location.search).get('plan') === '1205';   // 上野さんの 12/5 案（?plan=1205）
 const PX = (x) => (x - 477.75) / 100, PZ = (y) => (y - 409.5) / 100;
 const FL1 = 0.59, F2 = 3.0, WA = 0.24, DOMA = -0.12;   // 1階の床（モデル）・2階の床・和室の畳・土間（1階の床から）
 const PI = Math.PI, clamp = THREE.MathUtils.clamp;
@@ -252,7 +252,7 @@ const SCENES = [
     dims: [[480, 282, 480, 364, 0.3, '約82cm']],
     notes: [
       '【計算】椅子6脚で満席。7人目（赤ちゃん／5年後は3人目）はテーブルの西の端（誕生日席）',
-      P1129 ? '【計算】西の端に椅子やバウンサーを置くと、壁の収納（南の扉）の前が 約40cm しか残らず、扉はほぼ開けられない' : '【計算】西の端に椅子を置くと、そこから西の壁まで 約40cm',
+      P1205 ? '【計算】西の端に椅子やバウンサーを置くと、収納(2)の引違い戸の前が 約40cm しか残らない（引戸なので開くが、出し入れはしにくい）' : '【計算】西の端に椅子を置くと、そこから西の壁まで 約40cm',
       '【仮】祖父母の身長は 166・152cm で仮に置いた',
     ],
   },
@@ -271,20 +271,20 @@ const SCENES = [
       '【推測】和室には戸がないので、LDK の明かりと音がそのまま届く。寝る時間がずれる来客なら、ロールスクリーンなどの仕切りを考える余地あり',
     ],
   },
-  P1129 ? {
+  P1205 ? {
     id: 'genkan', name: '朝：幼稚園へ出る（玄関）', fl: DOMA, view: { p: [212, 470], fl: 0, look: [60, 380], pitch: -26 }, sign: [90, 380, 2.0],
     people: [
       { id: 'k1', at: [66, 330], face: [0, -1], pose: 'stand', shoes: true, y5: { at: [62, 300] } },
-      { id: 'k2', at: [108, 466], fl: DOMA, face: [0, -1], pose: 'sit', seat: 0, arms: 'lap', shoes: true, y5: { at: [68, 370], pose: 'stand', arms: 'side' } },
-      { id: 'mama', at: [108, 410], face: [0, 1], pose: 'crouch', arms: 'help', shoes: true },
-      { id: 'k3', hold: 'mama', carrier: true, y5: { hold: null, at: [108, 466], face: [0, -1], pose: 'sit', seat: 0, arms: 'lap', shoes: true } },
+      { id: 'k2', at: [128, 420], fl: DOMA, face: [-1, 0], pose: 'sit', seat: 0, arms: 'lap', shoes: true, y5: { at: [68, 370], pose: 'stand', arms: 'side' } },
+      { id: 'mama', at: [92, 420], face: [1, 0], pose: 'crouch', arms: 'help', shoes: true },
+      { id: 'k3', hold: 'mama', carrier: true, y5: { hold: null, at: [117, 462], face: [0, -1], pose: 'sit', seat: 0, arms: 'lap', shoes: true } },
       { id: 'papa', at: [185, 300], fl: 0, face: [-1, 0.5], pose: 'stand' },
     ],
-    dims: [[38, 352, 96, 352, 0.95, '約58cm'], [0, 461, 136.5, 461, 0.03, '框 約1.37m']],
+    dims: [[38, 352, 96, 352, 0.95, '約58cm'], [142, 370, 142, 455, 0.03, '框（東）約85cm'], [97, 461, 136.5, 461, 0.03, '框（南）約40cm']],
     notes: [
-      '11/29 案：家族用シューズクロークで、母がしゃがんで娘に靴をはかせ、息子は先にはいて待つ。赤ちゃんは抱っこ紐。父はホールで見送り',
+      '12/5 案（上野さん）：家族用シューズクロークで、母がしゃがんで娘に靴をはかせ、息子は先にはいて待つ。赤ちゃんは抱っこ紐。父はホールで見送り',
       '【計算】シューズクロークの通り道は、西の棚とベビーカー（仮置き）の間で 約58cm。大人がしゃがむと、その幅がほぼ埋まる',
-      '【計算】奥の框（手洗い側）は幅 約1.37m。子どもが2人並んで座れる',
+      '【計算】框は L 字。東（ホール側）約85cm・南（手洗い側）約40cm。座って靴をはけるのは東側に子ども1〜2人、南側に1人',
     ],
   } : {
     id: 'genkan', name: '朝：幼稚園へ出る（玄関）', fl: DOMA, view: { p: [70, 345], fl: 0, look: [100, 170], pitch: -24 }, sign: [100, 190, 2.0],
@@ -298,7 +298,7 @@ const SCENES = [
     dims: [[0, 150, 182, 150, 0.95, '1.82m（壁の中心）']],
     notes: [
       '11/27 プラン：玄関の土間（約1.82×0.91m）で、母がしゃがんで娘に靴をはかせ、息子は先にはいて待つ。赤ちゃんは抱っこ紐。父はホールで見送り',
-      '【推測】3人が土間に下りると、ほかの人は出入りしにくい（11/29 案と比べてみてください）',
+      '【推測】3人が土間に下りると、ほかの人は出入りしにくい（12/5 案と比べてみてください）',
     ],
   },
   {

@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { shape, buildModel, bake } from './props_u.js';
-const P1129 = new URLSearchParams(location.search).get('plan') === '1129';   // 11/29 の玄関まわり案（?plan=1129）
+const P1205 = new URLSearchParams(location.search).get('plan') === '1205';   // 上野さんの 12/5 案（?plan=1205）
 
 const PX = (x) => (x - 477.75) / 100, PZ = (y) => (y - 409.5) / 100;
 const fabric = (col) => new THREE.MeshStandardMaterial({ color: col, roughness: 1.0, metalness: 0 });
@@ -455,22 +455,21 @@ const UNITS = [
   { id: 'bikes', name: '自転車 4台（北側・斜めに止める）', lv: 'G', r: [290, -133, 790, -5], h: [0, 1.0], f: 'S', kind: 'item', col: 0x5a5a5a,
     note: '家の北の壁と北の境界の間（約1.3m）に、30°ななめに4台。子ども乗せ電動・シティサイクル・子どもの自転車・クロスバイクを仮に置いた。北の窓・給湯器・エアコンの室外機の位置と合わせて決める' },
 ];
-if (P1129) {   // 11/29 の玄関まわり案。決まっていない所は【仮】
+if (P1205) {   // 上野さんの 12/5 案。決まっていない所は【仮】
   const drop = new Set(['shoe', 'stroller', 'balls', 'store2']), old = {};
   for (let i = UNITS.length - 1; i >= 0; i--) if (drop.has(UNITS[i].id)) { old[UNITS[i].id] = UNITS[i]; UNITS.splice(i, 1); }
   UNITS.unshift(
-    Object.assign({}, old.shoe, { name: '家族用シューズクロークの棚（西の壁）', r: [8, 262, 38, 450], f: 'E',
-      note: '【仮】西の壁に奥行30cm・長さ約1.9m・7段（11/27 の棚は約2.1m）' }),
-    Object.assign({}, old.stroller, { r: [96, 300, 131, 385], f: 'W', note: '【仮】置き場は未定。たたんで家族用シューズクロークの東の壁ぞいに置くと、棚との間の通り道は約58cm' }),
+    Object.assign({}, old.shoe, { name: '家族用シューズクロークの棚（西の壁）', r: [8, 232, 38, 448], f: 'E',
+      note: '【仮】西の壁に奥行30cm・長さ約2.2m・7段（12/5 の図面に棚の線はない。11/27 の棚は約2.1m）' }),
+    Object.assign({}, old.stroller, { r: [96, 310, 131, 395], f: 'W', note: '【仮】置き場は未定。たたんで家族用シューズクロークの東の壁（x=136.5 の直線部分）ぞいに置くと、棚との間の通り道は約58cm' }),
     Object.assign({}, old.balls, { r: [42, 418, 80, 450], f: 'E', note: '【仮】家族用シューズクロークの奥（框の手前）にかごで置く' }),
-    { id: 'closet_a', name: '壁の収納（北の扉）', lv: '1', r: [233, 5, 313, 112], h: [0, 2.2], f: 'E', kind: 'shelf', col: 0x6b8f5e, sd: 0.6,
-      b: old.store2.b, it: old.store2.it, door: { type: 'leaf', x: 318.5, y0: 14, y1: 113, h0: 0, h1: 2.2, sync: 'door' },
-      note: '【仮】今の収納(2)の物をここへ。扉はダイニング側。中の奥行は約80cm' },
-    { id: 'closet_b', name: '壁の収納（南の扉）', lv: '1', r: [233, 116, 313, 222], h: [0, 2.2], f: 'E', kind: 'shelf', col: 0x6b8f5e, sd: 0.6,
+    { id: 'closet_a', name: '収納(2)（北半分）', lv: '1', r: [244, 5, 313, 112], h: [0, 2.2], f: 'E', kind: 'shelf', col: 0x6b8f5e, sd: 0.35,
+      b: old.store2.b, it: old.store2.it,
+      note: '【仮】今の収納(2)の物をここへ。12/5 の図面：西の壁ぞいに奥行約35cmの棚、東（ダイニング側）に幅約1.6mの引違い戸（3Dでは開かない）。中の奥行は約70cm' },
+    { id: 'closet_b', name: '収納(2)（南半分）', lv: '1', r: [244, 116, 313, 222], h: [0, 2.2], f: 'E', kind: 'shelf', col: 0x6b8f5e, sd: 0.35,
       b: [0, 0.6, 1.2, 1.8],
       it: [[0, 'ホットプレート・季節の家電（例）', 2, 'cb', 0.4, 0.3, 0.45, CB], [1, '書類・アルバムの箱（例）', 3, 'cb', 0.3, 0.3, 0.4, CB], [2, 'おもちゃのストック（例）', 2, 'cont', 0.35, 0.25, 0.4, 0x5a6e7f]],
-      door: { type: 'leaf', x: 318.5, y0: 115, y1: 214, h0: 0, h1: 2.2, sync: 'door' },
-      note: '【仮】中身は例。扉はダイニング側' });
+      note: '【仮】中身は例。引違い戸はダイニング側' });
 }
 
 // 影（AO）の計算のときは名札（Sprite）と半透明の箱を外す。入れたままだと名札が真っ黒に写る（パソコンで AO が入っているとき）
@@ -646,9 +645,9 @@ const FIX = [
   ['closet', '2', 136.5, 793, 253, 60, 170, 0, { n: 30, max: 0.85 }],          // WIC 南のパイプの服（上着・シャツ）
   ['closet', '2', 31.5, 658, 204, 60, 170, 1.5707964, { n: 26, pole: true, max: 1.2 }],   // WIC 西の壁に新しいパイプ（コート・ワンピースなど長い物も）
 ];
-if (P1129) for (const f of FIX) {   // 11/29 案：トイレは今の収納(2)の場所、手洗いは今のトイレの場所の西の壁（鏡は東向き）
+if (P1205) for (const f of FIX) {   // 12/5 案：トイレは今の収納(2)の場所、手洗いはシューズクロークの南（カウンター x 37.5〜81・y 468〜528、鏡は東向き）
   if (f[0] === 'toilet' && f[1] === '1') f[3] = 591.5;
-  if (f[0] === 'basin2' && f[1] === '1') { f[2] = 30; f[3] = 500.5; }
+  if (f[0] === 'basin2' && f[1] === '1') { f[2] = 59.3; f[3] = 498; f[4] = 60; f[5] = 43.5; }
 }
 let nBed = 0;
 function addFixtures(furn, FL1) {

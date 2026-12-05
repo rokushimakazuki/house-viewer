@@ -5,7 +5,7 @@
 // 置いた物はこの端末に覚えておく（localStorage 'elec_u'・'note_u'）。位置は家具の置き場（furn）の中の m
 import * as THREE from 'three';
 
-const FL1 = 0.59, P1129 = new URLSearchParams(location.search).get('plan') === '1129';
+const FL1 = 0.59, P1205 = new URLSearchParams(location.search).get('plan') === '1205';
 const toPlan = (L) => ({ x: L.x * 100 + 477.75, y: L.z * 100 + 409.5 });
 // 種類と標準の高さ（床から、cm。一般的な目安。置いた後で 5cm ずつ変えられる）
 const TYPES = [
@@ -178,7 +178,7 @@ const COL = { 'LDK': '#fff3d6', '和室': '#dcebcb', '水回り': '#d5e6f7', '�
 fetch('madori_u.html').then((r) => r.text()).then((t) => { const m = t.match(/const D = (\{[\s\S]*?\});\s*\n/); if (m) PLAN = JSON.parse(m[1]); }).catch(() => {});
 function roomAt(fl, x, y) {
   if (fl === 'L') return 'ロフト'; if (fl === 'G') return '外';
-  // 先に照明計画（light_u.js）の部屋：11/27 の水回りの変更と 11/29 案の玄関まわりが入っている。無い所は madori の部屋
+  // 先に照明計画（light_u.js）の部屋：11/27 の水回りの変更と 12/5 案の玄関まわりが入っている。無い所は madori の部屋
   const LR = window._light && window._light.ROOMS;
   if (LR) for (const r of LR) { if (r.fl !== fl) continue; for (const [x0, y0, x1, y1] of r.r) if (x >= x0 && x <= x1 && y >= y0 && y <= y1) return r.name; }
   const f = PLAN && PLAN.floors[fl === 2 ? 1 : 0]; if (!f) return '';
@@ -597,7 +597,7 @@ function drawSheet() {
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#222'; g.font = F(34, 700); g.fillText('電気（コンセント・スイッチ）の案と、打合せで聞きたいこと', mx, 56);
   const dt = new Date(); g.font = F(18); g.fillStyle = '#666';
-  g.fillText(`${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()}　間取りは 11/27 のプランシートを元にした大まかなもの。最初の案は電気計画の目安と暮らし方から考えたたたき台（何も決まっていない）${P1129 ? '（玄関まわりは 11/29 案の3Dで置いた位置）' : ''}。高さは床から（和室は畳から）の目安`, mx, 88);
+  g.fillText(`${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()}　間取りは 11/27 のプランシートを元にした大まかなもの。最初の案は電気計画の目安と暮らし方から考えたたたき台（何も決まっていない）${P1205 ? '（玄関まわりは上野さんの 12/5 案）' : ''}。高さは床から（和室は畳から）の目安`, mx, 88);
   // 凡例
   let lx = mx; g.font = F(18);
   for (const t of TYPES) { const n = elec.filter((e) => e.t === t.id).length; g.fillStyle = hex(t.col); g.beginPath(); g.arc(lx + 9, 116, 9, 0, 7); g.fill(); g.fillStyle = '#333'; const s = `${t.short}${n ? ' ' + n : ''}`; g.fillText(s, lx + 24, 122); lx += g.measureText(s).width + 60; }

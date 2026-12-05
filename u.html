@@ -72,7 +72,7 @@
   #sheetbox a, #sheetbox button { background:#fff; color:#22262a; text-decoration:none; border-radius:10px; padding:10px 16px; font-weight:600; border:0; }
   #vars, #voids, #grpv, #bar button[data-v], #bar button[data-f] { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261205m","./furn_u.js":"./furn_u.js?v=20261205m","./props_u.js":"./props_u.js?v=20261205m","./catalog_u.js":"./catalog_u.js?v=20261205m","./around.js":"./around.js?v=20261205m","./around_data.js":"./around_data.js?v=20261205m","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261205n","./furn_u.js":"./furn_u.js?v=20261205n","./props_u.js":"./props_u.js?v=20261205n","./catalog_u.js":"./catalog_u.js?v=20261205n","./around.js":"./around.js?v=20261205n","./around_data.js":"./around_data.js?v=20261205n","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -98,7 +98,7 @@
   <div class="lbl">玄関まわりの間取り</div>
   <div class="row" id="plans">
     <button data-plan="">11/27（今）</button>
-    <button data-plan="1129">11/29 案（家族用シューズクローク）</button>
+    <button data-plan="1205">12/5 案（上野さん・家族用シューズクローク）</button>
   </div>
   <p class="sub" id="plannote" style="margin:4px 0 0"></p>
 
@@ -251,15 +251,15 @@ const VOID_CEIL = { full: 5.4, half: 3.9, flat: 2.4 };   // 吹抜けの天井�
 const VOID_NAME = { full: '吹抜け通常', half: 'ハーフ吹抜け', flat: '吹抜けなし' };
 const VOID_NEXT = { full: 'half', half: 'flat', flat: 'full' };
 
-const P1129 = new URLSearchParams(location.search).get('plan') === '1129';   // 11/29 の玄関まわり案（?plan=1129）
-const VARS = [P1129 ? 'U1129' : 'U'];   // 11/20 プラン（玄関まわりは 11/27 か 11/29 案）
+const P1205 = new URLSearchParams(location.search).get('plan') === '1205';   // 上野さんの 12/5 プランシート（?plan=1205）
+const VARS = [P1205 ? 'U1205' : 'U'];   // 11/27 のプランシートか、上野さんの 12/5 案
 const state = { v: VARS[0], f: 'flat', h: '22', start: 'out', stakeMode: false, stakeStep: 0, help: true };
 const $ = (s) => document.querySelector(s);
 document.querySelectorAll('#plans button').forEach((b) => {
-  b.classList.toggle('on', (b.dataset.plan === '1129') === P1129);
-  b.onclick = () => { if ((b.dataset.plan === '1129') !== P1129) location.search = b.dataset.plan ? '?plan=1129' : ''; };
+  b.classList.toggle('on', (b.dataset.plan === '1205') === P1205);
+  b.onclick = () => { if ((b.dataset.plan === '1205') !== P1205) location.search = b.dataset.plan ? '?plan=1205' : ''; };
 });
-if (P1129) $('#plannote').textContent = '11/29 案：ホールの西半分を家族用シューズクローク（土間）にし、奥で上がると手洗い（西の壁・鏡は東向き）。トイレは今の収納(2)の場所。ポーチと玄関は東へ広げてホールの線にそろえ、今のシューズクロークはダイニング側に扉を付けた壁の収納。ベビーカーの置き場・収納の中身は仮。';
+if (P1205) $('#plannote').textContent = '12/5 案（上野さんのプランシート）：玄関土間の奥（西）が家族用シューズクローク（土間）。自立した斜めの壁で仕切り、奥の L 字の框（東 約85cm・南 約40cm）を上がると手洗い（鏡は東向き）とホール。トイレは今の収納(2)の場所。今のシューズクロークは引違い戸の収納(2)（ダイニング側・PS 付き）。ポーチは x=227.5 まで広がり、北西の角に格子の箱。玄関ホールから LDK へは開き戸（H2400）。ベビーカーの置き場・収納の中身は仮。';
 const msg = (t) => { $('#msg').textContent = t; };
 
 // ---- three.js ----
@@ -548,7 +548,7 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h;
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261205';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした
+const MODEL_V = '20261205b';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした
 function loadModel(k) {
   if (!loading[k]) loading[k] = new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
     prepModel(g.scene); if (furnOK) hideBoxFurniture(g.scene);
@@ -841,7 +841,7 @@ const VPS = {
   kitchen: { name: 'キッチンからリビングを見る',     p: [2.522, -2.895], d: [-0.5, 1.5],  pitch: 10,  fl: '1' },
   stair1:  { name: '階段の上り口（見上げる）',       p: [-2.047, -0.895], d: [0, 1],       pitch: 25,  fl: '1' },
   washitsu:{ name: '和室（小上がり）',               p: [-0.228, 0.905], d: [1, 0],       pitch: 15,  fl: 'w' },
-  hall1:   { name: '玄関ホール',                     p: P1129 ? [-2.9575, -1.095] : [-3.678, -1.095], d: [0.3, 1],     pitch: 0,   fl: '1' },
+  hall1:   { name: '玄関ホール',                     p: P1205 ? [-2.9575, -1.095] : [-3.678, -1.095], d: [0.3, 1],     pitch: 0,   fl: '1' },
   hall2:   { name: '2階 廊下（階段を見下ろす）',     p: [-2.958, 0.205], d: [1, 0.6],     pitch: -20, fl: '2' },
   corr:    { name: '2階 廊下の東の端（ロフトの下）', p: [1.623, -0.915], d: [0, 1],       pitch: 20,  fl: '2' },
   y3:      { name: '2階 洋室3',                      p: [2.223, -0.895], d: [1, -1],      pitch: 0,   fl: '2' },
@@ -883,7 +883,7 @@ async function updateSee() {
 function label() {
   const dh = camera.position.y - eyeY();   // 2本指で上下に動かした分
   const hs = Math.abs(dh) < 0.05 ? (seated() ? '座った目線' : '立った目線') : '目の高さ 床から' + (camera.position.y - vpFloor(VPS[inside.vp])).toFixed(1) + 'm';
-  $('#vpname').textContent = VPS[inside.vp].name + '・' + hs + (P1129 ? '・11/29 案' : '・11/27 プラン') + '・リビング窓' + (state.h / 10).toFixed(1) + 'm';
+  $('#vpname').textContent = VPS[inside.vp].name + '・' + hs + (P1205 ? '・12/5 案' : '・11/27 プラン') + '・リビング窓' + (state.h / 10).toFixed(1) + 'm';
 }
 // 比較画像の立ち位置
 const SHEET_VPS = ['sofa', 'dining', 'garden', 'nbr_g', 'nbr_2f', 'road_w'];
@@ -1119,11 +1119,11 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261205m"></script>
-<script type="module" src="sim_u.js?v=20261205m"></script>
-<script type="module" src="light_u.js?v=20261205m"></script>
-<script type="module" src="people_u.js?v=20261205m"></script>
-<script type="module" src="move_u.js?v=20261205m"></script>
-<script type="module" src="marks_u.js?v=20261205m"></script>
+<script type="module" src="design_u.js?v=20261205n"></script>
+<script type="module" src="sim_u.js?v=20261205n"></script>
+<script type="module" src="light_u.js?v=20261205n"></script>
+<script type="module" src="people_u.js?v=20261205n"></script>
+<script type="module" src="move_u.js?v=20261205n"></script>
+<script type="module" src="marks_u.js?v=20261205n"></script>
 </body>
 </html>

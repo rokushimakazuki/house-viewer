@@ -37,11 +37,11 @@ const E = `road-porch_o porch_o-porch bike-porch_o bike-road porch-genkan genkan
   stair_b-s8 s8-w1 w1-w2 w2-s13 s13-top top-c1 c1-c2 c2-senmen_o senmen_o-senmen senmen-datsui_d datsui_d-datsui datsui-bath_d bath_d-bath
   c2-c3 c3-toil2_d toil2_d-toil2 c3-c4 c4-yo2_d yo2_d-yo2 yo2-yo2_chest c4-c5 c5-yo3_d yo3_d-yo3 yo3-bed1 yo3-bed2 yo3-bed3
   c3-yo1_d yo1_d-yo1 top-laundry_d laundry_d-laundry laundry-wic_d wic_d-wic`.trim().split(/\s+/).map((e) => e.split('-'));
-const P1129 = new URLSearchParams(location.search).get('plan') === '1129';   // 11/29 の玄関まわり案（?plan=1129）
-if (P1129) {   // 11/29 の玄関まわり案：家族用シューズクローク → 框で上がる → 手洗い → ホール
+const P1205 = new URLSearchParams(location.search).get('plan') === '1205';   // 上野さんの 12/5 案（?plan=1205）
+if (P1205) {   // 12/5 案：家族用シューズクローク → L 字の框で上がる → 手洗い／ホール
   Object.assign(N, {
-    porch: [110, 70, -0.35, 'ポーチ'], genkan: [100, 185, -0.12, '玄関'], shoecl: [70, 330, -0.12, 'シューズクローク'], sc_s: [100, 425, -0.12, 'シューズクローク'],
-    hall_n: [182, 285, 0, 'ホール'], hall_m: [182, 390, 0, 'ホール'], tearai: [62, 500, 0, '手洗い'], hall_s: [182, 500, 0, 'ホール'],
+    porch: [110, 70, -0.35, 'ポーチ'], genkan: [110, 177, -0.12, '玄関'], shoecl: [70, 330, -0.12, 'シューズクローク'], sc_s: [100, 425, -0.12, 'シューズクローク'],
+    hall_n: [182, 285, 0, 'ホール'], hall_m: [182, 390, 0, 'ホール'], tearai: [100, 500, 0, '手洗い'], hall_s: [182, 500, 0, 'ホール'],
     toil1_d: [175, 591, 0, '1階トイレの前'], toil1: [75, 591, 0, '1階トイレ'], under: [190, 612, 0, '階段下'],
   });
   for (let i = E.length - 1; i >= 0; i--) if (E[i].join('-') === 'hall_m-tearai') E.splice(i, 1);
