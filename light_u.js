@@ -74,7 +74,7 @@ const FIX = [
   ['dining', 'pend', 450, 208, { h: 1.7 }], ['dining', 'pend', 510, 208, { h: 1.7 }], ['dining', 'pend', 570, 208, { h: 1.7 }],
   ['dining', 'dl', 360, 90, {}],
   ['ldkmid', 'dl', 275, 310, {}], ['ldkmid', 'dl', 420, 312, {}], ['ldkmid', 'dl', 700, 312, {}], ['ldkmid', 'dl', 860, 312, {}],
-  ['ldkmid', 'cove', 595, 362, { x2: 952, y2: 362, h: 'ceil', lm: 1200, note: '図面の「ダウンシーリング150 リビング側 間接照明」【推測】吹抜け側の天井を照らす' }],
+  ['ldkmid', 'cove', 595, 362, { x2: 934, y2: 362, h: 'ceil', lm: 1200, note: '図面の「ダウンシーリング150 リビング側 間接照明」【推測】吹抜け側の天井を照らす' }],
   ['living', 'dlh', 660, 440, {}], ['living', 'dlh', 660, 570, {}], ['living', 'dlh', 880, 440, {}], ['living', 'dlh', 880, 570, {}],
   ['living', 'cove', 950, 400, { x2: 950, y2: 600, h: 2.35, lm: 800, note: '図面の「ふかし壁 ゲームニッチ 上部 間接照明検討」' }],
   ['senmen', 'dl', 70, 235, { lm: 500 }], ['senmen', 'dl', 70, 335, { lm: 500 }], ['senmen', 'bra', 6, 315, { h: 1.9, note: '洗面台の鏡の上（洗面台に付くことが多い）' }],
@@ -143,10 +143,9 @@ const VARS = {
   ],
   living: [
     { id: 'base', name: '高天井用ダウンライト4灯（今の案）' },
-    { id: 'ceil', name: 'シーリングライト（吹抜けの天井）', fix: () => [ceilOne('living', { lm: 5000, note: '高い天井の器具は、交換に脚立や足場が要ることがある【推測】' }), LIVING_COVE] },
-    { id: 'pend', name: '吹抜けから大きいペンダント', fix: () => [['living', 'pend', 773.5, 500.5, { h: 2.5, r: 0.3, lm: 2500, note: '吹抜けから吊る。高い所の交換は要相談【推測】' }],
+    { id: 'fanlight', name: 'シーリングファンに照明を付ける', fix: () => [['living', 'ceil', FAN.x, FAN.y, { fan: 1, r: 0.17, lm: 4000, note: 'ファンの下に付く照明。高い所の器具の交換は要相談【推測】' }],
       ['living', 'dlh', 660, 440, {}], ['living', 'dlh', 880, 570, {}], LIVING_COVE] },
-    { id: 'rail', name: 'ダクトレール＋スポット', fix: () => [['living', 'rail', 640, 500, { x2: 905, y2: 500, n: 5, lm: 2500, note: '向きを変えて壁や天井を照らす' }], LIVING_COVE] },
+    { id: 'rail', name: 'ダクトレール＋スポット', fix: () => [['living', 'rail', 640, 420, { x2: 905, y2: 420, n: 5, lm: 2500, note: 'ファンの北。向きを変えて壁や天井を照らす' }], LIVING_COVE] },
   ],
   washitsu: [
     { id: 'base', name: '間接照明＋ダウンライト（今の案）' },
@@ -159,6 +158,10 @@ const VARS = {
     { id: 'ceil', name: 'シーリングライト1灯', fix: () => [ceilOne('shosai')] },
   ],
 };
+// シーリングファン（12/5）：リビングの吹抜けの真ん中（ソファとテレビの間の上）。羽根5枚・直径132cm・照明なし（照明は上の案で選ぶ）
+// 羽根の高さは床から3.0m（天井が低いときは天井の30cm下）。羽根は床から2.3m以上が目安と言われる【推測】
+const FAN = { x: 773.5, y: 500.5, r: 0.66, n: 5, h: 3.0 };
+const fanBlade = (cy, fy) => fy + Math.min(FAN.h, cy - fy - 0.3);
 const LIVING_COVE = ['living', 'cove', 950, 400, { x2: 950, y2: 600, h: 2.35, lm: 800, note: '図面の「ふかし壁 ゲームニッチ 上部 間接照明検討」' }];
 for (const id of ['yo1', 'yo2', 'yo3']) {
   const foot = id === 'yo3' ? [['yo3', 'foot', 690, 340, { h: 0.3, note: '入口の足元' }]] : [];
@@ -240,6 +243,29 @@ function build() {
   addButtons();
   return true;
 }
+// シーリングファン：天井を測って、羽根の高さを決める（吹抜けの高さを変えると付け直す）。光は出さないので S.fx には入れない
+function addFan() {
+  const d = S.d, fy = floorY(1), cy = probeCeil(d, S.list, FAN.x, FAN.y, fy), blade = fanBlade(cy, fy), top = cy - blade;
+  const g = new THREE.Group(); g.name = 'ceilingfan'; g.position.set(PX(FAN.x), blade, PZ(FAN.y));
+  const blk = S.fanBlk || (S.fanBlk = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.45, metalness: 0.3 }));
+  const wood = S.fanWood || (S.fanWood = new THREE.MeshStandardMaterial({ color: 0x5e3f2b, roughness: 0.6 }));
+  const cyl = (r0, r1, h, y) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 24), blk); o.position.y = y; g.add(o); };
+  cyl(0.075, 0.06, 0.06, top - 0.03);                               // 天井のカバー
+  if (top - 0.17 > 0.01) cyl(0.013, 0.013, top - 0.17, (top + 0.05) / 2);   // パイプ
+  cyl(0.11, 0.13, 0.12, 0.05);                                       // モーター
+  cyl(0.09, 0.05, 0.06, -0.04);                                      // 下のカバー
+  for (let i = 0; i < FAN.n; i++) {
+    const arm = new THREE.Group(); arm.rotation.y = i / FAN.n * Math.PI * 2; g.add(arm);
+    const br = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.012, 0.03), blk); br.position.set(0.16, 0.0, 0); arm.add(br);
+    const bl = new THREE.Mesh(new THREE.BoxGeometry(FAN.r - 0.19, 0.012, 0.13), wood); bl.position.set((FAN.r + 0.19) / 2, 0.005, 0); bl.rotation.x = 0.15; arm.add(bl);
+  }
+  g.traverse((o) => { if (o.isMesh) { o.userData.noOcc = true; o.castShadow = false; } });
+  S.fixG.add(g);
+  // 床の印：羽根の回る範囲
+  const m = new THREE.Mesh(new THREE.RingGeometry(FAN.r - 0.03, FAN.r, 64), S.markMat); m.rotation.x = -Math.PI / 2;
+  m.position.set(PX(FAN.x), probeFloor(d, S.floors, FAN.x, FAN.y, fy) + 0.023, PZ(FAN.y)); m.renderOrder = 6; S.markG.add(m);
+  S.fan = { blade: blade - fy, ceil: cy - fy };
+}
 function tableKey() { const T = tableAt(); return [T.x, T.y, T.ax].map((v) => Math.round(v * 10)).join(','); }
 function setVar(id, v) {
   S.var[id] = v; try { localStorage.setItem('light_var_u', JSON.stringify(S.var)); } catch (e) { /* 保存できなくても見られる */ }
@@ -258,9 +284,9 @@ function placeAll() {
     const P = (xx, yy, hh) => new THREE.Vector3(PX(xx), hh, PZ(yy));
     let src;   // 光の出る位置
     if (type === 'dl' || type === 'dlh' || type === 'ceil') {
-      const r = T.r, th = type === 'ceil' ? 0.08 : 0.012;
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * (type === 'ceil' ? 0.9 : 1), th, 24), S.matOff); m.position.copy(P(x, y, cy - th / 2 - 0.002)); S.fixG.add(m); f.meshes.push(m);
-      src = P(x, y, cy - 0.05);
+      const r = o.r || T.r, th = type === 'ceil' ? 0.08 : 0.012, top = o.fan ? fanBlade(cy, fy) - 0.07 : cy;   // fan：ファンのモーターの下
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * (type === 'ceil' ? 0.9 : 1), th, 24), S.matOff); m.position.copy(P(x, y, top - th / 2 - 0.002)); S.fixG.add(m); f.meshes.push(m);
+      src = P(x, y, top - 0.05);
       const fh = cy - fy, rad = type === 'ceil' ? 1.6 : Math.min(1.4, fh * (type === 'dlh' ? 0.35 : 0.5));
       f.glows.push(glowAt(P(x, y, gy), rad * 2, rad * 2, Math.min(0.55, lm / 1400)));
     } else if (type === 'pend') {
@@ -306,6 +332,7 @@ function placeAll() {
     else if (type === 'cove') { const seg = o.rect ? [[x, y, o.x2, y], [o.x2, y, o.x2, o.y2], [o.x2, o.y2, x, o.y2], [x, o.y2, x, y]] : [[x, y, o.x2, o.y2]]; for (const [a, b, c, e] of seg) { const L = Math.hypot((c - a) / 100, (e - b) / 100); mk(new THREE.PlaneGeometry(L, 0.04), (a + c) / 2, (b + e) / 2, -Math.atan2((e - b), (c - a))); } }
     else mk(new THREE.PlaneGeometry(0.12, 0.12), x, y);
   }
+  addFan();
   // 部屋ごとの光（明るさの重心と、合計の明るさ）
   S.rooms = ROOMS.map((r) => {
     const fs = S.fx.filter((f) => f.rid === r.id); let lm = 0; const c = new THREE.Vector3();
@@ -424,8 +451,9 @@ function refreshBox() {
     if (R.r.jo) { const n = need(R.r.jo), ok = R.lm >= n; cmp = `<span class="${ok ? 'ok' : 'low'}">${R.r.jo}畳：目安 ${n.toLocaleString()}lm 以上${R.r.jo < 4.5 ? '【推測】' : ''} → ${ok ? '足りる' : '少なめ'}</span>`; }
     if (R.r.id === 'ldkmid') { const n = need(LDK_JO); cmp = `<span class="${ldk >= n ? 'ok' : 'low'}">LDK 全体 ${LDK_JO}畳：${ldk.toLocaleString()}lm／目安 ${n.toLocaleString()}lm 以上【推測】（14畳より広い分は同じ割合で延ばした）</span>`; }
     const a = areaM2(R.r), V = VARS[R.r.id], cur = varOf(R.r.id);
+    const fanNote = R.r.id === 'living' && S.fan ? `<div class="sub">吹抜けの真ん中にシーリングファン（羽根5枚・直径132cm・羽根は床から約${S.fan.blade.toFixed(1)}m）。${cur && cur.id === 'fanlight' ? 'この案はファンの下に照明が付く' : '照明は付けない（照明は上で選ぶ）'}</div>` : '';
     const sel = V ? `<select data-var="${R.r.id}" aria-label="${R.r.name}の照明の種類">${V.map((v) => `<option value="${v.id}" ${v === cur ? 'selected' : ''}>${v.name}</option>`).join('')}</select>` : '';
-    h += `<tr><td><input type="checkbox" data-room="${R.r.id}" ${roomIsOn(R.r) || (S.mode === 'pick' && S.pick[R.r.id]) ? 'checked' : ''}></td><td>${R.r.name}${a ? `<div class="sub">約${a.toFixed(1)}㎡</div>` : ''}</td><td>${sel}${V ? `<div class="sub">${kinds}</div>` : kinds}${sen}${nt}</td><td>${R.lm.toLocaleString()}lm</td><td>${cmp}</td></tr>`;
+    h += `<tr><td><input type="checkbox" data-room="${R.r.id}" ${roomIsOn(R.r) || (S.mode === 'pick' && S.pick[R.r.id]) ? 'checked' : ''}></td><td>${R.r.name}${a ? `<div class="sub">約${a.toFixed(1)}㎡</div>` : ''}</td><td>${sel}${V ? `<div class="sub">${kinds}</div>` : kinds}${sen}${nt}${fanNote}</td><td>${R.lm.toLocaleString()}lm</td><td>${cmp}</td></tr>`;
   }
   const tot = S.rooms.reduce((s, R) => s + R.lm, 0), w = Math.round(tot / 100);   // LED はおよそ 1W で 100lm
   h += `</table><div class="sub" style="margin-top:6px">【計算】全部で ${S.fx.length} 台・${tot.toLocaleString()}lm。全部点けると約 ${w}W（LED はおよそ 100lm/W として）。<br>目安は「日本照明工業会のシーリングライトの適用畳数」の下限。ダウンライトだけの部屋は、光が真下に集まるので同じ lm でも部屋の隅は暗めに感じます【推測】</div>`;
