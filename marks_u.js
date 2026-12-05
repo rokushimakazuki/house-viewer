@@ -5,7 +5,7 @@
 // 置いた物はこの端末に覚えておく（localStorage 'elec_u'・'note_u'）。位置は家具の置き場（furn）の中の m
 import * as THREE from 'three';
 
-const FL1 = 0.59, P1205 = new URLSearchParams(location.search).get('plan') === '1205';
+const FL1 = 0.59, PLANQ = new URLSearchParams(location.search).get('plan') || '', P1205 = PLANQ === '1205' || PLANQ === '1205b', P1205B = PLANQ === '1205b';
 const toPlan = (L) => ({ x: L.x * 100 + 477.75, y: L.z * 100 + 409.5 });
 // 種類と標準の高さ（床から、cm。一般的な目安。置いた後で 5cm ずつ変えられる）
 const TYPES = [
@@ -597,7 +597,7 @@ function drawSheet() {
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#222'; g.font = F(34, 700); g.fillText('電気（コンセント・スイッチ）の案と、打合せで聞きたいこと', mx, 56);
   const dt = new Date(); g.font = F(18); g.fillStyle = '#666';
-  g.fillText(`${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()}　間取りは 11/27 のプランシートを元にした大まかなもの。最初の案は電気計画の目安と暮らし方から考えたたたき台（何も決まっていない）${P1205 ? '（玄関まわりは上野さんの 12/5 案）' : ''}。高さは床から（和室は畳から）の目安`, mx, 88);
+  g.fillText(`${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()}　間取りは 11/27 のプランシートを元にした大まかなもの。最初の案は電気計画の目安と暮らし方から考えたたたき台（何も決まっていない）${P1205B ? '（玄関まわりは 12/5 案の改善案：框を 32cm 南へ・クロークの壁は框から南だけ）' : P1205 ? '（玄関まわりは上野さんの 12/5 案）' : ''}。高さは床から（和室は畳から）の目安`, mx, 88);
   // 凡例
   let lx = mx; g.font = F(18);
   for (const t of TYPES) { const n = elec.filter((e) => e.t === t.id).length; g.fillStyle = hex(t.col); g.beginPath(); g.arc(lx + 9, 116, 9, 0, 7); g.fill(); g.fillStyle = '#333'; const s = `${t.short}${n ? ' ' + n : ''}`; g.fillText(s, lx + 24, 122); lx += g.measureText(s).width + 60; }

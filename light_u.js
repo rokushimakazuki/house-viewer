@@ -47,7 +47,7 @@ const ROOMS = [
   { id: 'wic', name: 'WIC', fl: 2, r: [[0, 637, 273, 819]], area: 'WIC' },
   { id: 'out', name: '外（アプローチ・自転車置き場）', fl: 0, r: [], area: '外' },
 ];
-const P1205 = new URLSearchParams(location.search).get('plan') === '1205';   // 上野さんの 12/5 案（?plan=1205）
+const PLANQ = new URLSearchParams(location.search).get('plan') || '', P1205 = PLANQ === '1205' || PLANQ === '1205b', P1205B = PLANQ === '1205b';   // 上野さんの 12/5 案（?plan=1205）
 if (P1205) {
   const R = (id) => ROOMS.find((r) => r.id === id);
   R('porch').r = [[0, 0, 227.5, 136.5]]; R('genkan').r = [[0, 136.5, 227.5, 218]];
@@ -55,6 +55,12 @@ if (P1205) {
   Object.assign(R('hall'), { name: 'ホール', r: [[90, 218, 227.5, 262], [113, 262, 227.5, 306], [136.5, 306, 227.5, 640]] });
   R('toil1').r = [[0, 546, 136.5, 637]];
   ROOMS.splice(ROOMS.indexOf(R('toil1')), 0, { id: 'tearai', name: '手洗い', fl: 1, r: [[0, 455, 136.5, 546]], area: '手洗い' });
+}
+if (P1205B) {   // 12/5 の改善案：框を y=250 に、クロークとホールの壁は框から南だけ（玄関土間は 215×106 の長方形）
+  const R = (id) => ROOMS.find((r) => r.id === id);
+  R('genkan').r = [[0, 136.5, 227.5, 250]];
+  R('shoecl').r = [[0, 250, 124, 306], [0, 306, 136.5, 455]];
+  R('hall').r = [[130, 250, 227.5, 306], [136.5, 306, 227.5, 640]];
 }
 const LDK_JO = 20.59;   // プランシートの LDK の畳数
 // ---- 器具の案（たたき台）：[部屋, 種類, x, y, その他] ----
@@ -93,7 +99,7 @@ const FIX = [
 if (P1205) {   // 12/5 案の玄関まわりの器具（たたき台）
   const keep = FIX.filter((f) => !['porch', 'genkan', 'shoecl', 'hall', 'toil1'].includes(f[0]));
   FIX.length = 0;
-  FIX.push(['porch', 'dl', 110, 60, { lm: 400, sensor: 1, note: '軒天に。人感センサー付き' }], ['genkan', 'dl', 110, 177, { sensor: 1 }],
+  FIX.push(['porch', 'dl', 110, 60, { lm: 400, sensor: 1, note: '軒天に。人感センサー付き' }], ['genkan', 'dl', 110, P1205B ? 197 : 177, { sensor: 1 }],
     ['shoecl', 'dl', 68, 300, { sensor: 1 }], ['shoecl', 'dl', 68, 410, {}],
     ['hall', 'dl', 182, 290, {}], ['hall', 'dl', 182, 430, {}], ['hall', 'dl', 180, 570, {}],
     ['tearai', 'dl', 59, 498, { lm: 500, note: '手洗いの上' }], ['toil1', 'dl', 62, 591, { sensor: 1 }], ...keep);

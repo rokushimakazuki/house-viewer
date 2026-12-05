@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const P1205 = new URLSearchParams(location.search).get('plan') === '1205';   // 上野さんの 12/5 案（?plan=1205）
+const PLANQ = new URLSearchParams(location.search).get('plan') || '', P1205 = PLANQ === '1205' || PLANQ === '1205b', P1205B = PLANQ === '1205b';   // 上野さんの 12/5 案（?plan=1205）
 const PX = (x) => (x - 477.75) / 100, PZ = (y) => (y - 409.5) / 100;
 const FL1 = 0.59, F2 = 3.0, WA = 0.24, DOMA = -0.12;   // 1階の床（モデル）・2階の床・和室の畳・土間（1階の床から）
 const PI = Math.PI, clamp = THREE.MathUtils.clamp;
@@ -280,8 +280,9 @@ const SCENES = [
       { id: 'k3', hold: 'mama', carrier: true, y5: { hold: null, at: [117, 462], face: [0, -1], pose: 'sit', seat: 0, arms: 'lap', shoes: true } },
       { id: 'papa', at: [185, 300], fl: 0, face: [-1, 0.5], pose: 'stand' },
     ],
-    dims: [[38, 352, 96, 352, 0.95, '約58cm'], [142, 370, 142, 455, 0.03, '框（東）約85cm'], [97, 461, 136.5, 461, 0.03, '框（南）約40cm']],
+    dims: [[38, 352, 96, 352, 0.95, '約58cm'], [142, 370, 142, 455, 0.03, '框（東）約85cm'], [97, 461, 136.5, 461, 0.03, '框（南）約40cm'], ...(P1205B ? [[7.5, 244, 119.7, 244, 0.03, '入口 約112cm'], [129.7, 244, 222.5, 244, 0.03, '框 約93cm'], [212, 144, 212, 250, 0.03, '土間 奥行 約106cm']] : [])],
     notes: [
+      ...(P1205B ? ['12/5 の改善案：上がり框を 32cm 南へ（土間の奥行 74→106cm）、クロークとホールの壁は框から南だけ。玄関土間は 215×106 の長方形で、クロークの入口は約112cm（上野さんに確認前）'] : []),
       '12/5 案（上野さん）：家族用シューズクロークで、母がしゃがんで娘に靴をはかせ、息子は先にはいて待つ。赤ちゃんは抱っこ紐。父はホールで見送り',
       '【計算】シューズクロークの通り道は、西の棚とベビーカー（仮置き）の間で 約58cm。大人がしゃがむと、その幅がほぼ埋まる',
       '【計算】框は L 字。東（ホール側）約85cm・南（手洗い側）約40cm。座って靴をはけるのは東側に子ども1〜2人、南側に1人',
