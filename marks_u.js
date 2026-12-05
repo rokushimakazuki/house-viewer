@@ -29,14 +29,14 @@ const save = () => { try { localStorage.setItem('elec_u', JSON.stringify(elec));
 // ---- 最初から置いておく案（12/5）。一般的な置き方のたたき台で、まだ何も決まっていない【推測】。動かす・消す・足すは自由 ----
 // 位置は 3D の家（11/27 のプランシート）の壁に当てて求めたもの。2階の水回りは 11/27 の配置（トイレは浴室の南・脱衣所は浴室の西）
 // [種類, 高さcm, x, z, 床の高さ fy, 向き ry, nx, nz, 階, 部屋, 壁, メモ]（x・z・fy は家具の置き場 furn の中の m）
-const DEF_VER = 1;
+const DEF_VER = 2;
 const DEFAULTS = [
   // 1階：玄関・ホール・トイレ・書斎
   ['sw', 110, -3.178, -2.651, 0.47, 0, 0, 1, 1, '玄関', '北の壁', '玄関・ポーチ・ホールの照明（入ってすぐ）'],
   ['out', 25, -4.698, -1.095, 0.59, 1.5708, 1, 0, 1, 'ホール', '西の壁', 'ホールの掃除機用'],
   ['high', 100, -2.878, -3.295, 0.59, 1.5708, 1, 0, 1, 'シューズクローク', '西の壁', '電動自転車の電池の充電・靴の乾燥機'],
   ['sw', 110, -2.449, -0.695, 0.59, 1.5708, 1, 0, 1, 'LDK（ホールからの入口）', '西の壁', 'LDK・階段の照明（ホールから入ってすぐ）'],
-  ['ic', 145, -1.978, -1.766, 0.59, 0, 0, 1, 1, 'LDK（ホールからの入口）', '北の壁', 'インターホンの親機（LDKの入口の横。玄関へすぐ出られる）'],
+  ['ic', 145, -1.539, -2.095, 0.59, 1.5708, 1, 0, 1, 'ダイニング', '西の壁', 'インターホンの親機（ダイニングテーブルの横。座ったままでも、キッチンからも見える）'],
   ['out', 40, -4.698, 1.205, 0.59, 1.5708, 1, 0, 1, '1階トイレ', '西の壁', '温水洗浄便座（便器の横）'],
   ['sw', 110, -3.358, 1.365, 0.59, 1.5708, 1, 0, 1, 'ホール', '西の壁', 'トイレの照明・換気（トイレの外）'],
   ['high', 85, -4.178, 4.016, 0.59, 3.1416, 0, -1, 1, '書斎', '南の壁', '机の上（パソコン・スタンド）'],
@@ -94,8 +94,23 @@ function addDefaults() {
   let u = elec.reduce((m, q) => Math.max(m, q.u), 0);
   for (const [t, h, x, z, fy, ry, nx, nz, fl, room, wall, memo] of DEFAULTS) elec.push({ u: ++u, t, h, memo, x, z, fy, ry, nx, nz, fl, room, wall, def: 1 });
 }
-if (+(localStorage.getItem('elec_def_u') || 0) < DEF_VER) {   // この端末で初めて開いたときだけ入れる（あとで動かした・消した物は、そのまま覚えておく）
-  addDefaults(); save();
+// 最初の案を直したとき：前の案のまま（動かしていない）物だけ、新しい場所へ移す。動かした・消した物はそのまま
+const DEF_MOVES = [
+  { ver: 2, t: 'ic', x: -1.978, z: -1.766, memo: 'インターホンの親機（LDKの入口の横。玄関へすぐ出られる）' },   // 12/5：LDK の入口 → ダイニングの西の壁へ
+];
+const defVer = +(localStorage.getItem('elec_def_u') || 0);
+if (defVer < DEF_VER) {
+  if (defVer < 1) addDefaults();   // この端末で初めて開いたときだけ入れる
+  else for (const mv of DEF_MOVES) {
+    if (defVer >= mv.ver) continue;
+    const q = elec.find((q) => q.def && q.t === mv.t && Math.abs(q.x - mv.x) < 0.005 && Math.abs(q.z - mv.z) < 0.005);
+    const row = DEFAULTS.find((r) => r[0] === mv.t);
+    if (!q || !row) continue;
+    const [, , x, z, fy, ry, nx, nz, fl, room, wall, memo] = row;
+    Object.assign(q, { x, z, fy, ry, nx, nz, fl, room, wall });   // 高さは変えない（自分で直していたら、それを残す）
+    if (q.memo === mv.memo) q.memo = memo;
+  }
+  save();
   try { localStorage.setItem('elec_def_u', String(DEF_VER)); } catch (e) { /* 保存できなくても見られる */ }
 }
 const st = { on: false, tab: 'elec', type: 'out', std: true, sel: null, pending: null, moving: false, msg: '', box: null };

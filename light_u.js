@@ -248,8 +248,9 @@ function apply() {
 // 床の印と光の広がりは、上から・外から見るときだけ（中から見ると床のじゃまになる）。印は夜か、照明の一覧を開いているとき
 function floorMarks() {
   const inside = S.d.inside && S.d.inside.on;
-  S.glowG.visible = S.on && S.glow && !inside;
-  S.markG.visible = S.glow && !inside && (S.on || (box && box.style.display !== 'none'));
+  S.glowG.visible = !!(S.on && S.glow && !inside);
+  // !! が無いと、一覧を開く前は undefined になる。three.js は undefined を「見せる」と扱うので、昼も印が出ていた（12/5）
+  S.markG.visible = !!(S.glow && !inside && (S.on || (box && box.style.display !== 'none')));
 }
 // 本物の光（12個）を、点いている部屋のうち見ている所に近い順に割り当てる
 const _cam = new THREE.Vector3();

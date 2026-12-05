@@ -685,8 +685,17 @@ function addCoves(furn, FL1) {
   const line2 = new THREE.Mesh(new THREE.BoxGeometry(kl, 0.012, 0.02), lineM); line2.position.set(PX(kx), FL1 + 2.39, PZ(271)); line2.raycast = () => {}; cg.add(line2);
   const pl = mk(kl, 0.7, glowTex(1), PX(kx), FL1 + 2.398, PZ(270 + 35), 0, Math.PI / 2);
   furn.add(cg);
-  const upd = () => { const d = window._dbg, night = d && d.ext && d.ext.isNight && d.ext.isNight(); for (const m of coves) m.material.opacity = night ? 1 : 0.35; };
-  upd(); setInterval(upd, 1500);
+  // 間接照明は夜だけ点ける（12/5：昼に薄く光らせていたのをやめた。昼は器具の線だけ・消えた色）
+  const lineOff = new THREE.MeshStandardMaterial({ color: 0xd9d6d0, roughness: 0.6 });
+  let last = null;
+  const upd = () => {
+    const d = window._dbg, night = !!(d && d.ext && d.ext.isNight && d.ext.isNight());
+    if (night === last) return; last = night;
+    for (const m of coves) m.visible = night;
+    line.material = line2.material = night ? lineM : lineOff;
+    d && d.ext && d.ext.invalidate && d.ext.invalidate();
+  };
+  upd(); setInterval(upd, 300);
 }
 export function addStorage(furn, FL1) {
   addFixtures(furn, FL1); addCoves(furn, FL1);
