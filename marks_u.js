@@ -12,7 +12,7 @@ const TYPES = [
   { id: 'out', name: 'コンセント（2口）', short: 'コンセント', h: 25, col: 0x2b7bd6 },
   { id: 'usb', name: 'コンセント（USB付き）', short: 'USB付き', h: 25, col: 0x16a6c6 },
   { id: 'high', name: 'コンセント（高め：カウンター・机の上）', short: '高めのコンセント', h: 100, col: 0x5a49d6 },
-  { id: 'ac', name: 'エアコン用コンセント', short: 'エアコン用', h: 200, col: 0x9b4fc0 },
+  { id: 'ac', name: 'エアコン（室内機と専用コンセント）', short: 'エアコン', h: 210, col: 0x9b4fc0 },
   { id: 'sw', name: '照明のスイッチ', short: 'スイッチ', h: 110, col: 0xe8792f },
   { id: 'tv', name: 'テレビ・LAN の端子', short: 'TV・LAN', h: 25, col: 0x2e9e5b },
   { id: 'ic', name: 'インターホン（室内の親機）', short: 'インターホン', h: 145, col: 0xc0392b },
@@ -152,6 +152,28 @@ function plate(t) {   // 正面＝+z、真ん中が置いた高さ
   g.traverse((o) => { o.userData.noAO = true; o.castShadow = false; });
   return g;
 }
+// エアコンの室内機（幅80・高さ29・奥行23cm くらい【推測】）。コンセントの横に付ける。横に壁・窓があれば反対側、両方ふさがっていたら下
+const AC_W = 0.8, AC_H = 0.29, AC_D = 0.23, sideRay = new THREE.Raycaster();
+function houseReady() { const x = d(); let ok = false; x && x.rig && x.rig.traverse((o) => { if (!ok && o.isMesh && o.material && o.material.name === 'wall' && !inFurn(o)) ok = true; }); return ok; }
+function acSide(e) {
+  const x = d(); const tx = e.nz, tz = -e.nx;   // 壁に沿った向き（コンセントの右）
+  const free = (s) => {
+    const o = x.furn.localToWorld(new THREE.Vector3(e.x + e.nx * 0.12, e.fy + e.h / 100 - 0.1, e.z + e.nz * 0.12));
+    sideRay.set(o, new THREE.Vector3(tx * s, 0, tz * s).transformDirection(x.furn.matrixWorld)); sideRay.far = AC_W + 0.12; sideRay.camera = x.camera;   // 名札（Sprite）に当てるのに要る
+    return !sideRay.intersectObject(x.rig, true).some((h) => h.object.isMesh && visibleChain(h.object) && !inFurn(h.object));
+  };
+  return free(-1) ? -1 : free(1) ? 1 : 0;
+}
+function acUnit(s) {
+  const g = new THREE.Group(), cx = s * (AC_W / 2 + 0.07), cy = s ? -AC_H / 2 + 0.05 : -AC_H / 2 - 0.09;
+  bx(g, AC_W, AC_H, AC_D, mat(0xf3f3f1), cx, cy, AC_D / 2 + 0.002);
+  bx(g, AC_W - 0.08, 0.03, 0.006, mat(0x7d8084), cx, cy - AC_H / 2 + 0.035, AC_D + 0.004);   // 吹き出し口
+  bx(g, 0.05, 0.012, 0.004, mat(0x3a9be0, true), cx + AC_W / 2 - 0.07, cy + AC_H / 2 - 0.05, AC_D + 0.004);   // 運転ランプ
+  g.traverse((o) => { o.userData.noAO = true; });
+  return g;
+}
+// キッチンの天板（ポップアップのコンセント）：置けるのは天板の上だけ、置ける種類はコンセントだけ
+const TOP_MATS = new Set(['counter']), TOP_OK = new Set(['out', 'usb', 'high']);
 function textSprite(lines, bg, fg, col, maxW = 0.5) {
   const fs = 34, pad = 14, lh = 44, c = document.createElement('canvas'), x = c.getContext('2d');
   x.font = `bold ${fs}px "Hiragino Sans","Yu Gothic",sans-serif`;
@@ -179,11 +201,15 @@ const hTxt = (e) => { const lv = LEVELS.find((l) => Math.abs(l[0] - (e.fy - FL1)
 function rebuild() {
   if (!EG) return;
   for (const G of [EG, NG]) while (G.children.length) { const o = G.children[0]; G.remove(o); o.traverse((m) => { if (m.material && m.material.map) m.material.map.dispose(); }); }
+  const ready = houseReady();
+  if (!ready && elec.some((e) => e.t === 'ac') && (rebuild.retry = (rebuild.retry || 0) + 1) < 30) setTimeout(rebuild, 1500);   // 家が読めてからエアコンの向きを決め直す
   elec.forEach((e, i) => {
-    const g = plate(e.t); g.position.set(e.x, e.fy + e.h / 100, e.z); g.rotation.y = e.ry;
+    const g = new THREE.Group(), p = plate(e.t); g.add(p); g.position.set(e.x, e.fy + e.h / 100, e.z); g.rotation.y = e.ry;
+    if (e.top) p.rotation.x = -Math.PI / 2;   // 天板に寝かせる
+    if (e.t === 'ac' && !e.top) g.add(acUnit(ready ? acSide(e) : -1));
     g.traverse((o) => { o.userData.markU = e.u; });
     const T = TY[e.t] || TYPES[0], lb = textSprite([`${i + 1}　${T.short}　${e.h}cm`], 'rgba(255,255,255,0.93)', '#222', hex(T.col), 0.42);
-    lb.center.set(0.5, 0); lb.position.set(0, 0.1, 0.02); lb.visible = st.on; lb.userData.markLabel = true; lb.userData.markU = e.u; g.add(lb);
+    lb.center.set(0.5, 0); lb.position.set(0, e.top ? 0.05 : 0.1, 0.02); lb.visible = st.on; lb.userData.markLabel = true; lb.userData.markU = e.u; g.add(lb);
     EG.add(g);
   });
   notes.forEach((n, i) => {
@@ -217,7 +243,7 @@ function hitAt(cx, cy, skipMine, wallOnly) {
     const nW = h.face ? h.face.normal.clone().transformDirection(o.matrixWorld) : new THREE.Vector3(0, 1, 0);
     if (nW.dot(ray.ray.direction) > 0) nW.negate();   // 裏から当たったときも手前を向ける
     const inv = new THREE.Matrix4().copy(x.furn.matrixWorld).invert();
-    return { p: x.furn.worldToLocal(h.point.clone()), n: nW.clone().transformDirection(inv), pW: h.point.clone(), nW };
+    return { p: x.furn.worldToLocal(h.point.clone()), n: nW.clone().transformDirection(inv), pW: h.point.clone(), nW, mat: m && m.name };
   }
   return null;
 }
@@ -253,14 +279,18 @@ function tap(cx, cy) {
   if (h.mine) return;
   const pl = toPlan(h.p);
   if (st.tab === 'elec' || st.moving) {
-    if (Math.abs(h.n.y) > 0.5) { st.msg = '壁をタップしてください（床・天井には置けません）'; panel(); return; }
+    const mv = st.moving && st.sel && st.sel.k === 'e' ? elec.find((q) => q.u === st.sel.u) : null;
+    if (Math.abs(h.n.y) > 0.5) {
+      if (!isTop(h)) { st.msg = '壁をタップしてください（床・天井には置けません。キッチンの天板は置けます）'; panel(); return; }
+      if (!TOP_OK.has(mv ? mv.t : st.type)) { st.msg = 'キッチンの天板に置けるのはコンセントだけです（ポップアップ式など）'; panel(); return; }
+    }
     const spot = spotOf(h), fy = spot.fy;
     if (st.moving && st.sel && st.sel.k === 'e') {
-      const e = elec.find((q) => q.u === st.sel.u);
-      if (e) { const keepH = e.h; Object.assign(e, spot); e.h = keepH; }
+      const e = mv;
+      if (e) { const wasTop = e.top, keepH = e.h; Object.assign(e, spot); e.h = spot.top ? spot.h : wasTop ? TY[e.t].h : keepH; }
       st.moving = false; st.msg = '移しました';
     } else {
-      const h0 = st.std ? TY[st.type].h : Math.max(5, Math.round((h.p.y - fy) * 100));
+      const h0 = spot.top ? spot.h : st.std ? TY[st.type].h : Math.max(5, Math.round((h.p.y - fy) * 100));
       const u = elec.reduce((m, q) => Math.max(m, q.u), 0) + 1;
       elec.push({ u, t: st.type, h: h0, memo: '', ...spot }); st.sel = { k: 'e', u }; st.msg = '';
     }
@@ -274,9 +304,13 @@ function tap(cx, cy) {
 }
 
 // 壁に当たった所 → 電気を置く場所（高さ h は別。床からの高さのまま）
+function isTop(h) { return h.n.y > 0.5 && TOP_MATS.has(h.mat); }
 function spotOf(h) {
-  const pl = toPlan(h.p), fy = floorOf(h.pW, h.nW, h.p), fl = flOf(fy), nx = h.n.x, nz = h.n.z, L = Math.hypot(nx, nz) || 1;
-  return { x: +(h.p.x + nx / L * 0.004).toFixed(3), z: +(h.p.z + nz / L * 0.004).toFixed(3), fy: +fy.toFixed(3), ry: +Math.atan2(nx, nz).toFixed(4), nx: +(nx / L).toFixed(3), nz: +(nz / L).toFixed(3), fl,
+  const pl = toPlan(h.p), fy = floorOf(h.pW, h.nW, h.p), fl = flOf(fy);
+  if (isTop(h)) return { x: +h.p.x.toFixed(3), z: +h.p.z.toFixed(3), fy: +fy.toFixed(3), ry: 0, nx: 0, nz: 0, fl, top: 1, h: Math.round((h.p.y - fy) * 100),
+    room: roomAt(fl, pl.x, pl.y), wall: 'キッチンの天板（ポップアップ式など）' };
+  const nx = h.n.x, nz = h.n.z, L = Math.hypot(nx, nz) || 1;
+  return { x: +(h.p.x + nx / L * 0.004).toFixed(3), z: +(h.p.z + nz / L * 0.004).toFixed(3), fy: +fy.toFixed(3), ry: +Math.atan2(nx, nz).toFixed(4), nx: +(nx / L).toFixed(3), nz: +(nz / L).toFixed(3), fl, top: 0,
     room: roomAt(fl, pl.x + nx / L * 15, pl.y + nz / L * 15), wall: wallOf(nx / L, nz / L) };
 }
 
@@ -296,9 +330,10 @@ window.addEventListener('pointermove', (e) => {
   e.stopPropagation();
   if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
   drag.moved = true;
-  const h = hitAt(e.clientX, e.clientY, true, true); if (!h || h.mine || Math.abs(h.n.y) > 0.5) return;
+  const h = hitAt(e.clientX, e.clientY, true, true); if (!h || h.mine) return;
   const q = elec.find((v) => v.u === drag.u); if (!q) return;
-  const keepH = q.h; Object.assign(q, spotOf(h)); q.h = keepH;
+  if (q.top ? !isTop(h) : Math.abs(h.n.y) > 0.5) return;   // 壁の物は壁の上、天板の物は天板の上だけを動く
+  const keepH = q.h, sp = spotOf(h); Object.assign(q, sp); q.h = q.top ? sp.h : keepH;
   const g = objOf({ k: 'e', u: q.u }); if (g) { g.position.set(q.x, q.fy + q.h / 100, q.z); g.rotation.y = q.ry; }
   updBox(); inval();
 }, true);
@@ -375,12 +410,14 @@ function elecPanel() {
   if (e) {
     const i = elec.indexOf(e), T = TY[e.t], b = el('div', null, 'row');
     b.append(el('div', `<b style="color:#ffb27a">${i + 1}　${esc(T.name)}</b>　<span class="sub">${flName(e.fl)}${e.room ? '・' + esc(e.room) : ''}・${e.wall}・${hTxt(e)}${e.def ? '・最初の案' : ''}</span>`));
-    b.append(el('div', '指で引っぱると壁に沿って動きます', 'sub'));
+    b.append(el('div', e.top ? '指で引っぱると天板の上を動きます（天板に埋め込むポップアップ式などの例）' : '指で引っぱると壁に沿って動きます', 'sub'));
     const r = el('div');
-    btn(r, '▼ 5cm', () => { e.h = Math.max(5, e.h - 5); save(); rebuild(); panel(); });
-    btn(r, '▲ 5cm', () => { e.h = Math.min(260, e.h + 5); save(); rebuild(); panel(); });
+    if (!e.top) {
+      btn(r, '▼ 5cm', () => { e.h = Math.max(5, e.h - 5); save(); rebuild(); panel(); });
+      btn(r, '▲ 5cm', () => { e.h = Math.min(260, e.h + 5); save(); rebuild(); panel(); });
+    }
     const sel = document.createElement('select'); sel.style.cssText = 'font-size:14px;padding:6px;margin:3px 4px 0 0;border-radius:8px;max-width:100%';
-    for (const t of TYPES) { const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; sel.append(o); }
+    for (const t of TYPES) { if (e.top && !TOP_OK.has(t.id)) continue; const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; sel.append(o); }
     sel.value = e.t; sel.onchange = () => { e.t = sel.value; save(); rebuild(); selBox(); panel(); }; r.append(sel);
     btn(r, st.moving ? '移す先の壁をタップ…（やめる）' : '移す', () => { st.moving = !st.moving; panel(); }, st.moving ? 'on' : '');
     btn(r, '消す', () => { elec = elec.filter((q) => q !== e); st.sel = null; st.moving = false; save(); rebuild(); selBox(); panel(); });
@@ -391,7 +428,7 @@ function elecPanel() {
     pn.append(b);
     return;
   }
-  pn.append(el('div', '置く物を選んで、<b>壁をタップ</b>すると置けます。置いた物は<b>指で引っぱると壁に沿って動き</b>、タップすると選べます（高さ・種類・メモ・消す）', 'sub'));
+  pn.append(el('div', '置く物を選んで、<b>壁をタップ</b>すると置けます（コンセントはキッチンの天板にも置けます）。置いた物は<b>指で引っぱると壁に沿って動き</b>、タップすると選べます（高さ・種類・メモ・消す）', 'sub'));
   const r = el('div');
   for (const t of TYPES) {
     const b = btn(r, t.short, () => { st.type = t.id; panel(); }, 'chip' + (st.type === t.id ? ' on' : ''));

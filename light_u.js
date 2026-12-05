@@ -19,6 +19,7 @@ const TYPES = {
   foot: { name: '足元灯', lm: 40 },
   pole: { name: '外の足元灯（ポール）', lm: 150 },
   ub:   { name: '浴室灯（ユニットバスに付く）', lm: 700 },
+  rail: { name: 'ダクトレール＋スポット', lm: 450 },   // lm はスポット1灯あたり
 };
 // ---- 部屋（面積を出すための長方形、cm）。area は暮らしの動きの「場所」と同じ名前。jo は居室の畳数（目安を出す）----
 const ROOMS = [
@@ -103,6 +104,82 @@ let S = null;
 function floorY(fl) { return fl === 2 ? FL1 + FL2 : fl === 1 ? FL1 : 0; }
 function roomOf(id) { return ROOMS.find((r) => r.id === id); }
 function areaM2(r) { return r.r.reduce((s, [a, b, c, d]) => s + (c - a) * (d - b) / 1e4, 0); }
+// 居室の明るさの目安：日本照明工業会のシーリングライトの適用畳数の下限（4.5畳 2,200lm・6畳 2,700lm、以後 2畳ごとに +600lm）
+const need = (jo) => jo < 4.5 ? Math.round(2200 * jo / 4.5 / 100) * 100 : jo <= 4.5 ? 2200 : 2700 + (jo - 6) * 300;   // 4.5畳より狭い部屋は広さの割合で縮めた【推測】
+
+// ---- 部屋ごとに器具の種類を選べる（12/5）。どれも一般的な置き方の例で、まだ何も決まっていない【推測】 ----
+// fix() が返すのは FIX と同じ形の行。ダイニングはテーブルの上に来るように、今のテーブルの位置から決める
+const joOf = (id) => roomOf(id).jo || areaM2(roomOf(id)) / 1.62;
+function ceilOne(id, o) { const [a, b, c, e] = roomOf(id).r[0]; return [id, 'ceil', (a + c) / 2, (b + e) / 2, { lm: Math.max(2200, Math.ceil(need(joOf(id)) / 100) * 100), ...o }]; }
+function dlGrid(id, o) {   // ダウンライトを部屋に均等に（1.8㎡に1灯くらい）
+  const [a, b, c, e] = roomOf(id).r[0], w = c - a, h = e - b, n = Math.max(2, Math.round(w * h / 1e4 / 1.8));
+  const cols = Math.max(1, Math.round(Math.sqrt(n * w / h))), rows = Math.ceil(n / cols), out = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) out.push([id, 'dl', a + w * (i + 0.5) / cols, b + h * (j + 0.5) / rows, { ...o }]);
+  return out;
+}
+function tableAt() {   // ダイニングテーブル（家具を動かすで動かせる）の真ん中と長い向き
+  const d = window._dbg; let t = null;
+  d && d.furn && d.furn.traverse((o) => { if (!t && o.userData && o.userData.moveId === 'dtable') t = o; });
+  if (!t || !t.visible) return { x: 501.5, y: 212.5, ax: 1, ay: 0 };
+  return { x: t.position.x * 100 + 477.75, y: t.position.z * 100 + 409.5, ax: Math.cos(t.rotation.y), ay: -Math.sin(t.rotation.y) };
+}
+const along = (T, s) => [T.x + T.ax * s, T.y + T.ay * s];
+const DINING_DL = ['dining', 'dl', 360, 90, { note: 'カップボード寄りの通路' }];
+const VARS = {
+  dining: [
+    { id: 'pend3', name: 'ペンダント3灯（今の案）', fix: (T) => [-60, 0, 60].map((s) => ['dining', 'pend', ...along(T, s), { h: 1.7 }]).concat([DINING_DL]) },
+    { id: 'pend2', name: 'ペンダント2灯', fix: (T) => [-35, 35].map((s) => ['dining', 'pend', ...along(T, s), { h: 1.7, lm: 600 }]).concat([DINING_DL]) },
+    { id: 'pend1', name: '大きめのペンダント1灯', fix: (T) => [['dining', 'pend', T.x, T.y, { h: 1.65, r: 0.24, lm: 1200 }], DINING_DL] },
+    { id: 'rail', name: 'ダクトレール＋スポット3灯', fix: (T) => [['dining', 'rail', ...along(T, -80), { x2: along(T, 80)[0], y2: along(T, 80)[1], n: 3, note: 'スポットの数・向きはあとで変えられる' }], DINING_DL] },
+    { id: 'dl', name: 'ダウンライトだけ', fix: () => dlGrid('dining') },
+    { id: 'ceil', name: 'シーリングライト1灯', fix: () => [ceilOne('dining')] },
+  ],
+  kitchen: [
+    { id: 'base', name: 'ダウンライト5灯（今の案）' },
+    { id: 'pend', name: 'アイランドの上にペンダント2灯', fix: () => [['kitchen', 'dl', 640, 110, {}], ['kitchen', 'dl', 760, 110, {}], ['kitchen', 'dl', 880, 110, {}],
+      ['kitchen', 'pend', 690, 205, { h: 1.8, lm: 500, note: 'アイランドの上（天板から約90cm）' }], ['kitchen', 'pend', 820, 205, { h: 1.8, lm: 500 }]] },
+    { id: 'rail', name: 'アイランドの上にダクトレール', fix: () => [['kitchen', 'dl', 640, 110, {}], ['kitchen', 'dl', 760, 110, {}], ['kitchen', 'dl', 880, 110, {}],
+      ['kitchen', 'rail', 625, 205, { x2: 855, y2: 205, n: 4, note: 'アイランドの上' }]] },
+  ],
+  living: [
+    { id: 'base', name: '高天井用ダウンライト4灯（今の案）' },
+    { id: 'ceil', name: 'シーリングライト（吹抜けの天井）', fix: () => [ceilOne('living', { lm: 5000, note: '高い天井の器具は、交換に脚立や足場が要ることがある【推測】' }), LIVING_COVE] },
+    { id: 'pend', name: '吹抜けから大きいペンダント', fix: () => [['living', 'pend', 773.5, 500.5, { h: 2.5, r: 0.3, lm: 2500, note: '吹抜けから吊る。高い所の交換は要相談【推測】' }],
+      ['living', 'dlh', 660, 440, {}], ['living', 'dlh', 880, 570, {}], LIVING_COVE] },
+    { id: 'rail', name: 'ダクトレール＋スポット', fix: () => [['living', 'rail', 640, 500, { x2: 905, y2: 500, n: 5, lm: 2500, note: '向きを変えて壁や天井を照らす' }], LIVING_COVE] },
+  ],
+  washitsu: [
+    { id: 'base', name: '間接照明＋ダウンライト（今の案）' },
+    { id: 'ceil', name: '和風のシーリング1灯', fix: () => [ceilOne('washitsu')] },
+    { id: 'pend', name: '和風のペンダント1灯', fix: () => [['washitsu', 'pend', 455, 500.5, { h: 1.9, r: 0.22, lm: 2600, note: '畳から約1.65m' }]] },
+    { id: 'dl', name: 'ダウンライトだけ', fix: () => dlGrid('washitsu') },
+  ],
+  shosai: [
+    { id: 'base', name: 'ダウンライト2灯（今の案）' },
+    { id: 'ceil', name: 'シーリングライト1灯', fix: () => [ceilOne('shosai')] },
+  ],
+};
+const LIVING_COVE = ['living', 'cove', 950, 400, { x2: 950, y2: 600, h: 2.35, lm: 800, note: '図面の「ふかし壁 ゲームニッチ 上部 間接照明検討」' }];
+for (const id of ['yo1', 'yo2', 'yo3']) {
+  const foot = id === 'yo3' ? [['yo3', 'foot', 690, 340, { h: 0.3, note: '入口の足元' }]] : [];
+  const [a, b, c, e] = roomOf(id).r[0], cy = (b + e) / 2;
+  VARS[id] = [
+    { id: 'base', name: 'シーリングライト（今の案）' },
+    { id: 'dl', name: 'ダウンライトだけ', fix: () => dlGrid(id).concat(foot) },
+    { id: 'rail', name: 'ダクトレール＋スポット', fix: () => [[id, 'rail', a + 50, cy, { x2: c - 50, y2: cy, n: 3 }]].concat(foot) },
+  ];
+}
+const varOf = (id) => { const L = VARS[id]; if (!L) return null; return L.find((v) => v.id === (S && S.var[id])) || L[0]; };
+function fixList() {   // FIX のうち、種類を選び直した部屋だけ差し替える
+  const out = [], done = new Set(), T = tableAt();
+  for (const f of FIX) {
+    const v = varOf(f[0]);
+    if (!v || !v.fix) { out.push(f); continue; }
+    if (done.has(f[0])) continue; done.add(f[0]);
+    out.push(...v.fix(T));
+  }
+  return out;
+}
 
 // 天井の高さを 3D の家から測る（真上に線を飛ばして、最初に当たった天井）
 function houseMeshes(d) {
@@ -149,7 +226,8 @@ function build() {
   const tex = glowTex();
   const glowMat = new THREE.MeshBasicMaterial({ map: tex, color: 0xffe2bf, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false });
   const pool = []; for (let i = 0; i < POOL; i++) { const l = new THREE.PointLight(0xffe2bf, 0, 0, 2); poolG.add(l); pool.push(l); }
-  S = { d, root, fixG, glowG, poolG, markG, markMat, pool, matOn, matOff, dark, glowMat, list, fx: [], on: false, K: 3500, mode: 'all', pick: {}, occ: null, glow: true, assignT: 0 };
+  let vr = {}; try { vr = JSON.parse(localStorage.getItem('light_var_u') || '{}') || {}; } catch (e) { /* 読めなければ今の案 */ }
+  S = { d, root, fixG, glowG, poolG, markG, markMat, pool, matOn, matOff, dark, glowMat, list, fx: [], on: false, K: 3500, mode: 'all', pick: {}, occ: null, glow: true, assignT: 0, var: vr };
   for (const r of ROOMS) S.pick[r.id] = true;
   placeAll();
   // 夜にする（自動・手動）と連動
@@ -158,19 +236,25 @@ function build() {
   // 吹抜け・窓の高さを変えると天井が変わるので測り直す
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-f],[data-h],[data-v]')) setTimeout(placeAll, 1500); });
   setInterval(() => { floorMarks(); if (S.on) assign(); }, 250);
+  setInterval(() => { if (tableKey() !== S.tableK) placeAll(); }, 1000);   // ダイニングテーブルを動かしたら、ダイニングの照明もテーブルの上へ
   addButtons();
   return true;
+}
+function tableKey() { const T = tableAt(); return [T.x, T.y, T.ax].map((v) => Math.round(v * 10)).join(','); }
+function setVar(id, v) {
+  S.var[id] = v; try { localStorage.setItem('light_var_u', JSON.stringify(S.var)); } catch (e) { /* 保存できなくても見られる */ }
+  placeAll(); refreshBox(); S.d.ext.invalidate && S.d.ext.invalidate();
 }
 
 // 器具を置く（天井の高さは測った値）
 function placeAll() {
   const d = S.d; S.list = houseMeshes(d); S.floors = floorMeshes(d);
   for (const g of [S.fixG, S.glowG, S.markG]) while (g.children.length) { const o = g.children[0]; g.remove(o); o.traverse((m) => m.geometry && m.geometry.dispose()); }
-  S.fx = [];
-  for (const [rid, type, x, y, o] of FIX) {
+  S.fx = []; S.tableK = tableKey();
+  for (const [rid, type, x, y, o] of fixList()) {
     const room = roomOf(rid), T = TYPES[type], fl = o.fl || room.fl, fy = floorY(fl);
     const cy = probeCeil(d, S.list, x, y, fy), gy = probeFloor(d, S.floors, x, y, fy) + 0.015;   // 天井と床の高さ
-    const lm = o.lm || T.lm, f = { rid, type, x, y, fl, lm, o, meshes: [], glows: [] };
+    const lm = o.lm || (type === 'rail' ? (o.n || 3) * T.lm : T.lm), f = { rid, type, x, y, fl, lm, o, meshes: [], glows: [] };
     const P = (xx, yy, hh) => new THREE.Vector3(PX(xx), hh, PZ(yy));
     let src;   // 光の出る位置
     if (type === 'dl' || type === 'dlh' || type === 'ceil') {
@@ -182,8 +266,19 @@ function placeAll() {
     } else if (type === 'pend') {
       const hh = fy + o.h;
       const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, cy - hh, 6), S.dark); cord.position.copy(P(x, y, (cy + hh) / 2)); S.fixG.add(cord);
-      const sh = new THREE.Mesh(new THREE.ConeGeometry(T.r, 0.2, 24, 1, true), S.matOff); sh.material = S.matOff; sh.position.copy(P(x, y, hh + 0.08)); S.fixG.add(sh); f.meshes.push(sh);
-      src = P(x, y, hh); f.glows.push(glowAt(P(x, y, gy), 1.4, 1.4, 0.35));
+      const r = o.r || T.r, sh = new THREE.Mesh(new THREE.ConeGeometry(r, Math.max(0.2, r * 0.9), 24, 1, true), S.matOff); sh.position.copy(P(x, y, hh + Math.max(0.2, r * 0.9) / 2 - 0.02)); S.fixG.add(sh); f.meshes.push(sh);
+      src = P(x, y, hh); f.glows.push(glowAt(P(x, y, gy), 1.4 + r * 2, 1.4 + r * 2, 0.35));
+    } else if (type === 'rail') {   // 天井のダクトレールに、下を向いたスポット
+      const x2 = o.x2, y2 = o.y2, A = P(x, y, cy - 0.012), B = P(x2, y2, cy - 0.012), rot = -Math.atan2(B.z - A.z, B.x - A.x);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(A.distanceTo(B), 0.02, 0.035), S.dark); bar.position.copy(A).add(B).multiplyScalar(0.5); bar.rotation.y = rot; S.fixG.add(bar);
+      const n = o.n || 3;
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n, sx = x + (x2 - x) * t, sy = y + (y2 - y) * t;
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.12, 16), S.dark); body.position.copy(P(sx, sy, cy - 0.09)); S.fixG.add(body);
+        const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.006, 16), S.matOff); lens.position.copy(P(sx, sy, cy - 0.153)); S.fixG.add(lens); f.meshes.push(lens);
+        f.glows.push(glowAt(P(sx, sy, gy), 1.1, 1.1, 0.3));
+      }
+      src = P((x + x2) / 2, (y + y2) / 2, cy - 0.25);
     } else if (type === 'cove') {
       const hh = o.h === 'ceil' ? cy - 0.12 : fy + o.h, x2 = o.x2, y2 = o.y2;
       const seg = o.rect ? [[x, y, x2, y], [x2, y, x2, y2], [x2, y2, x, y2], [x, y2, x, y]] : [[x, y, x2, y2]];
@@ -206,7 +301,8 @@ function placeAll() {
     if (type === 'dl') mk(new THREE.RingGeometry(0.06, 0.09, 24), x, y);
     else if (type === 'dlh') { mk(new THREE.RingGeometry(0.06, 0.09, 24), x, y); mk(new THREE.RingGeometry(0.13, 0.16, 28), x, y); }
     else if (type === 'ceil') mk(new THREE.RingGeometry(0.22, 0.27, 36), x, y);
-    else if (type === 'pend') mk(new THREE.CircleGeometry(0.09, 20), x, y);
+    else if (type === 'pend') mk(new THREE.CircleGeometry(o.r ? o.r * 0.65 : 0.09, 20), x, y);
+    else if (type === 'rail') { const L = Math.hypot((o.x2 - x) / 100, (o.y2 - y) / 100); mk(new THREE.PlaneGeometry(L, 0.025), (x + o.x2) / 2, (y + o.y2) / 2, -Math.atan2(o.y2 - y, o.x2 - x)); for (let i = 0; i < (o.n || 3); i++) { const t = (i + 0.5) / (o.n || 3); mk(new THREE.CircleGeometry(0.05, 16), x + (o.x2 - x) * t, y + (o.y2 - y) * t); } }
     else if (type === 'cove') { const seg = o.rect ? [[x, y, o.x2, y], [o.x2, y, o.x2, o.y2], [o.x2, o.y2, x, o.y2], [x, o.y2, x, y]] : [[x, y, o.x2, o.y2]]; for (const [a, b, c, e] of seg) { const L = Math.hypot((c - a) / 100, (e - b) / 100); mk(new THREE.PlaneGeometry(L, 0.04), (a + c) / 2, (b + e) / 2, -Math.atan2((e - b), (c - a))); } }
     else mk(new THREE.PlaneGeometry(0.12, 0.12), x, y);
   }
@@ -286,6 +382,7 @@ const css = `
 #lightbox select,#lightbox button{font:inherit;font-size:13px;border-radius:8px;border:1px solid #555;background:#2c3035;color:#fff;padding:5px 8px;margin:2px;touch-action:manipulation}
 #lightbox table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:6px}#lightbox td,#lightbox th{border-bottom:1px solid #444;padding:3px 4px;text-align:left;vertical-align:top}
 #lightbox .sub{color:#b8bcc0;font-size:12px}#lightbox .ok{color:#9fd59f}#lightbox .low{color:#ffb27a}
+#lightbox td select{max-width:100%;font-size:12.5px;padding:4px 5px;margin:0 0 2px;border-color:#e0a03a}
 `;
 function el(h) { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; }
 let box = null;
@@ -293,7 +390,7 @@ function openBox() {
   if (!box) {
     document.head.append(el(`<style>${css}</style>`));
     box = el(`<div id="lightbox"><div style="display:flex;align-items:center;gap:6px"><b style="flex:1">照明の案（たたき台）</b><button id="lbx" aria-label="閉じる">✕</button></div>
-      <div class="sub">夜（日の入り後）は自動で点きます。器具の種類・数・明るさは一般的な目安で、まだ何も決まっていません【推測】</div>
+      <div class="sub">夜（日の入り後）は自動で点きます。<b style="color:#e0a03a">「器具」の欄で、部屋ごとに器具の種類を選べます</b>（この端末に残ります）。種類・数・明るさは一般的な目安で、まだ何も決まっていません【推測】</div>
       <div><select id="lbk">${Object.entries(COLORS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('')}</select>
         <select id="lbm"><option value="all">全部点ける</option><option value="pick">部屋を選んで点ける</option><option value="people">人のいる所だけ（暮らしの動き）</option></select>
         <button id="lbn">夜にする</button></div>
@@ -306,7 +403,9 @@ function openBox() {
     box.querySelector('#lbm').onchange = (e) => { S.mode = e.target.value; apply(); refreshBox(); };
     box.querySelector('#lbg').onchange = (e) => { S.glow = e.target.checked; apply(); };
     box.querySelector('#lbn').onclick = () => { const n = document.getElementById('night'); const on = !S.d.ext.isNight(); S.d.ext.setNight(on); if (n) n.checked = on; };
-    box.querySelector('#lbt').addEventListener('change', (e) => { const id = e.target.dataset && e.target.dataset.room; if (!id) return; S.pick[id] = e.target.checked; if (S.mode !== 'pick') { S.mode = 'pick'; box.querySelector('#lbm').value = 'pick'; } apply(); });
+    box.querySelector('#lbt').addEventListener('change', (e) => {
+      const vid = e.target.dataset && e.target.dataset.var; if (vid) { setVar(vid, e.target.value); return; }
+      const id = e.target.dataset && e.target.dataset.room; if (!id) return; S.pick[id] = e.target.checked; if (S.mode !== 'pick') { S.mode = 'pick'; box.querySelector('#lbm').value = 'pick'; } apply(); });
   }
   box.querySelector('#lbk').value = S.K; box.querySelector('#lbm').value = S.mode;
   box.style.display = 'block'; apply(); refreshBox();
@@ -314,8 +413,6 @@ function openBox() {
 function refreshBox() {
   if (!box || box.style.display === 'none' || !S.rooms) return;
   box.querySelector('#lbn').textContent = S.d.ext.isNight() ? '昼に戻す' : '夜にする';
-  // 居室の明るさの目安：日本照明工業会のシーリングライトの適用畳数の下限（4.5畳 2,200lm・6畳 2,700lm、以後 2畳ごとに +600lm）
-  const need = (jo) => jo < 4.5 ? Math.round(2200 * jo / 4.5 / 100) * 100 : jo <= 4.5 ? 2200 : 2700 + (jo - 6) * 300;   // 4.5畳より狭い部屋は広さの割合で縮めた【推測】
   let h = '<table><tr><th></th><th>部屋</th><th>器具</th><th>合計</th><th>目安との比較</th></tr>';
   const ldk = S.rooms.filter((R) => R.r.grp === 'LDK').reduce((s, R) => s + R.lm, 0);
   for (const R of S.rooms) {
@@ -326,8 +423,9 @@ function refreshBox() {
     let cmp = '<span class="sub">—</span>';
     if (R.r.jo) { const n = need(R.r.jo), ok = R.lm >= n; cmp = `<span class="${ok ? 'ok' : 'low'}">${R.r.jo}畳：目安 ${n.toLocaleString()}lm 以上${R.r.jo < 4.5 ? '【推測】' : ''} → ${ok ? '足りる' : '少なめ'}</span>`; }
     if (R.r.id === 'ldkmid') { const n = need(LDK_JO); cmp = `<span class="${ldk >= n ? 'ok' : 'low'}">LDK 全体 ${LDK_JO}畳：${ldk.toLocaleString()}lm／目安 ${n.toLocaleString()}lm 以上【推測】（14畳より広い分は同じ割合で延ばした）</span>`; }
-    const a = areaM2(R.r);
-    h += `<tr><td><input type="checkbox" data-room="${R.r.id}" ${roomIsOn(R.r) || (S.mode === 'pick' && S.pick[R.r.id]) ? 'checked' : ''}></td><td>${R.r.name}${a ? `<div class="sub">約${a.toFixed(1)}㎡</div>` : ''}</td><td>${kinds}${sen}${nt}</td><td>${R.lm.toLocaleString()}lm</td><td>${cmp}</td></tr>`;
+    const a = areaM2(R.r), V = VARS[R.r.id], cur = varOf(R.r.id);
+    const sel = V ? `<select data-var="${R.r.id}" aria-label="${R.r.name}の照明の種類">${V.map((v) => `<option value="${v.id}" ${v === cur ? 'selected' : ''}>${v.name}</option>`).join('')}</select>` : '';
+    h += `<tr><td><input type="checkbox" data-room="${R.r.id}" ${roomIsOn(R.r) || (S.mode === 'pick' && S.pick[R.r.id]) ? 'checked' : ''}></td><td>${R.r.name}${a ? `<div class="sub">約${a.toFixed(1)}㎡</div>` : ''}</td><td>${sel}${V ? `<div class="sub">${kinds}</div>` : kinds}${sen}${nt}</td><td>${R.lm.toLocaleString()}lm</td><td>${cmp}</td></tr>`;
   }
   const tot = S.rooms.reduce((s, R) => s + R.lm, 0), w = Math.round(tot / 100);   // LED はおよそ 1W で 100lm
   h += `</table><div class="sub" style="margin-top:6px">【計算】全部で ${S.fx.length} 台・${tot.toLocaleString()}lm。全部点けると約 ${w}W（LED はおよそ 100lm/W として）。<br>目安は「日本照明工業会のシーリングライトの適用畳数」の下限。ダウンライトだけの部屋は、光が真下に集まるので同じ lm でも部屋の隅は暗めに感じます【推測】</div>`;
@@ -348,5 +446,5 @@ start();
 window._light = {
   open: openBox, apply, setOcc: (set) => { if (!S) return; const k = set ? [...set].sort().join('|') : ''; if (k === S.occK) return; S.occK = k; S.occ = set; if (S.mode === 'people') apply(); },
   setMode: (m) => { if (!S) return; S.mode = m; apply(); if (box) box.querySelector('#lbm').value = m; refreshBox(); },
-  mode: () => S && S.mode, ROOMS, FIX, TYPES, state: () => S,
+  mode: () => S && S.mode, ROOMS, FIX, TYPES, VARS, setVar: (id, v) => S && setVar(id, v), state: () => S,
 };
