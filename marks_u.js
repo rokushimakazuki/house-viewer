@@ -30,8 +30,9 @@ const save = () => { try { localStorage.setItem('elec_u', JSON.stringify(elec));
 // 根拠：内線規程（部屋ごとのコンセントの数・台所/洗面/トイレはアース付き）、エアコンの据付説明書（床から1.8m以上・天井や横の壁とのすき間・油煙を避ける）、
 // 子どもの事故防止（消費者庁・国民生活センター：差し込み口のいたずら・充電ケーブル・ベッドと壁のすき間）。位置は 3D の家の壁に当てて求めた
 // [種類, 高さcm, x, z, 床の高さ fy, 向き ry, nx, nz, 階, 部屋, 壁, メモ, (天板なら {top:1})]（x・z・fy は家具の置き場 furn の中の m）
-// エアコン（ac）の印は専用コンセント。室内機はその左（壁に向かって）に付く。LDK は2台（北：ダイニングの西の壁／南：テレビの壁）
-const DEF_VER = 3;
+// エアコン（ac）の印は専用コンセント。室内機はその左（壁に向かって）に付く。LDK は2台（北：ダイニングの西の壁／南：テレビの左の白い壁）
+// テレビは壁掛け（12/5 v4）：電源とアンテナは画面の裏（50〜75インチのどれでも隠れる高さ・位置）。下のニッチのコンセントとは空配管でつなぐ
+const DEF_VER = 4;
 const DEFAULTS = [
   // 1階：玄関・ホール・トイレ
   ['sw', 110, -3.178, -2.651, 0.47, 0, 0, 1, 1, '玄関', '北の壁', '玄関・ポーチの照明（入ってすぐ。ホールは人感センサー）'],
@@ -53,10 +54,11 @@ const DEFAULTS = [
   ['high', 80, 1.169, -2.045, 0.59, -1.5708, -1, 0, 1, 'キッチン', 'アイランドの西の端（食卓の横）', 'ホットプレート（専用回路。食卓のすぐ横で、床をコードが渡らない）'],
   ['usb', 80, 1.169, -2.345, 0.59, -1.5708, -1, 0, 1, 'キッチン', 'アイランドの西の端（食卓の横）', '食卓の横：スマホ・宿題のスタンド・パソコン（リビング学習・妻の軽い仕事）'],
   ['out', 25, 3.522, -1.501, 0.59, 0, 0, 1, 1, 'LDK（入口・中ほど）', 'アイランドの南の面', 'ロボット掃除機の基地（LDKの真ん中・前が開いている）'],
-  ['ac', 210, 4.578, 0.515, 0.59, -1.5708, -1, 0, 1, 'リビング', '東の壁', 'LDK南のエアコン（リビング・和室用。5.6kW・200V【推測】。テレビの上の北寄り。風は北西へ。室外機は東）'],
-  ['tv', 25, 4.578, 0.705, 0.59, -1.5708, -1, 0, 1, 'リビング', '東の壁', 'テレビのアンテナ・LAN（壁掛けなら画面の裏へ空配管）'],
-  ['out', 25, 4.578, 1.205, 0.59, -1.5708, -1, 0, 1, 'リビング', '東の壁', 'テレビ・レコーダー・ゲーム（4口がおすすめ）'],
-  ['out', 25, 4.578, -0.195, 0.59, -1.5708, -1, 0, 1, 'リビング', '東の壁', '季節家電・掃除機・ホットカーペット（テレビボードに隠れない）'],
+  ['ac', 210, 4.698, -0.645, 0.59, -1.5708, -1, 0, 1, 'LDK（入口・中ほど）', '東の壁', 'LDK南のエアコン（リビング・和室用。5.6kW・200V【推測】。テレビの左の白い壁。風は西から南西のリビング・和室へ。レンジフードから約1.6m：油煙はフードがほぼ吸うが、フィルターの掃除はこまめに【推測】。室外機は東）'],
+  ['tv', 95, 4.578, 0.705, 0.59, -1.5708, -1, 0, 1, 'リビング', '東の壁', 'テレビのアンテナ・LAN（壁掛けテレビの画面の裏）'],
+  ['out', 95, 4.578, 1.205, 0.59, -1.5708, -1, 0, 1, 'リビング', '東の壁', '壁掛けテレビの電源（画面の裏。下のニッチと空配管でつなぎ、HDMI・アンテナ線を壁の中に通す）'],
+  ['out', 45, 4.688, 1.205, 0.59, -1.5708, -1, 0, 1, 'リビング', '東の壁（テレビの下のニッチ）', 'ニッチの中：レコーダー・ゲーム機（4口。テレビの裏と空配管でつなぐ）'],
+  ['out', 25, 4.578, -0.195, 0.59, -1.5708, -1, 0, 1, 'リビング', '東の壁', '季節家電・掃除機・ホットカーペット（テレビの壁の北の端）'],
   ['usb', 25, 1.343, 2.196, 0.59, 3.1416, 0, -1, 1, 'リビング', '南の壁', 'ソファの横（スマホの充電）'],
   // 1階：和室・階段下・書斎
   ['sw', 110, -1.539, 0.555, 0.83, 1.5708, 1, 0, 1, '和室', '西の壁', '和室の照明（上がってすぐ手が届く）'],
@@ -104,9 +106,10 @@ const DEFAULTS = [
   // ロフト
   ['out', 25, 4.698, 0.905, 4.643, -1.5708, -1, 0, 'L', 'ロフト', '東の壁', 'ロフトの照明・扇風機（夏は熱がたまる）'],
 ];
+const rowObj = ([t, h, x, z, fy, ry, nx, nz, fl, room, wall, memo, ex]) => ({ t, h, memo, x, z, fy, ry, nx, nz, fl, room, wall, def: 1, ...(ex || {}) });
 function addDefaults() {
   let u = elec.reduce((m, q) => Math.max(m, q.u), 0);
-  for (const [t, h, x, z, fy, ry, nx, nz, fl, room, wall, memo, ex] of DEFAULTS) elec.push({ u: ++u, t, h, memo, x, z, fy, ry, nx, nz, fl, room, wall, def: 1, ...(ex || {}) });
+  for (const r of DEFAULTS) elec.push({ u: ++u, ...rowObj(r) });
 }
 // 最初の案を新しくしたとき（12/5 v3）：前の案のまま（場所・高さ・メモが同じ）の印は、新しい案に入れ替える。
 // 動かした・高さやメモを直した印は「自分で置いた物」として残す。自分で足した印はそのまま
@@ -115,10 +118,30 @@ const OLD_DEF = 'sw,110,-3.178,-2.651|out,25,-4.698,-1.095|high,100,-2.878,-3.29
 const OLD_MEMO = new Set('1bruoh 1aftexa 1jb1bnw 1017tzk 1md58c4 1lbs4rg 1mnvdon v1b78w 1uisqlo 1grpqe rk6vqb 1tedria 1m81qzh 1gi7l5h 13mzrxw 13tzmfj lru5s1 csmvbv 1lya2hs r5m0pr 7msus1 ygfslh rvnrtk 9t0i42 1s3zk0f z0sp7n mi5iwr 1csvodp 3bs6xl 12nn7te 6hdb3c 4lvqcb cqurtw 1qvgc4i 1r943bt 6pccn0 8jmasi 15p9g90 1ju6nsv p0xes5 1meodvw 12g9hgj 2g1bsl 1hjzp59 17nyted 1t073wv 1498nt0 1nw93wl 18i31a3 evckoe'.split(' '));
 const memoHash = (s) => { let h = 0; for (const c of String(s || '')) h = (h * 31 + c.codePointAt(0)) | 0; return (h >>> 0).toString(36); };
 let defNote = '';
+// v3 → v4（12/5 テレビを壁掛けに・LDK南のエアコンをテレビの左の白い壁へ）：v3 のまま（場所・高さ・メモが同じ）の印だけ新しい案に直す。番号は変えない。
+// 直していた印はそのまま（新しい案は足さない）。[v3 の 種類,高さ,x,z／新しい案の 種類,高さ,x,z／v3 のメモ]。v3 が null の行は足すだけ
+const V4 = [
+  ['ac,210,4.578,0.515', 'ac,210,4.698,-0.645', 'LDK南のエアコン（リビング・和室用。5.6kW・200V【推測】。テレビの上の北寄り。風は北西へ。室外機は東）'],
+  ['tv,25,4.578,0.705', 'tv,95,4.578,0.705', 'テレビのアンテナ・LAN（壁掛けなら画面の裏へ空配管）'],
+  ['out,25,4.578,1.205', 'out,95,4.578,1.205', 'テレビ・レコーダー・ゲーム（4口がおすすめ）'],
+  ['out,25,4.578,-0.195', 'out,25,4.578,-0.195', '季節家電・掃除機・ホットカーペット（テレビボードに隠れない）'],
+  [null, 'out,45,4.688,1.205'],
+];
 const defVer = +(localStorage.getItem('elec_def_u') || 0);
 if (defVer < DEF_VER) {
   let kept = 0;
-  if (defVer >= 1) {
+  if (defVer === 3) {
+    let u = elec.reduce((m, q) => Math.max(m, q.u), 0);
+    for (const [o, n, memo] of V4) {
+      const row = DEFAULTS.find((r) => r.slice(0, 4).join(',') === n);
+      if (!row) continue;
+      if (!o) { elec.push({ u: ++u, ...rowObj(row) }); continue; }
+      const [t, h, x, z] = o.split(','), q = elec.find((e) => e.def && e.t === t && e.h === +h && Math.abs(e.x - x) < 0.005 && Math.abs(e.z - z) < 0.005);
+      if (q && q.memo === memo) Object.assign(q, rowObj(row));
+      else if (q) kept++;
+    }
+    defNote = '12/5 テレビを壁掛けにして、LDK南のエアコンをテレビの左の白い壁に移しました。' + (kept ? `テレビの壁で直していた ${kept} 個は、そのままにしています` : '');
+  } else if (defVer >= 1) {
     elec = elec.filter((q) => {
       if (!q.def) return true;
       const same = OLD_DEF.some((o) => o.t === q.t && o.h === q.h && Math.abs(o.x - q.x) < 0.005 && Math.abs(o.z - q.z) < 0.005) && OLD_MEMO.has(memoHash(q.memo));
@@ -126,8 +149,9 @@ if (defVer < DEF_VER) {
       delete q.def; kept++; return true;   // 直していた物は残す
     });
     defNote = `12/5 最初の案を見直しました（${DEFAULTS.length}個）。` + (kept ? `前の案から動かしていた ${kept} 個は、自分で置いた物として残しています。` : '') + '自分で置いた印はそのままです';
-  }
-  addDefaults(); save();
+    addDefaults();
+  } else addDefaults();
+  save();
   try { localStorage.setItem('elec_def_u', String(DEF_VER)); } catch (e) { /* 保存できなくても見られる */ }
 }
 const st = { on: false, tab: 'elec', type: 'out', std: true, sel: null, pending: null, moving: false, msg: '', box: null };

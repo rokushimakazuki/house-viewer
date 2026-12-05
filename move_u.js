@@ -50,17 +50,20 @@ if (+(localStorage.getItem('move_def_u') || 0) < 1) {
   try { localStorage.setItem(KEY, JSON.stringify(saved)); localStorage.setItem('move_def_u', '1'); } catch (e) { /* 保存できなくても見られる */ }
 }
 // 最初から足しておく家具（この端末で1回だけ。取り除いたら、もう出さない）
-// テレビボード（150cm）／ランドセルラック（ダイニングの北西の角。入居時は幼稚園の身支度）／将来の机（洋室1の西の壁・洋室2の東の壁。コンセントはその高さ）
+// ランドセルラック（ダイニングの北西の角。入居時は幼稚園の身支度）／将来の机（洋室1の西の壁・洋室2の東の壁。コンセントはその高さ）
+// 12/5 テレビは壁掛けにしたので、テレビボードは出さない（前に出していた端末では、動かしていなければ片付ける。足すのは「家具を足す」から）
 const DEF_ADDS = [
-  { t: 'tvboard', v: 0, x: 4.374, y: 0.59, z: 0.945, r: -1.5708 },
   { t: 'randoseru', v: 0, x: -1.078, y: 0.59, z: -3.84, r: 0 },
   { t: 'kiddesk', v: 0, x: -1.238, y: 3.59, z: 1.605, r: 1.5708 },
   { t: 'kiddesk', v: 0, x: 1.693, y: 3.59, z: -2.395, r: -1.5708 },
 ];
-if (+(localStorage.getItem('move_adddef_u') || 0) < 1) {
-  let u = adds.reduce((mx, a) => Math.max(mx, a.u), 0);
-  for (const a of DEF_ADDS) adds.push({ u: ++u, ...a, def: 1 });
-  try { localStorage.setItem(ADD_KEY, JSON.stringify(adds)); localStorage.setItem('move_adddef_u', '1'); } catch (e) { /* 保存できなくても見られる */ }
+const addDefVer = +(localStorage.getItem('move_adddef_u') || 0);
+if (addDefVer < 2) {
+  if (addDefVer < 1) {
+    let u = adds.reduce((mx, a) => Math.max(mx, a.u), 0);
+    for (const a of DEF_ADDS) adds.push({ u: ++u, ...a, def: 1 });
+  } else adds = adds.filter((a) => !(a.def && a.t === 'tvboard' && !a.v && Math.abs(a.x - 4.374) < 0.005 && Math.abs(a.z - 0.945) < 0.005 && Math.abs(a.r + 1.5708) < 0.001));
+  try { localStorage.setItem(ADD_KEY, JSON.stringify(adds)); localStorage.setItem('move_adddef_u', '2'); } catch (e) { /* 保存できなくても見られる */ }
 }
 const isAdd = (id) => id && id.startsWith('add_');
 const addOf = (id) => adds.find((a) => 'add_' + a.u === id);
