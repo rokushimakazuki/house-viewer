@@ -3,7 +3,9 @@
 // ・タップ＝選ぶ。上の板で 90°・15° 回す／消す／元の位置に戻す。消した物は板の「消した物」から出せる
 // ・ダイニングテーブルは「イスもいっしょに」（テーブルから 1.2m 以内のイス）
 // 動かした量はこの端末に覚えておく（localStorage 'move_u'）。元の位置からのずれで覚えるので、モデルを直しても崩れない
+// ＋家具を足す（12/5）：catalog_u.js の家具を目の前の床に置く。置いた家具も同じように動かす・回す。「消す」は取り除く（'move_add_u' に覚える）
 import * as THREE from 'three';
+import { CATALOG, ITEMS, sizeTxt, buildItem } from './catalog_u.js';
 
 const KEY = 'move_u';
 const NAMES = {
@@ -18,10 +20,21 @@ const STORE_IDS = ['stroller', 'balls', 'desk', 'files', 'bench', 'toys', 'kitch
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
 const objs = {};   // id → Object3D（いま画面にある物）
-const st = { on: false, sel: null, drag: null, withChairs: true, box: null };
+const st = { on: false, sel: null, drag: null, withChairs: true, box: null, cat: false };
 const d = () => window._dbg;
 const inval = () => { const x = d(); x && x.ext && x.ext.invalidate && x.ext.invalidate(); };
-const nameOf = (id) => NAMES[id] || (window._store && window._store.byId[id] && window._store.byId[id].name) || id;
+// 足した家具：{ u: 番号, t: カタログの id, v: 大きさの番号, x, y, z, r }（家具の置き場 furn の中の位置・m）
+const ADD_KEY = 'move_add_u';
+let adds = [];
+try { adds = JSON.parse(localStorage.getItem(ADD_KEY) || '[]') || []; } catch (e) { adds = []; }
+adds = Array.isArray(adds) ? adds.filter((a) => a && ITEMS[a.t] && isFinite(a.x) && isFinite(a.z)) : [];
+const isAdd = (id) => id && id.startsWith('add_');
+const addOf = (id) => adds.find((a) => 'add_' + a.u === id);
+const saveAdds = () => { try { localStorage.setItem(ADD_KEY, JSON.stringify(adds)); } catch (e) { /* 保存できなくても置ける */ } };
+const nameOf = (id) => {
+  if (isAdd(id)) { const a = addOf(id), it = a && ITEMS[a.t]; return it ? it.name + ' ' + sizeTxt(it.sizes[a.v] || it.sizes[0]) : '家具'; }
+  return NAMES[id] || (window._store && window._store.byId[id] && window._store.byId[id].name) || id;
+};
 
 // ---- 見つけて登録する（モデルを読み直したときにも） ----
 function register(o, id) {
@@ -30,8 +43,18 @@ function register(o, id) {
   if (!o.userData.mvBase) o.userData.mvBase = { x: o.position.x, z: o.position.z, ry: o.rotation.y };
   objs[id] = o; applySaved(id);
 }
+function buildAdd(a) {
+  const x = d(); if (!x || !x.furn || !ITEMS[a.t]) return null;
+  const id = 'add_' + a.u, old = objs[id];
+  const g = buildItem(a.t, a.v); g.position.set(a.x, a.y, a.z); g.rotation.y = a.r;
+  g.userData.moveId = id; g.userData.mvBase = old ? old.userData.mvBase : { x: a.x, z: a.z, ry: a.r };
+  if (old && old.parent) old.parent.remove(old);
+  x.furn.add(g); objs[id] = g; inval(); return g;
+}
+let addsBuilt = false;
 function hook() {
   const x = d(); if (!x || !x.rig) return;
+  if (!addsBuilt && x.furn) { addsBuilt = true; for (const a of adds) buildAdd(a); }
   x.rig.traverse((o) => { if (o.userData.moveId && objs[o.userData.moveId] !== o) register(o, o.userData.moveId); if (o.name === 'rug' && o.isMesh && objs.rug !== o) register(o, 'rug'); });
   const S = window._store;
   if (S) for (const id of STORE_IDS) { const u = S.byId[id]; if (u && u.group && objs[id] !== u.group) register(u.group, id); }
@@ -49,6 +72,7 @@ function applySaved(id) {
 }
 function remember(id) {
   const o = objs[id]; if (!o) return; const b = o.userData.mvBase;
+  if (isAdd(id)) { const a = addOf(id); if (a) { a.x = +o.position.x.toFixed(3); a.z = +o.position.z.toFixed(3); a.r = +o.rotation.y.toFixed(4); saveAdds(); } return; }
   const s = { dx: +(o.position.x - b.x).toFixed(3), dz: +(o.position.z - b.z).toFixed(3), r: +(o.rotation.y - b.ry).toFixed(4), hid: !!o.userData.mvHidden };
   if (!s.dx && !s.dz && !s.r && !s.hid) delete saved[id]; else saved[id] = s;
   try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* 保存できなくても動かせる */ }
@@ -81,9 +105,11 @@ const _p = new THREE.Vector3();
 function floorPoint(cx, cy, y) { setRay(cx, cy); const pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), -y); return ray.ray.intersectPlane(pl, _p) ? _p.clone() : null; }
 
 // ---- 動かす・回す（テーブルはイスもいっしょに） ----
+const isTable = (id) => id === 'dtable' || (isAdd(id) && (addOf(id) || {}).t === 'dtable');
+const isChair = (id) => id.startsWith('chair') || (isAdd(id) && (addOf(id) || {}).t === 'dchair');
 function chairsNear(id) {
-  if (id !== 'dtable' || !st.withChairs) return [];
-  const t = objs.dtable; return Object.keys(objs).filter((k) => k.startsWith('chair') && objs[k].visible && Math.hypot(objs[k].position.x - t.position.x, objs[k].position.z - t.position.z) < 1.2);
+  if (!isTable(id) || !st.withChairs) return [];
+  const t = objs[id]; return Object.keys(objs).filter((k) => isChair(k) && objs[k].visible && objs[k].parent === t.parent && Math.hypot(objs[k].position.x - t.position.x, objs[k].position.z - t.position.z) < 1.2);
 }
 function moveBy(id, dx, dz, ids) { for (const k of [id, ...(ids || [])]) { const o = objs[k]; o.position.x += dx; o.position.z += dz; } }
 function snap(id, ids) {   // 元の位置から 1cm 刻みに（イスはテーブルと同じだけ）
@@ -100,6 +126,10 @@ function rotate(id, a) {
   o.rotation.y += a; remember(id); updBox(); panel();
 }
 function hide(id) {
+  if (isAdd(id)) {   // 足した家具は取り除く
+    const o = objs[id]; if (o && o.parent) o.parent.remove(o); delete objs[id];
+    adds = adds.filter((a) => 'add_' + a.u !== id); saveAdds(); select(null); return;
+  }
   if (id === 'sofa') { window._sofa && window._sofa.set(false); }
   else { const o = objs[id]; o.userData.mvHidden = true; o.visible = false; remember(id); }
   if (st.sel === id) select(null); else panel(); inval();
@@ -111,10 +141,47 @@ function reset(id) {
   updBox(); panel();
 }
 function resetAll() {
-  for (const k of Object.keys(objs)) { delete saved[k]; const o = objs[k]; if (o.userData.mvHidden) { o.userData.mvHidden = false; o.visible = true; } applySaved(k); }
+  for (const k of Object.keys(objs).filter((k) => !isAdd(k))) { delete saved[k]; const o = objs[k]; if (o.userData.mvHidden) { o.userData.mvHidden = false; o.visible = true; } applySaved(k); }
   saved = {}; try { localStorage.removeItem(KEY); } catch (e) { /* なくてもよい */ }
   select(null);
 }
+
+// ---- 家具を足す：目の前（中から見ているとき）か、見ている所の真ん中（外から）の床に、こちらを向けて置く ----
+const _dn = new THREE.Raycaster();
+function placeSpot() {
+  const x = d(), cam = x.camera, furn = x.furn; cam.updateMatrixWorld();
+  const cp = cam.getWorldPosition(new THREE.Vector3()), f = cam.getWorldDirection(new THREE.Vector3()); f.y = 0;
+  if (f.lengthSq() < 1e-6) f.set(0, 0, -1); f.normalize();
+  let P, floorY = null;
+  if (x.inside && x.inside.on) {
+    P = cp.clone().addScaledVector(f, 1.6);
+    _dn.set(new THREE.Vector3(P.x, cp.y, P.z), new THREE.Vector3(0, -1, 0)); _dn.far = 3.5; _dn.camera = cam;
+    for (const h of _dn.intersectObject(x.rig, true)) {
+      const o = h.object; if (!o.isMesh || !visibleChain(o) || o.userData.person || movableOf(o) || !h.face) continue;
+      const m = o.material; if (m && m.transparent && m.opacity < 0.5) continue;
+      const n = h.face.normal.clone().transformDirection(o.matrixWorld); if (n.y < 0.7) continue;
+      floorY = h.point.y; break;
+    }
+    if (floorY == null) floorY = cp.y - 1.5;
+    P.y = floorY;
+  } else { P = x.orbit ? x.orbit.target.clone() : new THREE.Vector3(); }
+  const L = furn.worldToLocal(P.clone()), C = furn.worldToLocal(cp.clone());
+  if (!(x.inside && x.inside.on)) L.y = 0.59;   // 外から：1階の床
+  const r = Math.round(Math.atan2(C.x - L.x, C.z - L.z) / (Math.PI / 2)) * (Math.PI / 2);   // 正面をこちらへ（90°刻み）
+  // 前に足した物とぴったり重ならないよう、横へ少しずつずらす
+  const sx = Math.cos(r), sz = -Math.sin(r), L0 = L.clone();
+  for (let k = 1; k <= 6 && adds.some((a) => Math.hypot(a.x - L.x, a.z - L.z) < 0.5 && Math.abs(a.y - L.y) < 0.3); k++) {
+    const s = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.7; L.x = L0.x + sx * s; L.z = L0.z + sz * s;
+  }
+  return { x: +L.x.toFixed(3), y: +L.y.toFixed(3), z: +L.z.toFixed(3), r };
+}
+function addItem(t, v = 0) {
+  if (!ITEMS[t]) return;
+  const u = adds.reduce((mx, a) => Math.max(mx, a.u), 0) + 1, sp = placeSpot();
+  const a = { u, t, v, ...sp }; adds.push(a); saveAdds();
+  buildAdd(a); st.cat = false; select('add_' + u);
+}
+function resize(id, v) { const a = addOf(id); if (!a) return; a.v = v; saveAdds(); buildAdd(a); updBox(); select(id); }
 
 // ---- 選んだ物の枠 ----
 function select(id) {
@@ -135,6 +202,7 @@ const css = `
 #mvpanel button.acc{background:#e86a33;border-color:#e86a33;font-weight:700}
 #mvpanel .sub{color:#b8bcc0;font-size:12.5px}
 #mvpanel .chip{padding:4px 9px;font-size:13px}
+@media (max-width:520px){#mvpanel{width:96vw;max-height:40vh;padding:8px 9px;font-size:13px;box-sizing:border-box}#mvpanel button{padding:5px 8px;font-size:13px;margin:2px 3px 0 0}#mvpanel .chip{padding:3px 7px;font-size:12.5px}#mvpanel .sub{font-size:12px}}
 #moveb{position:fixed;right:12px;bottom:max(144px,calc(env(safe-area-inset-bottom,0px) + 144px));z-index:40;width:52px;height:52px;padding:0;border-radius:50%;border:1px solid var(--line,#555);background:var(--card,rgba(30,32,35,.8));backdrop-filter:blur(6px);color:var(--fg,#fff);font-size:12px;line-height:1.1;user-select:none;-webkit-user-select:none}
 #moveb.on{background:var(--accent,#e86a33);color:#fff;border-color:var(--accent,#e86a33)}
 `;
@@ -163,15 +231,23 @@ function panel() {
   btn(h, '✕ 終わる', () => setOn(false), 'acc'); pn.append(h);
   if (st.sel && objs[st.sel]) {
     const id = st.sel, box = document.createElement('div'); box.style.marginTop = '6px';
-    box.innerHTML = `<div><b style="color:#ffb27a">${nameOf(id)}</b>　<span class="sub">${offsetTxt(id)}</span></div>`;
+    box.innerHTML = `<div><b style="color:#ffb27a">${nameOf(id)}</b>　<span class="sub">${isAdd(id) ? '足した家具（大きさは一般的な製品の目安）' : offsetTxt(id)}</span></div>`;
     const row = document.createElement('div');
     btn(row, '↻ 90°回す', () => rotate(id, -Math.PI / 2));
     btn(row, '↻ 15°', () => rotate(id, -Math.PI / 12));
     btn(row, '↺ 15°', () => rotate(id, Math.PI / 12));
-    btn(row, '消す', () => hide(id));
-    btn(row, '元の位置に', () => reset(id));
+    btn(row, isAdd(id) ? '取り除く' : '消す', () => hide(id));
+    if (!isAdd(id)) btn(row, '元の位置に', () => reset(id));
+    if (isAdd(id)) {   // 大きさを選び直す
+      const a = addOf(id), it = ITEMS[a.t];
+      if (it.sizes.length > 1) {
+        const sel = document.createElement('select'); sel.style.cssText = 'font-size:14px;padding:6px;margin:3px 4px 0 0;border-radius:8px';
+        it.sizes.forEach((sz, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${sz[0]}×${sz[1]}cm・高さ${sz[2]}cm`; sel.append(o); });
+        sel.value = a.v; sel.onchange = () => resize(id, +sel.value); row.append(sel);
+      } else { const sp = document.createElement('span'); sp.className = 'sub'; const sz = it.sizes[0]; sp.textContent = `　高さ${sz[2]}cm`; row.append(sp); }
+    }
     box.append(row);
-    if (id === 'dtable') {
+    if (isTable(id)) {
       const l = document.createElement('label'); l.className = 'sub'; l.style.display = 'block'; l.style.marginTop = '4px';
       const c = document.createElement('input'); c.type = 'checkbox'; c.checked = st.withChairs; c.onchange = () => { st.withChairs = c.checked; };
       l.append(c, ' イスもいっしょに動かす・回す（テーブルから1.2m以内のイス）'); box.append(l);
@@ -184,20 +260,44 @@ function panel() {
     for (const k of hidden) btn(hd, nameOf(k), () => unhide(k), 'chip');
     pn.append(hd);
   }
-  if (Object.keys(saved).length) { const r = document.createElement('div'); r.style.marginTop = '4px'; btn(r, 'ぜんぶ元に戻す', resetAll); pn.append(r); }
+  // ＋家具を足す
+  const ar = document.createElement('div'); ar.style.marginTop = '6px';
+  btn(ar, st.cat ? '▲ 家具を足すのをやめる' : '＋ 家具を足す', () => { st.cat = !st.cat; panel(); });
+  if (Object.keys(saved).length) btn(ar, 'ぜんぶ元に戻す', resetAll);
+  pn.append(ar);
+  if (st.cat) {
+    const c = document.createElement('div'); c.style.cssText = 'margin-top:4px;border-top:1px solid #444;padding-top:4px';
+    c.innerHTML = '<div class="sub">タップすると目の前の床に置きます（大きさは一般的な製品の目安。置いた後で選び直せます）</div>';
+    for (const [, label, list] of CATALOG) {
+      const r = document.createElement('div'); r.innerHTML = `<span class="sub">${label}：</span>`;
+      for (const it of list) btn(r, `${it[1]}`, () => addItem(it[0], 0), 'chip');
+      c.append(r);
+    }
+    pn.append(c);
+  }
+  const mine = adds.filter((a) => objs['add_' + a.u]);
+  if (mine.length) {
+    const r = document.createElement('div'); r.style.marginTop = '4px'; r.innerHTML = '<span class="sub">足した家具（タップで選ぶ）：</span>';
+    for (const a of mine) btn(r, nameOf('add_' + a.u), () => select('add_' + a.u), 'chip');
+    pn.append(r);
+  }
 }
 function setOn(on) {
   st.on = on; mb.classList.toggle('on', on); mb.innerHTML = on ? '動かす<br>中' : '家具を<br>動かす';
   if (on) {
     hook();
+    if (window._marks && window._marks.on) window._marks.setOn(false);   // 電気・付箋とは同時に使わない
     if (window._measure && window._measure.on) { const m = document.getElementById('measb'); m && m.click(); }   // 測るとは同時に使わない
     window._design && window._design.closePop && window._design.closePop(); window._store && window._store.closePop && window._store.closePop();
     // スマホ：下の操作をたたんで、家具の見える所を広くする（終わったら戻す）
     const bar = document.getElementById('bar'), bm = document.getElementById('barmin');
     if (innerWidth < 700 && bar && bm && bar.getBoundingClientRect().height > 0 && !bar.classList.contains('min')) { bm.click(); st.folded = true; }
+    const ui = document.getElementById('ui'), hd = document.getElementById('hide');   // スマホ：外から見るときの説明カードもたたむ
+    if (innerWidth < 700 && ui && hd && ui.style.display !== 'none' && ui.getBoundingClientRect().height > 0) { hd.click(); st.uiHid = true; }
   } else {
-    select(null);
+    select(null); st.cat = false;
     if (st.folded) { st.folded = false; const bar = document.getElementById('bar'), bm = document.getElementById('barmin'); if (bar && bm && bar.classList.contains('min')) bm.click(); }
+    if (st.uiHid) { st.uiHid = false; const ui = document.getElementById('ui'), sh = document.getElementById('show'); if (ui && sh && ui.style.display === 'none' && !(window._dbg && window._dbg.inside && window._dbg.inside.on)) sh.click(); }
   }
   panel();
 }
@@ -244,6 +344,7 @@ setInterval(() => {
   // 中から見るときの下の操作に重ならないよう、その上に置く
   const bar = document.getElementById('bar'), r = bar ? bar.getBoundingClientRect() : null;   // 固定の板は offsetParent が null なので、大きさで見る
   mb.style.bottom = r && r.height > 0 ? Math.max(144, innerHeight - r.top + 8) + 'px' : '';
+  if (!addsBuilt) hook();
 }, 500);
 
-window._move = { setOn, select, objs, saved: () => saved, resetAll, pickId, get on() { return st.on; } };
+window._move = { setOn, select, objs, saved: () => saved, resetAll, pickId, addItem, adds: () => adds, get on() { return st.on; } };

@@ -625,6 +625,7 @@ function pickPoint(cx, cy) {
       touches = Math.max(0, touches - 1);
       if (!t0 || e.type !== 'pointerup' || performance.now() - t0.t > 400) { t0 = null; return; }
       t0 = null;
+      if (window._marks && window._marks.on) { window._marks.tap(e.clientX, e.clientY); return; }   // 電気・付箋（marks_u.js）
       if (window._measure && window._measure.on) { const p = pickPoint(e.clientX, e.clientY); if (p) window._measure.tap(p); return; }   // 測るモード（u.html）
       if (window._sim && window._sim.isOpen && window._sim.isOpen()) return;   // 暮らしの動きを見ている間は、色選び・収納の板を出さない
       const hit = pick(e.clientX, e.clientY);
