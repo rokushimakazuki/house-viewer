@@ -676,8 +676,8 @@ function addCoves(furn, FL1) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
     m.position.set(px, py, pz); m.rotation.set(rx || 0, ry || 0, 0); m.userData.noAO = true; m.raycast = () => {}; cg.add(m); coves.push(m); return m;
   };
-  // テレビのふかし壁（x 936〜948・高さ 2.4m）の上：元の壁（x 948）を下から照らす。12/5 北の端の上にエアコンを付けたので、その南（y 475）から
-  const ty = (475 + 637) / 2, tl = (637 - 475) / 100;
+  // テレビのふかし壁（x 936〜948・高さ 2.4m）の上：元の壁（x 948）を下から照らす
+  const ty = (364 + 637) / 2, tl = (637 - 364) / 100;
   const line = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.012, tl - 0.02), lineM); line.position.set(PX(947), FL1 + 2.406, PZ(ty)); line.raycast = () => {}; cg.add(line);
   mk(tl, 1.3, glowTex(1), PX(947.8), FL1 + 2.4 + 0.65, PZ(ty), -Math.PI / 2);
   // ダウンシーリング（高さ 2.25m・南の縁 y=270）：リビング側の天井（2.4m）を照らす
