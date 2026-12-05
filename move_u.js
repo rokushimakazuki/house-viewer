@@ -28,6 +28,40 @@ const ADD_KEY = 'move_add_u';
 let adds = [];
 try { adds = JSON.parse(localStorage.getItem(ADD_KEY) || '[]') || []; } catch (e) { adds = []; }
 adds = Array.isArray(adds) ? adds.filter((a) => a && ITEMS[a.t] && isFinite(a.x) && isFinite(a.z)) : [];
+// ---- 最初の案の家具（12/5 見直し）。電気の最初の案（marks_u.js）といっしょに考えた置き方。動かす・消すは自由 ----
+// もとのモデルの位置からのずれ（m・rad）。ここが「元の位置」になる（「元に戻す」でここへ戻る）
+// ・テーブルとイス：北へ20cm。南の列の後ろ（和室の段まで）約62→82cm、北の列の後ろ（キッチンへの通り道）約115→95cm
+// ・ソファ（出したとき）を西へ10cm、ローテーブルを東へ10cm：間が10→30cm
+// ・ベッド：壁とのすき間をなくす（子どもが挟まらない）。洋室3は東と北の壁へ（足元の通り道 約39→52cm）、洋室2は西と北の壁へ（枕元のUSB）、
+//   洋室1は南枕にして南東の角へ（エアコンが頭の上から足元へ吹く）
+const DEF_POS = {
+  dtable: { dz: -0.2 }, chair1: { dz: -0.2 }, chair2: { dz: -0.2 }, chair3: { dz: -0.2 }, chair4: { dz: -0.2 }, chair5: { dz: -0.2 }, chair6: { dz: -0.2 },
+  sofa: { dx: -0.1 }, modern_coffee_table_01: { dx: 0.1 },
+  bed1: { dx: 0.125, dz: -0.055 }, bed2: { dx: 0.125, dz: -0.055 }, bed3: { dx: 0.125, dz: -0.055 },
+  bed4: { dx: -0.51, dz: -0.05 }, bed5: { dx: 0.085, dz: -0.01, r: Math.PI },
+};
+// 前から動かしていた物は、見た目の位置を変えない（覚えていたずれを、新しい「元の位置」からのずれに直す）
+if (+(localStorage.getItem('move_def_u') || 0) < 1) {
+  for (const [id, D] of Object.entries(DEF_POS)) {
+    const s = saved[id]; if (!s) continue;
+    s.dx = +((s.dx || 0) - (D.dx || 0)).toFixed(3); s.dz = +((s.dz || 0) - (D.dz || 0)).toFixed(3); s.r = +((s.r || 0) - (D.r || 0)).toFixed(4);
+    if (!s.dx && !s.dz && !s.r && !s.hid) delete saved[id];
+  }
+  try { localStorage.setItem(KEY, JSON.stringify(saved)); localStorage.setItem('move_def_u', '1'); } catch (e) { /* 保存できなくても見られる */ }
+}
+// 最初から足しておく家具（この端末で1回だけ。取り除いたら、もう出さない）
+// テレビボード（150cm）／ランドセルラック（ダイニングの北西の角。入居時は幼稚園の身支度）／将来の机（洋室1の西の壁・洋室2の東の壁。コンセントはその高さ）
+const DEF_ADDS = [
+  { t: 'tvboard', v: 0, x: 4.374, y: 0.59, z: 0.945, r: -1.5708 },
+  { t: 'randoseru', v: 0, x: -1.078, y: 0.59, z: -3.84, r: 0 },
+  { t: 'kiddesk', v: 0, x: -1.238, y: 3.59, z: 1.605, r: 1.5708 },
+  { t: 'kiddesk', v: 0, x: 1.693, y: 3.59, z: -2.395, r: -1.5708 },
+];
+if (+(localStorage.getItem('move_adddef_u') || 0) < 1) {
+  let u = adds.reduce((mx, a) => Math.max(mx, a.u), 0);
+  for (const a of DEF_ADDS) adds.push({ u: ++u, ...a, def: 1 });
+  try { localStorage.setItem(ADD_KEY, JSON.stringify(adds)); localStorage.setItem('move_adddef_u', '1'); } catch (e) { /* 保存できなくても見られる */ }
+}
 const isAdd = (id) => id && id.startsWith('add_');
 const addOf = (id) => adds.find((a) => 'add_' + a.u === id);
 const saveAdds = () => { try { localStorage.setItem(ADD_KEY, JSON.stringify(adds)); } catch (e) { /* 保存できなくても置ける */ } };
@@ -40,7 +74,7 @@ const nameOf = (id) => {
 function register(o, id) {
   if (objs[id] === o) return;
   o.userData.moveId = id;
-  if (!o.userData.mvBase) o.userData.mvBase = { x: o.position.x, z: o.position.z, ry: o.rotation.y };
+  if (!o.userData.mvBase) { const D = DEF_POS[id] || {}; o.userData.mvBase = { x: o.position.x + (D.dx || 0), z: o.position.z + (D.dz || 0), ry: o.rotation.y + (D.r || 0) }; }
   objs[id] = o; applySaved(id);
 }
 function buildAdd(a) {

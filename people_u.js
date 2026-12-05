@@ -162,21 +162,21 @@ function person(id, mode) {
 // 人：{ id, at:[x,y]（股関節の真下）, fl:足の床の高さ, face:[dx,dy], pose, seat:座面の高さ, arms, ... }
 // 寝る人は head:[x,y]（頭のてっぺん）と dir:[dx,dy]（足→頭の向き）、surf：寝る面の高さ
 // y5：5年後の置き方（null＝出さない）。hold：抱っこする人の id
-const NCH = (x) => ({ at: [x, 145], face: [0, 1] }), SCH = (x) => ({ at: [x, 280], face: [0, -1] });   // ダイニングの椅子（北の列・南の列）
+const NCH = (x) => ({ at: [x, 125], face: [0, 1] }), SCH = (x) => ({ at: [x, 260], face: [0, -1] });   // ダイニングの椅子（北の列・南の列）。12/5 テーブルを北へ20cm
 const DIN = (o) => Object.assign({ pose: 'sit', seat: 0.45, arms: 'table', neck: 0.25 }, o);
-const BOUNCER = { id: 'k3', at: [374, 212], face: [1, 0], pose: 'sit', seat: 0.12, lean: -0.95, arms: 'lap', prop: 'bouncer' };
+const BOUNCER = { id: 'k3', at: [374, 192], face: [1, 0], pose: 'sit', seat: 0.12, lean: -0.95, arms: 'lap', prop: 'bouncer' };
 const SCENES = [
   {
-    id: 'dinner', name: '夕ごはん（家族5人）', fl: 0, view: { p: [345, 335], look: [560, 190], pitch: -24 }, sign: [500, 212, 2.1],
+    id: 'dinner', name: '夕ごはん（家族5人）', fl: 0, view: { p: [345, 335], look: [560, 190], pitch: -24 }, sign: [500, 192, 2.1],
     people: [
       DIN({ id: 'papa', ...NCH(441.5) }), DIN({ id: 'mama', ...NCH(561.5) }),
       DIN({ id: 'k1', ...SCH(441.5) }), DIN({ id: 'k2', ...SCH(501.5), seat: 0.55, prop: 'booster', y5: { seat: 0.45, prop: null } }),
       Object.assign({}, BOUNCER, { y5: DIN({ ...SCH(561.5) }) }),
     ],
-    dims: [[480, 302, 480, 364, 0.3, '約62cm'], [470, 7.5, 470, 123, 0.3, '約115cm']],
+    dims: [[480, 282, 480, 364, 0.3, '約82cm'], [470, 7.5, 470, 103, 0.3, '約95cm']],
     notes: [
-      '【計算】テーブル 180×90cm・椅子6脚（キッチンに横づけ）。南の列の椅子の背から和室の段まで 約62cm（柱の所は 約56cm）。座っている人の後ろは、横向きでやっと通れる幅。椅子を引いて立つと、ほぼふさがる',
-      '【計算】北の列の椅子の背から北の壁まで 約115cm。こちらは人が普通に通れる（すれ違いは 110〜120cm が目安）',
+      '【計算】テーブル 180×90cm・椅子6脚（キッチンに横づけ）。12/5 の最初の案でテーブルを北へ20cm。南の列の椅子の背から和室の段まで 約82cm（柱の所は 約76cm。前は約62cm）。座っている人の後ろを、前を向いたまま通れる',
+      '【計算】北の列の椅子の背から北の壁まで 約95cm（前は約115cm）。キッチンへ行く通り道。1人なら普通に通れる（すれ違いは 110〜120cm が目安）',
       '【仮】座る場所は例。3歳は普通の椅子だと低いので、子ども用の座面（+10cm）を置いた。赤ちゃんはテーブルの西の端でバウンサー',
     ],
   },
@@ -228,8 +228,8 @@ const SCENES = [
   {
     id: 'tv', name: 'リビングでテレビ', fl: 0, sofa: true, view: { p: [893, 606], look: [700, 470], pitch: -20 }, sign: [760, 515, 2.3],
     people: [
-      { id: 'papa', at: [690, 547], face: [1, 0], pose: 'sit', seat: 0.42, lean: -0.22, arms: 'lap' },
-      { id: 'mama', at: [690, 483], face: [1, 0], pose: 'sit', seat: 0.42, lean: -0.15, arms: 'cradle', neck: 0.3, y5: { arms: 'lap', neck: 0 } },
+      { id: 'papa', at: [680, 547], face: [1, 0], pose: 'sit', seat: 0.42, lean: -0.22, arms: 'lap' },
+      { id: 'mama', at: [680, 483], face: [1, 0], pose: 'sit', seat: 0.42, lean: -0.15, arms: 'cradle', neck: 0.3, y5: { arms: 'lap', neck: 0 } },
       { id: 'k3', hold: 'mama', y5: { at: [772, 445], face: [1, 0], pose: 'longsit', arms: 'back', hold: null } },
       { id: 'k1', at: [772, 562], face: [1, 0], pose: 'longsit', arms: 'back', y5: { at: [585, 520], face: [1, 0], pose: 'sit', seat: WA, arms: 'lap' } },
       { id: 'k2', at: [884, 500], face: [-1, 0], pose: 'stand', arms: 'play', y5: { head: [850, 565], dir: [1, 0], pose: 'lie_front', surf: 0.016, at: null } },
@@ -243,13 +243,13 @@ const SCENES = [
     ],
   },
   {
-    id: 'guests', name: '祖父母が来た日（7人で食事）', fl: 0, view: { p: [335, 118], look: [520, 222], pitch: -20 }, sign: [500, 212, 2.1],
+    id: 'guests', name: '祖父母が来た日（7人で食事）', fl: 0, view: { p: [335, 118], look: [520, 222], pitch: -20 }, sign: [500, 192, 2.1],
     people: [
       DIN({ id: 'papa', ...NCH(441.5) }), DIN({ id: 'g1', ...NCH(501.5) }), DIN({ id: 'mama', ...NCH(561.5) }),
       DIN({ id: 'g2', ...SCH(441.5) }), DIN({ id: 'k1', ...SCH(501.5) }), DIN({ id: 'k2', ...SCH(561.5), seat: 0.55, prop: 'booster', y5: { seat: 0.45, prop: null } }),
-      Object.assign({}, BOUNCER, { y5: DIN({ at: [380, 212], face: [1, 0], prop: 'chair' }) }),
+      Object.assign({}, BOUNCER, { y5: DIN({ at: [380, 192], face: [1, 0], prop: 'chair' }) }),
     ],
-    dims: [[480, 302, 480, 364, 0.3, '約62cm']],
+    dims: [[480, 282, 480, 364, 0.3, '約82cm']],
     notes: [
       '【計算】椅子6脚で満席。7人目（赤ちゃん／5年後は3人目）はテーブルの西の端（誕生日席）',
       P1129 ? '【計算】西の端に椅子やバウンサーを置くと、壁の収納（南の扉）の前が 約40cm しか残らず、扉はほぼ開けられない' : '【計算】西の端に椅子を置くと、そこから西の壁まで 約40cm',
@@ -304,16 +304,16 @@ const SCENES = [
   {
     id: 'sleep', name: '寝る（2階 洋室3）', fl: F2, view: { p: [700, 338], look: [860, 170], pitch: -30 }, sign: [830, 170, F2 + 2.1],
     people: [
-      { id: 'k1', head: [918, 43], dir: [1, 0], pose: 'lie_back', surf: F2 + 0.48, y5: { head: [482, 65], dir: [-1, 0] } },
-      { id: 'k2', head: [918, 88], dir: [1, 0], pose: 'lie_back', surf: F2 + 0.48, y5: { head: [526, 440], dir: [0, -1] } },
-      { id: 'mama', head: [915, 156], dir: [1, 0], pose: 'lie_back', surf: F2 + 0.48, y5: { head: [915, 170] } },
-      { id: 'k3', head: [916, 199], dir: [1, 0], pose: 'lie_back', surf: F2 + 0.48, y5: { head: [915, 65] } },
-      { id: 'papa', head: [915, 275], dir: [1, 0], pose: 'lie_back', surf: F2 + 0.48 },
+      { id: 'k1', head: [930, 38], dir: [1, 0], pose: 'lie_back', surf: F2 + 0.48, y5: { head: [431, 60], dir: [-1, 0] } },
+      { id: 'k2', head: [930, 83], dir: [1, 0], pose: 'lie_back', surf: F2 + 0.48, y5: { head: [534, 614], dir: [0, 1] } },
+      { id: 'mama', head: [927, 151], dir: [1, 0], pose: 'lie_back', surf: F2 + 0.48, y5: { head: [927, 165] } },
+      { id: 'k3', head: [928, 194], dir: [1, 0], pose: 'lie_back', surf: F2 + 0.48, y5: { head: [927, 60] } },
+      { id: 'papa', head: [927, 270], dir: [1, 0], pose: 'lie_back', surf: F2 + 0.48 },
     ],
-    dims: [[687.5, 220, 730, 220, F2 + 0.55, '足元 約42cm'], [760, 15, 760, 325, F2 + 0.62, 'ベッド3台 約3.1m']],
+    dims: [[687.5, 220, 740, 220, F2 + 0.55, '足元 約52cm'], [770, 8, 770, 321, F2 + 0.62, 'ベッド3台 約3.1m']],
     notes: [
       'シングル3台（100×205cm）。息子と娘で1台、母と赤ちゃんで1台、父1台（【仮】「暮らしの動き」と同じ割り当て）',
-      '【計算】ベッドの足元（西）の通り道 約42cm',
+      '【計算】ベッドの足元（西）の通り道 約52cm（12/5 の最初の案でベッドを東と北の壁に寄せた。壁とのすき間をなくし、子どもが挟まらないように）',
       '5年後：上の2人は洋室1・洋室2のベッド、3人目（5歳）が洋室3',
     ],
   },
@@ -456,7 +456,7 @@ function place(sc) {
   // 寸法
   const dg = new THREE.Group(); dg.name = 'pplDims'; dg.visible = st.dims; root.add(dg);
   for (const dm of sc.dims) dimLine(dg, ...dm);
-  if (sc.tv) { const tx = tvX(); dimLine(dg, 674, 515, tx, 515, 1.08, '座った目→テレビ 約' + ((tx - 674) / 100).toFixed(1) + 'm'); }
+  if (sc.tv) { const tx = tvX(); dimLine(dg, 664, 515, tx, 515, 1.08, '座った目→テレビ 約' + ((tx - 664) / 100).toFixed(1) + 'm'); }
   // VR 用の看板（場面の名前と見どころ）。VR の間だけ出す
   const sg = textSprite([sc.name + '（Aで次の場面）', ...sc.notes.filter((t) => t.startsWith('【計算】')).map((t) => t.replace('【計算】', '').slice(0, 46))], { fs: 30, h: 0.075 * (1 + sc.notes.filter((t) => t.startsWith('【計算】')).length) * 0.85, depth: true });
   sg.position.set(PX(sc.sign[0]), FL1 + sc.sign[2], PZ(sc.sign[1])); sg.visible = !!(d.renderer && d.renderer.xr.isPresenting); root.add(sg); st.sign = sg;
