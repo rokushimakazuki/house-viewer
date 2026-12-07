@@ -597,7 +597,7 @@ function drawSheet() {
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#222'; g.font = F(34, 700); g.fillText('電気（コンセント・スイッチ）の案と、打合せで聞きたいこと', mx, 56);
   const dt = new Date(); g.font = F(18); g.fillStyle = '#666';
-  g.fillText(`${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()}　間取りは 11/27 のプランシートを元にした大まかなもの。最初の案は電気計画の目安と暮らし方から考えたたたき台（何も決まっていない）${P1205B ? '（玄関まわりは 12/5 案の改善案：框を 32cm 南へ・クロークの壁は框から南だけ）' : P1205 ? '（玄関まわりは上野さんの 12/5 案）' : ''}。高さは床から（和室は畳から）の目安`, mx, 88);
+  g.fillText(`${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()}　間取りは 11/27 のプランシートを元にした大まかなもの。最初の案は電気計画の目安と暮らし方から考えたたたき台（何も決まっていない）${P1205B ? '（玄関まわりは 12/5 の改善案＝案E5：手洗いを框ぎわへ・ロッカー5つ）' : P1205 ? '（玄関まわりは上野さんの 12/5 案）' : ''}。高さは床から（和室は畳から）の目安`, mx, 88);
   // 凡例
   let lx = mx; g.font = F(18);
   for (const t of TYPES) { const n = elec.filter((e) => e.t === t.id).length; g.fillStyle = hex(t.col); g.beginPath(); g.arc(lx + 9, 116, 9, 0, 7); g.fill(); g.fillStyle = '#333'; const s = `${t.short}${n ? ' ' + n : ''}`; g.fillText(s, lx + 24, 122); lx += g.measureText(s).width + 60; }

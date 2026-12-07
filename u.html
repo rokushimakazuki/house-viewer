@@ -72,7 +72,7 @@
   #sheetbox a, #sheetbox button { background:#fff; color:#22262a; text-decoration:none; border-radius:10px; padding:10px 16px; font-weight:600; border:0; }
   #vars, #voids, #grpv, #bar button[data-v], #bar button[data-f] { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261205o","./furn_u.js":"./furn_u.js?v=20261205o","./props_u.js":"./props_u.js?v=20261205o","./catalog_u.js":"./catalog_u.js?v=20261205o","./around.js":"./around.js?v=20261205o","./around_data.js":"./around_data.js?v=20261205o","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261207a","./furn_u.js":"./furn_u.js?v=20261207a","./props_u.js":"./props_u.js?v=20261207a","./catalog_u.js":"./catalog_u.js?v=20261207a","./around.js":"./around.js?v=20261207a","./around_data.js":"./around_data.js?v=20261207a","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -99,7 +99,7 @@
   <div class="row" id="plans">
     <button data-plan="">11/27（今）</button>
     <button data-plan="1205">12/5 案（上野さん・家族用シューズクローク）</button>
-    <button data-plan="1205b">12/5 の改善案（框を南へ・壁の先端なし）</button>
+    <button data-plan="1205b">12/5 の改善案（案E5・手洗いを框ぎわへ）</button>
   </div>
   <p class="sub" id="plannote" style="margin:4px 0 0"></p>
 
@@ -260,7 +260,7 @@ document.querySelectorAll('#plans button').forEach((b) => {
   b.classList.toggle('on', b.dataset.plan === PLANQ);
   b.onclick = () => { if (b.dataset.plan !== PLANQ) location.search = b.dataset.plan ? '?plan=' + b.dataset.plan : ''; };
 });
-if (P1205B) $('#plannote').textContent = '12/5 の改善案（12/5 案を元にこちらで検討。上野さんに確認前）：上がり框を 32cm 南へ（玄関土間の奥行 74→106cm）。クロークとホールの間の壁は框から南だけにして、框から北に出る先端（約33cm）をなくす。玄関土間は 215×106 の長方形になり、クロークの入口 約112cm・ホールの框 約93cm。クローク入口の垂れ壁400 は框の上へ。壁の位置は案A の斜め。ほかは 12/5 案と同じ。';
+if (P1205B) $('#plannote').textContent = '12/5 の改善案＝案E5（12/7、こちらで検討。上野さんに確認前）：玄関土間は 215×106＋ドア正面の奥（奥行152）。来客は y=250 の框からホールへ。家族用シューズクロークは天井までの開き戸（W75）から入り、西にロッカー5つ（幅 約32）、南西に中づりの靴棚（下にたたんだベビーカー・カート）。SC とホールの壁は 約1.24m、家族の框は 約1.26m。手洗いは SC の南東の角（框ぎわ・北向き）で、土間からもホールからも使う。トイレの中にも小さな手洗い。階段下は全部 和室の押し入れ。LDK の戸・階段は 12/5 案のまま。';
 else if (P1205) $('#plannote').textContent = '12/5 案（上野さんのプランシート）：玄関土間の奥（西）が家族用シューズクローク（土間）。自立した斜めの壁で仕切り、奥の L 字の框（東 約85cm・南 約40cm）を上がると手洗い（鏡は東向き）とホール。トイレは今の収納(2)の場所。今のシューズクロークは引違い戸の収納(2)（ダイニング側・PS 付き）。ポーチは x=227.5 まで広がり、北西の角に格子の箱。玄関ホールから LDK へは開き戸（H2400）。ベビーカーの置き場・収納の中身は仮。';
 const msg = (t) => { $('#msg').textContent = t; };
 
@@ -885,7 +885,7 @@ async function updateSee() {
 function label() {
   const dh = camera.position.y - eyeY();   // 2本指で上下に動かした分
   const hs = Math.abs(dh) < 0.05 ? (seated() ? '座った目線' : '立った目線') : '目の高さ 床から' + (camera.position.y - vpFloor(VPS[inside.vp])).toFixed(1) + 'm';
-  $('#vpname').textContent = VPS[inside.vp].name + '・' + hs + (P1205B ? '・12/5 改善案' : P1205 ? '・12/5 案' : '・11/27 プラン') + '・リビング窓' + (state.h / 10).toFixed(1) + 'm';
+  $('#vpname').textContent = VPS[inside.vp].name + '・' + hs + (P1205B ? '・案E5' : P1205 ? '・12/5 案' : '・11/27 プラン') + '・リビング窓' + (state.h / 10).toFixed(1) + 'm';
 }
 // 比較画像の立ち位置
 const SHEET_VPS = ['sofa', 'dining', 'garden', 'nbr_g', 'nbr_2f', 'road_w'];
@@ -1121,11 +1121,11 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261205o"></script>
-<script type="module" src="sim_u.js?v=20261205o"></script>
-<script type="module" src="light_u.js?v=20261205o"></script>
-<script type="module" src="people_u.js?v=20261205o"></script>
-<script type="module" src="move_u.js?v=20261205o"></script>
-<script type="module" src="marks_u.js?v=20261205o"></script>
+<script type="module" src="design_u.js?v=20261207a"></script>
+<script type="module" src="sim_u.js?v=20261207a"></script>
+<script type="module" src="light_u.js?v=20261207a"></script>
+<script type="module" src="people_u.js?v=20261207a"></script>
+<script type="module" src="move_u.js?v=20261207a"></script>
+<script type="module" src="marks_u.js?v=20261207a"></script>
 </body>
 </html>

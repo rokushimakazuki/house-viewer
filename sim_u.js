@@ -46,6 +46,9 @@ if (P1205) {   // 12/5 案：家族用シューズクローク → L 字の框�
   });
   for (let i = E.length - 1; i >= 0; i--) if (E[i].join('-') === 'hall_m-tearai') E.splice(i, 1);
   E.push(['shoecl', 'sc_s'], ['sc_s', 'tearai'], ['sc_s', 'hall_m'], ['tearai', 'hall_s']);   // 框は L 字（南の y=455 と東の x=136.5）
+  if (P1205B) Object.assign(N, {   // 案E5：手洗いは SC の南東の角（土間で洗う）。框は x=136.5 の y420〜546
+    shoecl: [90, 340, -0.12, 'シューズクローク'], sc_s: [95, 470, -0.12, 'シューズクローク'], tearai: [109, 492, -0.12, '手洗い'],
+  });
 }
 const STAIR = new Set(['stair_b', 's8', 'w1', 'w2', 's13', 'top']);
 const SMALL = { toil1: '1階トイレ', toil2: '2階トイレ', senmen: '2階の洗面所', datsui: '脱衣所', bath: '浴室', tearai: '1階の手洗い', genkan: '玄関', shoecl: 'シューズクローク' };
