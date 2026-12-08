@@ -72,7 +72,7 @@
   #sheetbox a, #sheetbox button { background:#fff; color:#22262a; text-decoration:none; border-radius:10px; padding:10px 16px; font-weight:600; border:0; }
   #vars, #voids, #grpv, #bar button[data-v], #bar button[data-f] { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261208b","./furn_u.js":"./furn_u.js?v=20261208b","./props_u.js":"./props_u.js?v=20261208b","./catalog_u.js":"./catalog_u.js?v=20261208b","./around.js":"./around.js?v=20261208b","./around_data.js":"./around_data.js?v=20261208b","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261208c","./furn_u.js":"./furn_u.js?v=20261208c","./props_u.js":"./props_u.js?v=20261208c","./catalog_u.js":"./catalog_u.js?v=20261208c","./around.js":"./around.js?v=20261208c","./around_data.js":"./around_data.js?v=20261208c","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -260,7 +260,7 @@ document.querySelectorAll('#plans button').forEach((b) => {
   b.classList.toggle('on', b.dataset.plan === PLANQ);
   b.onclick = () => { if (b.dataset.plan !== PLANQ) location.search = b.dataset.plan ? '?plan=' + b.dataset.plan : ''; };
 });
-if (P1205B) $('#plannote').textContent = '12/5 の改善案＝案E6（12/8、こちらで検討。上野さんに確認前）：玄関土間は 幅 約1.29×奥行 約1.47（ドアを入って右＝東側の 約0.9×1.1m はホールの床に）。来客はドアを入って右へ、まっすぐ1本の框からホールへ。家族用シューズクロークは天井までの開き戸（W75）から入り、西にロッカー5つ（幅 約32）、南西に中づりの靴棚（下にたたんだベビーカー・カート）。SC とホールの壁は 約1.24m、家族の框は 約1.26m。手洗いは SC の南東の角（框ぎわ・北向き）で、土間からもホールからも使う。トイレの中にも小さな手洗い。階段下は全部 和室の押し入れ。LDK の戸・階段は 12/5 案のまま。';
+if (P1205B) $('#plannote').textContent = '12/5 の改善案＝案E6（12/8 の施主案）：玄関土間は 幅 約1.29×奥行 約1.47（ドアを入って右＝東側の 約0.9×1.1m はホールの床に）。来客はドアを入って右へ、まっすぐ1本の框からホールへ。家族用シューズクロークは天井までの開き戸（W75）から入り、西にロッカー5つ（幅 約32）、南西に中づりの靴棚（下にたたんだベビーカー・カート）。SC とホールの壁は 約1.24m、家族の框は 約1.26m。手洗いは SC の南東の角（框ぎわ・北向き）で、土間からもホールからも使う。トイレの中にも小さな手洗い。階段下は全部 和室の押し入れ。LDK の戸・階段は 12/5 案のまま。';
 else if (P1205) $('#plannote').textContent = '12/5 案（上野さんのプランシート）：玄関土間の奥（西）が家族用シューズクローク（土間）。自立した斜めの壁で仕切り、奥の L 字の框（東 約85cm・南 約40cm）を上がると手洗い（鏡は東向き）とホール。トイレは今の収納(2)の場所。今のシューズクロークは引違い戸の収納(2)（ダイニング側・PS 付き）。ポーチは x=227.5 まで広がり、北西の角に格子の箱。玄関ホールから LDK へは開き戸（H2400）。ベビーカーの置き場・収納の中身は仮。';
 const msg = (t) => { $('#msg').textContent = t; };
 
@@ -550,7 +550,7 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h;
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261208b';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
+const MODEL_V = '20261208c';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
   if (!loading[k]) loading[k] = new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
     prepModel(g.scene); if (furnOK) hideBoxFurniture(g.scene);
@@ -1121,11 +1121,11 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261208b"></script>
-<script type="module" src="sim_u.js?v=20261208b"></script>
-<script type="module" src="light_u.js?v=20261208b"></script>
-<script type="module" src="people_u.js?v=20261208b"></script>
-<script type="module" src="move_u.js?v=20261208b"></script>
-<script type="module" src="marks_u.js?v=20261208b"></script>
+<script type="module" src="design_u.js?v=20261208c"></script>
+<script type="module" src="sim_u.js?v=20261208c"></script>
+<script type="module" src="light_u.js?v=20261208c"></script>
+<script type="module" src="people_u.js?v=20261208c"></script>
+<script type="module" src="move_u.js?v=20261208c"></script>
+<script type="module" src="marks_u.js?v=20261208c"></script>
 </body>
 </html>
