@@ -550,7 +550,7 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h;
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261205b';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした
+const MODEL_V = '20261208a';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
   if (!loading[k]) loading[k] = new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
     prepModel(g.scene); if (furnOK) hideBoxFurniture(g.scene);
