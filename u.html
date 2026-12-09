@@ -72,7 +72,7 @@
   #sheetbox a, #sheetbox button { background:#fff; color:#22262a; text-decoration:none; border-radius:10px; padding:10px 16px; font-weight:600; border:0; }
   #vars, #voids, #grpv, #bar button[data-v], #bar button[data-f] { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261209g","./furn_u.js":"./furn_u.js?v=20261209g","./props_u.js":"./props_u.js?v=20261209g","./catalog_u.js":"./catalog_u.js?v=20261209g","./around.js":"./around.js?v=20261209g","./around_data.js":"./around_data.js?v=20261209g","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261209h","./furn_u.js":"./furn_u.js?v=20261209h","./props_u.js":"./props_u.js?v=20261209h","./catalog_u.js":"./catalog_u.js?v=20261209h","./around.js":"./around.js?v=20261209h","./around_data.js":"./around_data.js?v=20261209h","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -557,7 +557,7 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h + (state.bake ? '_B' : '');   // _B＝写真風の光（焼き付け）の版
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261209g';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
+const MODEL_V = '20261209h';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
   const man = k.endsWith('_B') ? fetch(`${k}.json?m=${MODEL_V}`).then((r) => r.json()) : Promise.resolve(null);
   if (!loading[k]) loading[k] = man.then((mf) => new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
@@ -880,10 +880,31 @@ const mainLoop = (t, frame) => {
   renderFrame();
 };
 // 1 コマの描画で例外が出ても、ループを止めない（止まると画面が固まり、指でも動かせなくなる。12/9 iPhone）。最初の 1 回は画面に出す
-let loopErr = 0;
+let loopErr = 0, loopN = 0, loopMs = 0;
+// 調べ用（?diag=1）：ループが回っているか・描いた回数・コンテキスト・メモリの目安を、左下に出す（12/9 iPhone で固まる件）
+if (new URLSearchParams(location.search).get('diag') === '1') {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:9999;background:rgba(0,0,0,.75);color:#0f0;font:11px/1.35 monospace;padding:6px 8px;border-radius:6px;pointer-events:none;white-space:pre';
+  document.body.append(el);
+  let lastN = 0, lastF = 0;
+  setInterval(() => {
+    const gl = renderer.getContext(), info = renderer.info, p = camera.position;
+    const vis = Object.keys(models).filter((k) => models[k].visible).join(',');
+    el.textContent = `版 ${MODEL_V}  ループ ${loopN - lastN}/秒  描画 ${info.render.frame - lastF}/秒  1コマ ${loopMs.toFixed(0)}ms
+` +
+      `ctx ${gl.isContextLost() ? '失った' : 'ok'}  glErr ${gl.getError()}  画像 ${info.memory.textures}  形 ${info.memory.geometries}  prog ${info.programs ? info.programs.length : '-'}
+` +
+      `光 ${state.bake ? 'オン' : 'オフ'}  表示 ${vis}  中 ${inside.on ? inside.vp : '-'}
+` +
+      `カメラ ${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}  三角 ${info.render.triangles}`;
+    lastN = loopN; lastF = info.render.frame;
+  }, 1000);
+}
 renderer.setAnimationLoop((t, frame) => {
+  loopN++; const t0 = performance.now();
   try { mainLoop(t, frame); }
   catch (e) { if (!loopErr++) { console.error(e); showErr('表示の途中でエラー（この画面を送ってください）\n' + String(e && e.stack || e).slice(0, 400)); } }
+  loopMs = performance.now() - t0;
 });
 // ================= 中から見る（iPhone・パソコン） =================
 // p＝立つ位置（モデル座標 X,Z）、d＝最初に向く方向、pitch＝見上げる角度（度）、fl＝床の高さ
@@ -1172,11 +1193,11 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261209g"></script>
-<script type="module" src="sim_u.js?v=20261209g"></script>
-<script type="module" src="light_u.js?v=20261209g"></script>
-<script type="module" src="people_u.js?v=20261209g"></script>
-<script type="module" src="move_u.js?v=20261209g"></script>
-<script type="module" src="marks_u.js?v=20261209g"></script>
+<script type="module" src="design_u.js?v=20261209h"></script>
+<script type="module" src="sim_u.js?v=20261209h"></script>
+<script type="module" src="light_u.js?v=20261209h"></script>
+<script type="module" src="people_u.js?v=20261209h"></script>
+<script type="module" src="move_u.js?v=20261209h"></script>
+<script type="module" src="marks_u.js?v=20261209h"></script>
 </body>
 </html>
