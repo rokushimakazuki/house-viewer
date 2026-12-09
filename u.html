@@ -72,7 +72,7 @@
   #sheetbox a, #sheetbox button { background:#fff; color:#22262a; text-decoration:none; border-radius:10px; padding:10px 16px; font-weight:600; border:0; }
   #vars, #voids, #grpv, #bar button[data-v], #bar button[data-f] { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261209d","./furn_u.js":"./furn_u.js?v=20261209d","./props_u.js":"./props_u.js?v=20261209d","./catalog_u.js":"./catalog_u.js?v=20261209d","./around.js":"./around.js?v=20261209d","./around_data.js":"./around_data.js?v=20261209d","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261209e","./furn_u.js":"./furn_u.js?v=20261209e","./props_u.js":"./props_u.js?v=20261209e","./catalog_u.js":"./catalog_u.js?v=20261209e","./around.js":"./around.js?v=20261209e","./around_data.js":"./around_data.js?v=20261209e","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -551,7 +551,7 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h + (state.bake ? '_B' : '');   // _B＝写真風の光（焼き付け）の版
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261209d';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
+const MODEL_V = '20261209e';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
   const man = k.endsWith('_B') ? fetch(`${k}.json?m=${MODEL_V}`).then((r) => r.json()) : Promise.resolve(null);
   if (!loading[k]) loading[k] = man.then((mf) => new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
@@ -563,16 +563,24 @@ function loadModel(k) {
 // ---- 写真風の光（12/9）：Blender（Cycles）で前もって計算した光（ライトマップ）を、壁・床などに貼る ----
 // 作り方：_作業用/scripts/blender/bake_house.py → lm_to_jpg.py。画素＝sRGB(光÷scale)。家の面は太陽・空の光を受けない素材に替え、計算した光だけで明るさを決める
 const BAKE_GAIN = 2.3;   // Blender の写真（露出 +1）に合わせた明るさ
+// スマホ・タブレットは光の画像を半分の大きさ（bake/<key>/m/、GPU 約27MB）で読む。全部の大きさ（約106MB）だと iPhone で表示が止まった（12/9）
+const BAKE_SMALL = /iPhone|iPad|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 function applyBake(root, k, man) {
   root.traverse((o) => {
     if (!o.isMesh) return;
     const m = o.material, info = man.maps[m.name]; if (!info) return;
-    const lm = tl.load(`bake/${k}/${info.file}?m=${MODEL_V}`);
-    lm.channel = 1; lm.flipY = false; lm.colorSpace = THREE.SRGBColorSpace; lm.anisotropy = 4;
+    const lm = tl.load(`bake/${k}/${BAKE_SMALL ? 'm/' : ''}${info.file}?m=${MODEL_V}`);
+    lm.channel = 1; lm.flipY = false; lm.colorSpace = THREE.SRGBColorSpace; lm.anisotropy = BAKE_SMALL ? 1 : 4;
     const b = new THREE.MeshBasicMaterial({ name: m.name, map: m.map, color: m.color.clone(), lightMap: lm, lightMapIntensity: man.scale * Math.PI * BAKE_GAIN, side: m.side, transparent: m.transparent, opacity: m.opacity });
     b.userData.baked = true; o.material = b; o.receiveShadow = false;
   });
 }
+// 端末のメモリが足りず 3D の表示が止まったとき（iPhone で起きる）、黙って固まらないように知らせる
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  msg(state.bake ? '3D の表示が止まりました（端末のメモリ不足）。「写真風の光」を外して、ページを再読み込みしてください'
+                 : '3D の表示が止まりました（端末のメモリ不足）。ページを再読み込みしてください');
+});
 function setBake(on) {
   state.bake = on;
   if (on) {
@@ -1150,11 +1158,11 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261209d"></script>
-<script type="module" src="sim_u.js?v=20261209d"></script>
-<script type="module" src="light_u.js?v=20261209d"></script>
-<script type="module" src="people_u.js?v=20261209d"></script>
-<script type="module" src="move_u.js?v=20261209d"></script>
-<script type="module" src="marks_u.js?v=20261209d"></script>
+<script type="module" src="design_u.js?v=20261209e"></script>
+<script type="module" src="sim_u.js?v=20261209e"></script>
+<script type="module" src="light_u.js?v=20261209e"></script>
+<script type="module" src="people_u.js?v=20261209e"></script>
+<script type="module" src="move_u.js?v=20261209e"></script>
+<script type="module" src="marks_u.js?v=20261209e"></script>
 </body>
 </html>
