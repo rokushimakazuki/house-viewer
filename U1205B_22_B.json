@@ -1,0 +1,154 @@
+{
+ "key": "U1205B_22",
+ "month": 12,
+ "day": 22,
+ "hour": 10.0,
+ "maps": {
+  "accent": {
+   "size": 512,
+   "area": 33.2,
+   "used": 0.664,
+   "file": "accent.jpg"
+  },
+  "baseboard": {
+   "size": 1024,
+   "area": 8.6,
+   "used": 0.184,
+   "file": "baseboard.jpg"
+  },
+  "ceiling": {
+   "size": 2048,
+   "area": 371.1,
+   "used": 0.464,
+   "file": "ceiling.jpg"
+  },
+  "counter": {
+   "size": 256,
+   "area": 9.3,
+   "used": 0.6,
+   "file": "counter.jpg"
+  },
+  "door": {
+   "size": 128,
+   "area": 4.6,
+   "used": 0.701,
+   "file": "door.jpg"
+  },
+  "floor": {
+   "size": 1024,
+   "area": 167.1,
+   "used": 0.355,
+   "file": "floor.jpg"
+  },
+  "found": {
+   "size": 512,
+   "area": 49.1,
+   "used": 0.7,
+   "file": "found.jpg"
+  },
+  "frame": {
+   "size": 1024,
+   "area": 11.9,
+   "used": 0.477,
+   "file": "frame.jpg"
+  },
+  "fridge": {
+   "size": 256,
+   "area": 6.2,
+   "used": 0.632,
+   "file": "fridge.jpg"
+  },
+  "kitchen": {
+   "size": 512,
+   "area": 23.6,
+   "used": 0.758,
+   "file": "kitchen.jpg"
+  },
+  "oriage": {
+   "size": 256,
+   "area": 13.3,
+   "used": 0.397,
+   "file": "oriage.jpg"
+  },
+  "riser": {
+   "size": 256,
+   "area": 13.8,
+   "used": 0.42,
+   "file": "riser.jpg"
+  },
+  "roof": {
+   "size": 1024,
+   "area": 114.0,
+   "used": 0.478,
+   "file": "roof.jpg"
+  },
+  "shelf": {
+   "size": 128,
+   "area": 5.1,
+   "used": 0.337,
+   "file": "shelf.jpg"
+  },
+  "shutter": {
+   "size": 128,
+   "area": 5.5,
+   "used": 0.292,
+   "file": "shutter.jpg"
+  },
+  "siding": {
+   "size": 2048,
+   "area": 430.1,
+   "used": 0.782,
+   "file": "siding.jpg"
+  },
+  "soffit": {
+   "size": 512,
+   "area": 39.4,
+   "used": 0.352,
+   "file": "soffit.jpg"
+  },
+  "steel": {
+   "size": 1024,
+   "area": 2.9,
+   "used": 0.316,
+   "file": "steel.jpg"
+  },
+  "tatami": {
+   "size": 256,
+   "area": 7.5,
+   "used": 0.227,
+   "file": "tatami.jpg"
+  },
+  "tile": {
+   "size": 512,
+   "area": 25.8,
+   "used": 0.406,
+   "file": "tile.jpg"
+  },
+  "tread": {
+   "size": 1024,
+   "area": 22.5,
+   "used": 0.406,
+   "file": "tread.jpg"
+  },
+  "wall": {
+   "size": 2048,
+   "area": 692.5,
+   "used": 0.756,
+   "file": "wall.jpg"
+  },
+  "washdoor": {
+   "size": 256,
+   "area": 10.1,
+   "used": 0.529,
+   "file": "washdoor.jpg"
+  },
+  "woodceil": {
+   "size": 512,
+   "area": 40.6,
+   "used": 0.444,
+   "file": "woodceil.jpg"
+  }
+ },
+ "scale": 4.0,
+ "sat": 0.45
+}

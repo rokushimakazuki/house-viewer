@@ -736,7 +736,7 @@ function hookModel() {
   const d = window._dbg; if (!d) return;
   d.rig.traverse((o) => { if (o.isMesh && o.material && o.material.name === 'fixture') o.visible = false; });   // 設備・ベッドの箱は隠す（形のある物を出している）
   const byMat = {};
-  d.rig.traverse((o) => { if (o.isMesh && o.material && o.material.name && !o.userData.storeId && !byMat[o.material.name]) byMat[o.material.name] = o.material; });
+  d.rig.traverse((o) => { if (o.isMesh && o.material && o.material.name && !o.material.userData.baked && !o.userData.storeId && !byMat[o.material.name]) byMat[o.material.name] = o.material; });   // 写真風の光の素材（2つ目のUVが要る）は使わない
   // 収納(1)：家のモデルの扉（washdoor）と取っ手（washknob）を、蝶番（北の端・和室側の面）を軸に回す
   const u = byId.store1;
   if (u) {

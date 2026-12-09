@@ -72,7 +72,7 @@
   #sheetbox a, #sheetbox button { background:#fff; color:#22262a; text-decoration:none; border-radius:10px; padding:10px 16px; font-weight:600; border:0; }
   #vars, #voids, #grpv, #bar button[data-v], #bar button[data-f] { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261208d","./furn_u.js":"./furn_u.js?v=20261208d","./props_u.js":"./props_u.js?v=20261208d","./catalog_u.js":"./catalog_u.js?v=20261208d","./around.js":"./around.js?v=20261208d","./around_data.js":"./around_data.js?v=20261208d","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261209d","./furn_u.js":"./furn_u.js?v=20261209d","./props_u.js":"./props_u.js?v=20261209d","./catalog_u.js":"./catalog_u.js?v=20261209d","./around.js":"./around.js?v=20261209d","./around_data.js":"./around_data.js?v=20261209d","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -144,6 +144,7 @@
   <label class="chk"><input type="checkbox" id="sitechk" checked>外まわりを出す（道路・駐車場・フェンス・木・車。ARでは消える）</label>
   <label class="chk"><input type="checkbox" id="night">夜にする（照明をつける）</label>
   <label class="chk"><input type="checkbox" id="curt">リビングのカーテンを閉める</label>
+  <label class="chk" id="bakewrap" hidden><input type="checkbox" id="bake">写真風の光（冬至の朝10時の光を前もって計算した版。読み込みが 約2MB 増える）</label>
   <label class="chk"><input type="checkbox" id="ao" checked>部屋の隅の陰り（iPhone・パソコンのみ。重いときは外す）</label>
 
   <div class="lbl">見る</div>
@@ -254,7 +255,7 @@ const VOID_NEXT = { full: 'half', half: 'flat', flat: 'full' };
 
 const PLANQ = new URLSearchParams(location.search).get('plan') || '', P1205 = PLANQ === '1205' || PLANQ === '1205b', P1205B = PLANQ === '1205b';   // 上野さんの 12/5 プランシート（?plan=1205）
 const VARS = [P1205B ? 'U1205B' : P1205 ? 'U1205' : 'U'];   // 11/27 のプランシートか、上野さんの 12/5 案か、その改善案
-const state = { v: VARS[0], f: 'flat', h: '22', start: 'out', stakeMode: false, stakeStep: 0, help: true };
+const state = { bake: false, v: VARS[0], f: 'flat', h: '22', start: 'out', stakeMode: false, stakeStep: 0, help: true };
 const $ = (s) => document.querySelector(s);
 document.querySelectorAll('#plans button').forEach((b) => {
   b.classList.toggle('on', b.dataset.plan === PLANQ);
@@ -510,7 +511,7 @@ $('#slope').oninput = applySlope; applySlope();
 const siteChk = $('#sitechk');
 siteChk.onchange = () => { ext.site.visible = siteChk.checked; scheduleSunArea(); };
 nbrChk.addEventListener('change', scheduleSunArea);
-$('#night').onchange = () => ext.setNight($('#night').checked);
+$('#night').onchange = () => { if ($('#night').checked && state.bake) { $('#bake').checked = false; setBake(false); } ext.setNight($('#night').checked); };
 $('#curt').onchange = () => { ext.setCurtain($('#curt').checked); scheduleSunArea(); if (inside.on) updateSee(); };
 const FURN = [
   ['modern_coffee_table_01', 795, 497.5, 4.712389],
@@ -548,15 +549,43 @@ addEventListener('resize', () => {
 // ---- 読み込み ----
 const loader = new GLTFLoader();
 const loading = {};
-const keyOf = (v, h) => v + '_' + h;
+const keyOf = (v, h) => v + '_' + h + (state.bake ? '_B' : '');   // _B＝写真風の光（焼き付け）の版
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261208d';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
+const MODEL_V = '20261209d';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
-  if (!loading[k]) loading[k] = new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
-    prepModel(g.scene); if (furnOK) hideBoxFurniture(g.scene);
+  const man = k.endsWith('_B') ? fetch(`${k}.json?m=${MODEL_V}`).then((r) => r.json()) : Promise.resolve(null);
+  if (!loading[k]) loading[k] = man.then((mf) => new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
+    prepModel(g.scene); if (mf) applyBake(g.scene, k, mf); if (furnOK) hideBoxFurniture(g.scene);
     g.scene.visible = false; models[k] = g.scene; rig.add(g.scene); res(g.scene);
-  }, undefined, rej));
+  }, undefined, rej)));
   return loading[k];
+}
+// ---- 写真風の光（12/9）：Blender（Cycles）で前もって計算した光（ライトマップ）を、壁・床などに貼る ----
+// 作り方：_作業用/scripts/blender/bake_house.py → lm_to_jpg.py。画素＝sRGB(光÷scale)。家の面は太陽・空の光を受けない素材に替え、計算した光だけで明るさを決める
+const BAKE_GAIN = 2.3;   // Blender の写真（露出 +1）に合わせた明るさ
+function applyBake(root, k, man) {
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material, info = man.maps[m.name]; if (!info) return;
+    const lm = tl.load(`bake/${k}/${info.file}?m=${MODEL_V}`);
+    lm.channel = 1; lm.flipY = false; lm.colorSpace = THREE.SRGBColorSpace; lm.anisotropy = 4;
+    const b = new THREE.MeshBasicMaterial({ name: m.name, map: m.map, color: m.color.clone(), lightMap: lm, lightMapIntensity: man.scale * Math.PI * BAKE_GAIN, side: m.side, transparent: m.transparent, opacity: m.opacity });
+    b.userData.baked = true; o.material = b; o.receiveShadow = false;
+  });
+}
+function setBake(on) {
+  state.bake = on;
+  if (on) {
+    if ($('#night').checked) { $('#night').checked = false; ext.setNight(false); }
+    sunState.season = '12-22'; sunState.hour = 10; applySun();   // 家具や周りの家も、焼き付けと同じ時刻の光に
+  }
+  showCurrent().then(() => { if (state.bake) msg('写真風の光：冬至の朝10時の光です（時刻や季節を変えても、家の中の光は変わりません）'); });
+  drawHud(); if (inside.on) { label(); updateSee(); }
+}
+if (P1205B) {
+  $('#bakewrap').hidden = false;
+  $('#bake').onchange = () => setBake($('#bake').checked);
+  if (new URLSearchParams(location.search).get('bake') === '1') { $('#bake').checked = true; state.bake = true; sunState.season = '12-22'; sunState.hour = 10; applySun(); }
 }
 async function showCurrent() {
   const k = curKey();
@@ -1121,11 +1150,11 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261208d"></script>
-<script type="module" src="sim_u.js?v=20261208d"></script>
-<script type="module" src="light_u.js?v=20261208d"></script>
-<script type="module" src="people_u.js?v=20261208d"></script>
-<script type="module" src="move_u.js?v=20261208d"></script>
-<script type="module" src="marks_u.js?v=20261208d"></script>
+<script type="module" src="design_u.js?v=20261209d"></script>
+<script type="module" src="sim_u.js?v=20261209d"></script>
+<script type="module" src="light_u.js?v=20261209d"></script>
+<script type="module" src="people_u.js?v=20261209d"></script>
+<script type="module" src="move_u.js?v=20261209d"></script>
+<script type="module" src="marks_u.js?v=20261209d"></script>
 </body>
 </html>
