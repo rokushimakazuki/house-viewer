@@ -322,7 +322,7 @@ setInterval(() => {
   const d = window._dbg; d && d.ext && d.ext.invalidate && d.ext.invalidate();
 }, 100);
 drawScreen(0);
-window._tv.setTVOn = setTVOn; window._tv.drawScreen = drawScreen;
+window._tv.setTVOn = setTVOn; window._tv.drawScreen = drawScreen; window._tv.isOn = () => tvOn; window._tv.size = () => tvSize;
 
 
 // ---- 収納（11/27 六嶋さんと決めた配置）。タップすると扉・引き出し・ふたが開いて、中身と名札が見える ----
@@ -478,8 +478,7 @@ if (P1205B) {   // 12/5 の改善案＝案E6（12/8。中身は E5 と同じ）�
   Object.assign(strU, { name: 'たたんだベビーカー2台・カート（中づりの靴棚の下）', r: [30, 457, 58, 514], h: [0, 0.95], f: 'E',
     note: '案E6：南西の靴棚（奥行30・中づり）の下に、たたんで入れる。たたむと幅 約45〜48 なので、棚の前に 約20cm 出る【目安】' });
   Object.assign(ballU, { r: [30, 516, 58, 540], f: 'E', note: '案E6：南西の中づりの靴棚（床から約1m より上に靴）の下、ベビーカーの横にかごで【仮】' });
-  UNITS.push({ id: 'genkan_shoe', name: '玄関の靴棚（フロート・扉は鏡）', lv: '1', r: [8, 144, 42, 249], h: [0.3, 2.2], f: 'E', kind: 'item', col: 0x4f7fb0,
-    note: '案E6：奥行35・約27足＋傘【目安】。下はあけて間接照明' });
+  // 玄関の靴棚（フロート）は 12/9 六嶋さん：不要。出さない
 }
 
 // 影（AO）の計算のときは名札（Sprite）と半透明の箱を外す。入れたままだと名札が真っ黒に写る（パソコンで AO が入っているとき）

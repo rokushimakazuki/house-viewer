@@ -71,8 +71,10 @@
   #sheetbox .row { justify-content:center; }
   #sheetbox a, #sheetbox button { background:#fff; color:#22262a; text-decoration:none; border-radius:10px; padding:10px 16px; font-weight:600; border:0; }
   #vars, #voids, #grpv, #bar button[data-v], #bar button[data-f] { display:none !important; }
+  /* 12/9：窓の高さ・テレビは 3D の窓・テレビを押して変える（操作の板からは外す） */
+  #barwin, #bar .tvsel, #bar .tvonbtn { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261209j","./furn_u.js":"./furn_u.js?v=20261209j","./props_u.js":"./props_u.js?v=20261209j","./catalog_u.js":"./catalog_u.js?v=20261209j","./around.js":"./around.js?v=20261209j","./around_data.js":"./around_data.js?v=20261209j","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261209k","./furn_u.js":"./furn_u.js?v=20261209k","./props_u.js":"./props_u.js?v=20261209k","./catalog_u.js":"./catalog_u.js?v=20261209k","./around.js":"./around.js?v=20261209k","./around_data.js":"./around_data.js?v=20261209k","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -200,7 +202,7 @@
   </div>
   <div class="row">
     <span class="grp" id="grpv"><span>高窓の高さ</span><button data-v="A" class="on">A 低め</button><button data-v="B">B 高め</button></span>
-    <span class="grp"><span>リビングの窓</span><button data-h="20">2.0m</button><button data-h="22" class="on">2.2m</button><button data-h="24">2.4m</button></span>
+    <span class="grp" id="barwin"><span>リビングの窓</span><button data-h="20">2.0m</button><button data-h="22" class="on">2.2m</button><button data-h="24">2.4m</button></span>
     <span class="grp"><span>雰囲気</span><select id="designsel" style="font-size:14px;padding:6px"></select></span>
   </div>
   <div class="row">
@@ -557,7 +559,7 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h + (state.bake ? '_B' : '');   // _B＝写真風の光（焼き付け）の版
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261209j';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
+const MODEL_V = '20261209k';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
   const man = k.endsWith('_B') ? fetch(`${k}.json?m=${MODEL_V}`).then((r) => r.json()) : Promise.resolve(null);
   if (!loading[k]) loading[k] = man.then((mf) => new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
@@ -1198,11 +1200,12 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261209j"></script>
-<script type="module" src="sim_u.js?v=20261209j"></script>
-<script type="module" src="light_u.js?v=20261209j"></script>
-<script type="module" src="people_u.js?v=20261209j"></script>
-<script type="module" src="move_u.js?v=20261209j"></script>
-<script type="module" src="marks_u.js?v=20261209j"></script>
+<script type="module" src="design_u.js?v=20261209k"></script>
+<script type="module" src="sim_u.js?v=20261209k"></script>
+<script type="module" src="light_u.js?v=20261209k"></script>
+<script type="module" src="people_u.js?v=20261209k"></script>
+<script type="module" src="move_u.js?v=20261209k"></script>
+<script type="module" src="marks_u.js?v=20261209k"></script>
+<script type="module" src="tap_u.js?v=20261209k"></script>
 </body>
 </html>

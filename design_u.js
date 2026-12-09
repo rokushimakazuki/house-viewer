@@ -595,6 +595,8 @@ function pick(cx, cy) {
     // 収納（棚・引き出し・扉・名札）：タップで開け閉め（furn_u.js）
     if ((h.object.isMesh || h.object.isSprite) && h.object.userData.storeId && visibleChain(h.object)) return { store: h.object.userData.storeId };
     if (!h.object.isMesh || !visibleChain(h.object)) continue;
+    // 押して動かす物（12/9：ドア・テレビ・リビングの窓・コンセント/スイッチ。tap_u.js が登録する）。色選びより先
+    for (const f of (window._tapHooks || [])) { const fn = f(h); if (fn) return { fn, h }; }
     let n = h.object.material && h.object.material.name;
     if (n === 'glass') continue;   // ガラスの向こうを見る
     if (h.object.userData.partKey) n = h.object.userData.base.material.name;   // 切り出した壁の面
@@ -633,6 +635,7 @@ function pickPoint(cx, cy) {
       const hit = pick(e.clientX, e.clientY);
       const st = window._store;
       if (hit && hit.store) { closePop(); st && st.tap(hit.store); return; }
+      if (hit && hit.fn) { closePop(); st && st.closePop(); hit.fn(e, hit.h); return; }
       st && st.closePop();
       if (hit) openPop(hit.n, hit.pk, hit.rk); else closePop();
     };

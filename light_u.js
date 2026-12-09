@@ -241,7 +241,7 @@ function build() {
   for (const r of ROOMS) S.pick[r.id] = true;
   placeAll();
   // 夜にする（自動・手動）と連動
-  const orig = d.ext.setNight; d.ext.setNight = (on) => { orig(on); setOn(on); };
+  const orig = d.ext.setNight; d.ext.setNight = (on) => { orig(on); if (S.tapPick) { S.tapPick = false; S.mode = 'all'; } setOn(on); };   // スイッチを押して選んだ部屋は、昼夜を切り替えたら元の点け方に戻す
   setOn(d.ext.isNight());
   // 吹抜け・窓の高さを変えると天井が変わるので測り直す
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-f],[data-h],[data-v]')) setTimeout(placeAll, 1500); });
@@ -409,6 +409,22 @@ function poolSet(cand) {
   }
 }
 function setOn(on) { if (!S) return; S.on = !!on; apply(); refreshBox(); }
+// スイッチ・コンセントの印を押したとき（12/9 tap_u.js から）：その部屋の照明だけを点ける・消す。昼でも点けられる
+// fl：1・2（ロフトは 'L'）、x・y：平面図の cm。返り値 { name, on }（部屋が見つからなければ null）
+function toggleRoomAt(fl, x, y) {
+  if (!S) return null;
+  const F = fl === 'L' ? 2 : +fl;
+  const inR = (r) => (r.fl || 1) === F && r.r.some(([a, b, c, e]) => x >= a && x <= c && y >= b && y <= e);
+  const r = ROOMS.find(inR); if (!r) return null;
+  if (!S.on || S.mode !== 'pick') {   // 全部点いている（夜）・人のいる部屋だけ、のときは、今点いている部屋を引き継いで「選んだ部屋だけ」に
+    const was = {}; for (const q of ROOMS) was[q.id] = S.on ? roomIsOn(q) : false;
+    S.pick = was; S.mode = 'pick'; S.on = true; S.tapPick = true;
+  }
+  S.pick[r.id] = !S.pick[r.id];
+  if (!Object.values(S.pick).some(Boolean) && !S.d.ext.isNight()) S.on = false;   // 昼に全部消したら元どおり
+  apply(); refreshBox();
+  return { name: r.name, on: !!S.pick[r.id] && S.on };
+}
 
 // ---- 一覧の板 ----
 const css = `
@@ -481,5 +497,5 @@ start();
 window._light = {
   open: openBox, apply, setOcc: (set) => { if (!S) return; const k = set ? [...set].sort().join('|') : ''; if (k === S.occK) return; S.occK = k; S.occ = set; if (S.mode === 'people') apply(); },
   setMode: (m) => { if (!S) return; S.mode = m; apply(); if (box) box.querySelector('#lbm').value = m; refreshBox(); },
-  mode: () => S && S.mode, ROOMS, FIX, TYPES, VARS, setVar: (id, v) => S && setVar(id, v), state: () => S,
+  mode: () => S && S.mode, toggleRoomAt, ROOMS, FIX, TYPES, VARS, setVar: (id, v) => S && setVar(id, v), state: () => S,
 };
