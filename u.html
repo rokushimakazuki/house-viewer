@@ -72,7 +72,7 @@
   #sheetbox a, #sheetbox button { background:#fff; color:#22262a; text-decoration:none; border-radius:10px; padding:10px 16px; font-weight:600; border:0; }
   #vars, #voids, #grpv, #bar button[data-v], #bar button[data-f] { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261209h","./furn_u.js":"./furn_u.js?v=20261209h","./props_u.js":"./props_u.js?v=20261209h","./catalog_u.js":"./catalog_u.js?v=20261209h","./around.js":"./around.js?v=20261209h","./around_data.js":"./around_data.js?v=20261209h","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261209i","./furn_u.js":"./furn_u.js?v=20261209i","./props_u.js":"./props_u.js?v=20261209i","./catalog_u.js":"./catalog_u.js?v=20261209i","./around.js":"./around.js?v=20261209i","./around_data.js":"./around_data.js?v=20261209i","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -557,7 +557,7 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h + (state.bake ? '_B' : '');   // _B＝写真風の光（焼き付け）の版
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261209h';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
+const MODEL_V = '20261209i';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
   const man = k.endsWith('_B') ? fetch(`${k}.json?m=${MODEL_V}`).then((r) => r.json()) : Promise.resolve(null);
   if (!loading[k]) loading[k] = man.then((mf) => new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
@@ -578,6 +578,10 @@ function applyBake(root, k, man) {
     const lm = tl.load(`bake/${k}/${BAKE_SMALL ? 'm/' : ''}${info.file}?m=${MODEL_V}`);
     lm.channel = 1; lm.flipY = false; lm.colorSpace = THREE.SRGBColorSpace; lm.anisotropy = BAKE_SMALL ? 1 : 4;
     const b = new THREE.MeshBasicMaterial({ name: m.name, map: m.map, color: m.color.clone(), lightMap: lm, lightMapIntensity: man.scale * Math.PI * BAKE_GAIN, side: m.side, transparent: m.transparent, opacity: m.opacity });
+    // MeshBasicMaterial が持てない画像（凹凸・発光・変位）は、どこから付けられても無視する。
+    // 付くと three.js が描画の途中で例外を出し、画面が固まる（12/9 iPhone：雰囲気の「部分の選択」で bumpMap が付いた）
+    for (const p of ['normalMap', 'bumpMap', 'displacementMap', 'emissiveMap', 'roughnessMap', 'metalnessMap'])
+      Object.defineProperty(b, p, { get: () => null, set: () => {}, configurable: true });
     b.userData.baked = true; o.material = b; o.receiveShadow = false;
   });
 }
@@ -1193,11 +1197,11 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261209h"></script>
-<script type="module" src="sim_u.js?v=20261209h"></script>
-<script type="module" src="light_u.js?v=20261209h"></script>
-<script type="module" src="people_u.js?v=20261209h"></script>
-<script type="module" src="move_u.js?v=20261209h"></script>
-<script type="module" src="marks_u.js?v=20261209h"></script>
+<script type="module" src="design_u.js?v=20261209i"></script>
+<script type="module" src="sim_u.js?v=20261209i"></script>
+<script type="module" src="light_u.js?v=20261209i"></script>
+<script type="module" src="people_u.js?v=20261209i"></script>
+<script type="module" src="move_u.js?v=20261209i"></script>
+<script type="module" src="marks_u.js?v=20261209i"></script>
 </body>
 </html>
