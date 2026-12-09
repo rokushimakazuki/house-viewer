@@ -351,6 +351,8 @@ function applyAll() {
     const tag = current + '|' + topSel + '|' + (OVR[m.name] ?? '');
     if (m.userData.design === tag) return;
     remember(m); restore(m); applyTo(m, p); m.userData.design = tag;
+    // 写真風の光（焼き付け）の素材は光を受けない MeshBasicMaterial。凹凸・粗さの画像は持てない（持たせると描画が止まる。12/9 iPhone）
+    if (m.isMeshBasicMaterial) { m.normalMap = null; m.bumpMap = null; m.roughnessMap = null; m.needsUpdate = true; }
   });
   applyParts(d);
   // 白っぽく飛びにくいように、パターンを選んだときは少しだけ露出を下げる
