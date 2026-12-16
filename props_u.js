@@ -521,15 +521,15 @@ const MODELS = {
   },
   // ハンガーパイプと掛けた服（パイプは x の向き。服は z の向きに広がる）。o.n＝着数、o.max＝いちばん長い服、o.pole＝パイプも作る
   closet(g, W, D, H, o = {}) {
-    const top = 1.7, n = o.n || 24, mx = o.max || 1.0;
+    const top = o.top || 1.7, n = o.n || 24, mx = o.max || 1.0, sc = o.sc || 1;   // o.top＝パイプの高さ、o.sc＝服の大きさ（子ども服は小さく）
     if (o.pole) { tb(g, [-W / 2, top, 0], [W / 2, top, 0], 0.016, ME()); for (const s of [-1, 1]) rb(g, 0.02, 0.08, 0.06, ME(), s * (W / 2 - 0.01), top - 0.04, 0, 0.005); }
     const COL = [0x23304a, 0xf2f0ea, 0x8a8f94, 0xc9b79c, 0x1e1e20, 0x5f6b4a, 0x9cb8cf, 0x7a3b3b, 0xe6dcc8, 0x3d4f66, 0xb5a7c4, 0x4a3a2e];
     const hang = pm(0x7a5a3a, 0.6), step = (W - 0.06) / n;
     for (let i = 0; i < n; i++) {
       const x = -W / 2 + 0.03 + step * (i + 0.5), c = COL[Math.floor(rnd() * COL.length)], r = rnd();
       const t = r < 0.45 ? 'shirt' : r < 0.65 ? 'jacket' : r < 0.8 ? 'pants' : mx > 1 ? (r < 0.9 ? 'coat' : 'dress') : 'shirt';
-      const len = { shirt: 0.68, jacket: 0.75, pants: 0.55, coat: Math.min(mx, 1.05), dress: Math.min(mx, 1.1) }[t] * (0.92 + 0.16 * rnd());
-      const w = t === 'pants' ? 0.34 : 0.44, th = t === 'coat' || t === 'jacket' ? 0.06 : 0.035, m = FA(c), y0 = top - 0.06;
+      const len = { shirt: 0.68, jacket: 0.75, pants: 0.55, coat: Math.min(mx, 1.05), dress: Math.min(mx, 1.1) }[t] * (0.92 + 0.16 * rnd()) * sc;
+      const w = (t === 'pants' ? 0.34 : 0.44) * sc, th = t === 'coat' || t === 'jacket' ? 0.06 : 0.035, m = FA(c), y0 = top - 0.06;
       arc(g, 0.022, 0.003, Math.PI * 1.2, ME(0x9a9ea2), x, top + 0.003, 0).rotation.y = Math.PI / 2;   // フック
       tb(g, [x, y0, -w / 2 + 0.02], [x, y0 + 0.04, 0], 0.006, hang); tb(g, [x, y0 + 0.04, 0], [x, y0, w / 2 - 0.02], 0.006, hang);   // ハンガーの肩
       if (t === 'pants') {   // ハンガーのバーに二つ折り
