@@ -9,8 +9,9 @@ THREE.Mesh.prototype.raycast = acceleratedRaycast;
 const FL1 = 0.59;
 // 平面図 cm → モデル m
 const PX = (x) => (x - 477.75) / 100, PZ = (y) => (y - 409.5) / 100;
-// 敷地（配置図 10/31）
-const LOT = { W: PX(-313.2), E: PX(1091.1), N: PZ(-134.5), S: 4.86 };
+// 敷地（配置図 10/31。12/17 の配置図で、道路後退線から家まで 3.131m → 3.28m、東の境界まで 約1.2m に。家はそのまま、土地を西へ 0.149m ずらす）
+const SHIFT = -0.149;
+const LOT = { W: PX(-313.2) + SHIFT, E: PX(1091.1) + SHIFT, N: PZ(-134.5), S: 4.86 };
 const HOUSE = { W: PX(0), E: PX(955.5), N: PZ(0), S: PZ(637) };
 const ROAD = { WW: LOT.W - 4.0, NN: LOT.N - 4.0, NE: 11.0 };   // 西の公道・北の私道 幅4m
 
@@ -111,25 +112,34 @@ export function initExtras(ctx) {
   // 高さの変わる部分：道路・駐車場（南の隣地の低さ dh に合わせて作り直す）
   const varGroup = new THREE.Group(); site.add(varGroup);
   let DH = 0.5;
-  // 西の道路：北端 GL−0.15 → 南端（敷地の南の角）GL−dh
-  const roadH = (z) => (z <= LOT.N ? -0.15 : z >= LOT.S ? -DH : -0.15 + (-DH + 0.15) * (z - LOT.N) / (LOT.S - LOT.N));
+  // 西の道路（配置図 12/17。設計GL＝KBM±0）：敷地の北西の角 約−0.10 → 南西の角（H-K4）−0.408。その南はさらに下がる（−0.6 くらい）
+  const RN = -0.10, RS = -0.408;
+  const roadH = (z) => (z <= LOT.N ? RN : z <= LOT.S ? RN + (RS - RN) * (z - LOT.N) / (LOT.S - LOT.N) : Math.max(-0.62, RS - 0.1 * (z - LOT.S)));
+  // 駐車場（12/17 の案）：北から途中までは道路と同じ高さ（道路に沿って下がる）、そこから南は平ら。
+  // 平らにした所と道路の差は、道路ぎわの坂（幅 ramp）でつなぐ。車は基本1台（道路に沿って止める）
+  const PK = { from: 4.0, ramp: 1.0 };
+  const parkH = (x, z) => {
+    const e = roadH(z), zf = LOT.N + PK.from, pad = roadH(Math.min(z, zf));
+    const t = Math.min(1, Math.max(0, (x - LOT.W) / PK.ramp)), s = t * t * (3 - 2 * t);
+    return e + (pad - e) * s;
+  };
   const carMeshes = [];
   function buildVar() {
     varGroup.clear();
     varGroup.add(new THREE.Mesh(slabRect(ROAD.WW, ROAD.NE, ROAD.NN, LOT.N, () => -0.15, -3), [asphM, concM]));        // 北の私道
     varGroup.add(new THREE.Mesh(slabRect(ROAD.WW, LOT.W, LOT.N, LOT.S, (x, z) => roadH(z), -3, 1, 6), [asphM, concM])); // 西の公道（坂）
-    varGroup.add(new THREE.Mesh(slabRect(ROAD.WW, LOT.W, LOT.S, 40, () => -DH, -3), [asphM, concM]));
-    // 駐車場：道路側の縁は道路の高さ、家の側は ±0（勾配は推測）
-    const park = (x, z) => roadH(z) * (x - HOUSE.W) / (LOT.W - HOUSE.W);
-    varGroup.add(new THREE.Mesh(slabRect(LOT.W, HOUSE.W, LOT.N, LOT.S, park, -3, 4, 12), [concM, concM]));
+    varGroup.add(new THREE.Mesh(slabRect(ROAD.WW, LOT.W, LOT.S, 40, (x, z) => roadH(z), -3, 1, 12), [asphM, concM]));
+    // 駐車場（道路後退線から家まで 3.28m）
+    varGroup.add(new THREE.Mesh(slabRect(LOT.W, HOUSE.W, LOT.N, LOT.S, parkH, -3, 16, 40), [concM, concM]));
+    // 散水栓（家の西の壁の外、シューズクロークの外。12/17 の図面に手書き）：地面のふた
+    const lidM = new THREE.MeshStandardMaterial({ color: 0x55585c, roughness: 0.5, metalness: 0.5 });
+    { const x = PX(-30), z = PZ(440), lid = boxAt(lidM, x - 0.11, x + 0.11, 0, 0.012, z - 0.15, z + 0.15); lid.position.y = parkH(x, z) + 0.006; varGroup.add(lid); }
     // マンホール（私道）
     const mh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.01, 32), new THREE.MeshStandardMaterial({ color: 0x45464a, roughness: 0.5, metalness: 0.5 }));
     mh.position.set(PX(-260), -0.143, PZ(-280)); varGroup.add(mh);
-    // 車 2 台（置き場の目安）
-    for (const [z, col] of [[-2.65, 0xf2f2f0], [2.08, 0x50555c]]) {
-      const c = car(col); const x = (LOT.W + HOUSE.W) / 2;
-      c.position.set(x, park(x, z), z); varGroup.add(c);
-    }
+    // 車 1 台（12/17：駐車スペースは基本1台）。平らな所のまん中あたりに、道路に沿って止める
+    { const x = (LOT.W + HOUSE.W) / 2, zf = LOT.N + PK.from, z = Math.min(LOT.S - 2.4, Math.max(LOT.N + 2.4, (zf + LOT.S) / 2));
+      const c = car(0xf2f2f0); c.position.set(x, parkH(x, z), z); varGroup.add(c); }
     shadow(varGroup);
     varGroup.traverse((m) => { if (m.isMesh && m.geometry.type !== 'BoxGeometry' && m.geometry.type !== 'CylinderGeometry') m.castShadow = false; });
   }
@@ -184,9 +194,13 @@ export function initExtras(ctx) {
   tbl.add(boxAt(wood, -0.04, 0.04, 0, 0.7, -0.04, 0.04));
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.785, c = boxAt(wood, -0.22, 0.22, 0.42, 0.46, -0.22, 0.22); c.position.x += Math.cos(a) * 0.7; c.position.z += Math.sin(a) * 0.7; tbl.add(c); }
   site.add(tbl);
-  // エコキュート（薄型 370L）
+  // エコキュート（12/17：370L より大きい方＝460L に。薄型 460L の高さは 約2.17m【目安】）
   const ecoM = new THREE.MeshStandardMaterial({ color: 0xe6e5e1, roughness: 0.5 });
-  site.add(boxAt(ecoM, 5.45, 5.88, 0, 1.83, -3.5, -2.4), boxAt(ecoM, 5.4, 5.7, 0, 0.7, -4.3, -3.6));
+  site.add(boxAt(ecoM, 5.45, 5.88, 0, 2.17, -3.5, -2.4), boxAt(ecoM, 5.4, 5.7, 0, 0.7, -4.3, -3.6));
+  // 立水栓（12/17 の図面に手書き：LDK の南東の角の外）
+  { const x = PX(935), z = PZ(668), m = new THREE.MeshStandardMaterial({ color: 0x8a7a6a, roughness: 0.8 });
+    site.add(boxAt(m, x - 0.05, x + 0.05, 0, 0.9, z - 0.05, z + 0.05), boxAt(new THREE.MeshStandardMaterial({ color: 0x9aa0a5, roughness: 0.4, metalness: 0.6 }), x - 0.02, x + 0.02, 0.7, 0.74, z + 0.05, z + 0.12));
+    site.add(boxAt(new THREE.MeshStandardMaterial({ color: 0xbdb9b1, roughness: 0.9 }), x - 0.2, x + 0.2, 0, 0.05, z - 0.1, z + 0.25)); }
   // 街灯（西の道路）
   const pole = new THREE.Group(); pole.position.set(ROAD.WW + 0.3, 0, 0.6);
   const poleM = new THREE.MeshStandardMaterial({ color: 0x8c9196, roughness: 0.5, metalness: 0.5 });
@@ -199,6 +213,13 @@ export function initExtras(ctx) {
 
   ext.site = site;
   ext.setSlope = (dh) => { DH = dh; buildVar(); ext.invalidate(); };
+  ext.roadH = roadH; ext.LOT = LOT;
+  // 駐車場の案を変える。返り値は画面に出す数字
+  ext.setPark = (from, ramp) => {
+    PK.from = from; PK.ramp = ramp; buildVar(); ext.invalidate();
+    const zf = LOT.N + from, pad = roadH(Math.min(LOT.S, zf)), diff = pad - roadH(LOT.S);
+    return { pad, diff, pct: diff / ramp * 100, along: (RN - RS) / (LOT.S - LOT.N) * 100 };
+  };
 
   // ---------------- 周りの家・塀・生け垣・木（around.js。データは around_data.js：11/19 の現地写真と地図から） ----------------
   const nightMats = [];
