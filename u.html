@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>11/20 プラン（上野さん）の実物大ビュー</title>
+<title>家の3Dビュー（今の案）</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
   :root { --bg:#f4f2ee; --fg:#22262a; --sub:#5d646b; --card:#ffffffee; --line:#d9d5ce; --accent:#d85a10; --btn:#22262a; --btnfg:#fff; }
@@ -74,15 +74,14 @@
   /* 12/9：窓の高さ・テレビは 3D の窓・テレビを押して変える（操作の板からは外す） */
   #barwin, #bar .tvsel, #bar .tvonbtn { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261217a","./furn_u.js":"./furn_u.js?v=20261217a","./props_u.js":"./props_u.js?v=20261217a","./catalog_u.js":"./catalog_u.js?v=20261217a","./around.js":"./around.js?v=20261217a","./around_data.js":"./around_data.js?v=20261217a","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261217b","./furn_u.js":"./furn_u.js?v=20261217b","./props_u.js":"./props_u.js?v=20261217b","./catalog_u.js":"./catalog_u.js?v=20261217b","./around.js":"./around.js?v=20261217b","./around_data.js":"./around_data.js?v=20261217b","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
   <button id="hide">隠す</button>
-  <h1>11/20 プラン（上野さん案・打合せ後）</h1>
+  <h1>今の案（12/5 の改善案 E6 ＋ 12/17 の打合せ）</h1>
   <p class="sub">11/20 の打合せ後のプランシートから作り、11/27 の変更（2階の水回り・和室の床 +24cm・テレビのふかし壁・冷蔵庫置き場など）を反映した3D。階段は和室の西（箱型・回り段）、リビングはハーフ吹抜け（天井3.9m）で、上の東寄りがロフト4.5帖。寸法は図面から読んだ近似です。Meta Quest 3 のブラウザで開くと、実物大で見られます。</p>
   <p class="sub" style="margin-top:-6px"><a href="madori_u.html" style="color:var(--accent);font-weight:600">平面図と3D</a></p>
-  <p class="sub" style="margin-top:-6px"><a href="ar.html" style="color:var(--accent);font-weight:600">▶ iPhone・iPadでARで見る（「11/20 プラン」）</a></p>
 
   <div class="lbl" style="display:none">吹抜けの高窓</div>
   <div class="row" id="vars">
@@ -97,12 +96,7 @@
     <button data-f="flat">なし 2.4m</button>
   </div>
 
-  <div class="lbl">玄関まわりの間取り</div>
-  <div class="row" id="plans">
-    <button data-plan="">11/27（今）</button>
-    <button data-plan="1205">12/5 案（上野さん・家族用シューズクローク）</button>
-    <button data-plan="1205b">12/5 の改善案（案E6・玄関の東側を床に）</button>
-  </div>
+  <div class="lbl">今の案</div>
   <p class="sub" id="plannote" style="margin:4px 0 0"></p>
 
   <div class="lbl">リビングの大きい窓の高さ（床から上端まで・仮の窓）</div>
@@ -260,16 +254,11 @@ const VOID_CEIL = { full: 5.4, half: 3.9, flat: 2.4 };   // 吹抜けの天井�
 const VOID_NAME = { full: '吹抜け通常', half: 'ハーフ吹抜け', flat: '吹抜けなし' };
 const VOID_NEXT = { full: 'half', half: 'flat', flat: 'full' };
 
-const PLANQ = new URLSearchParams(location.search).get('plan') || '', P1205 = PLANQ === '1205' || PLANQ === '1205b', P1205B = PLANQ === '1205b';   // 上野さんの 12/5 プランシート（?plan=1205）
-const VARS = [P1205B ? 'U1205B' : P1205 ? 'U1205' : 'U'];   // 11/27 のプランシートか、上野さんの 12/5 案か、その改善案
+const PLANQ = '1205b', P1205 = PLANQ === '1205' || PLANQ === '1205b', P1205B = PLANQ === '1205b';   // 上野さんの 12/5 プランシート（?plan=1205）
+const VARS = ['U1205B'];   // 今の案だけ（12/17：古い案は消した）
 const state = { bake: false, v: VARS[0], f: 'flat', h: '22', start: 'out', stakeMode: false, stakeStep: 0, help: true };
 const $ = (s) => document.querySelector(s);
-document.querySelectorAll('#plans button').forEach((b) => {
-  b.classList.toggle('on', b.dataset.plan === PLANQ);
-  b.onclick = () => { if (b.dataset.plan !== PLANQ) location.search = b.dataset.plan ? '?plan=' + b.dataset.plan : ''; };
-});
 if (P1205B) $('#plannote').textContent = '12/5 の改善案＝案E6（12/8 の施主案）：玄関土間は 幅 約1.29×奥行 約1.47（ドアを入って右＝東側の 約0.9×1.1m はホールの床に）。来客はドアを入って右へ、まっすぐ1本の框からホールへ。家族用シューズクロークは玄関の奥の入口（ロールスクリーンの予定）から入り、西の壁は 12/16 案で、南から靴の棚・外のおもちゃ（下にたたんだベビーカー・カート）・服の竿2本（上＝大人、下＝子ども）、いちばん上は BBQ（扉なし）。SC とホールの壁は 約1.24m、家族の框は 約1.26m。手洗いは SC の南東の角（框ぎわ・北向き）で、土間からもホールからも使う。トイレの中にも小さな手洗い。階段下は全部 和室の押し入れ。LDK の戸・階段は 12/5 案のまま。';
-else if (P1205) $('#plannote').textContent = '12/5 案（上野さんのプランシート）：玄関土間の奥（西）が家族用シューズクローク（土間）。自立した斜めの壁で仕切り、奥の L 字の框（東 約85cm・南 約40cm）を上がると手洗い（鏡は東向き）とホール。トイレは今の収納(2)の場所。今のシューズクロークは引違い戸の収納(2)（ダイニング側・PS 付き）。ポーチは x=227.5 まで広がり、北西の角に格子の箱。玄関ホールから LDK へは開き戸（H2400）。ベビーカーの置き場・収納の中身は仮。';
 const msg = (t) => { $('#msg').textContent = t; };
 // パネルを畳んでいても見えるように、エラーは画面の上に赤い帯で出す（タップで消える）
 function showErr(t) {
@@ -573,7 +562,7 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h + (state.bake ? '_B' : '');   // _B＝写真風の光（焼き付け）の版
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261217a';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
+const MODEL_V = '20261217b';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
   const man = k.endsWith('_B') ? fetch(`${k}.json?m=${MODEL_V}`).then((r) => r.json()) : Promise.resolve(null);
   if (!loading[k]) loading[k] = man.then((mf) => new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
@@ -1215,12 +1204,12 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261217a"></script>
-<script type="module" src="sim_u.js?v=20261217a"></script>
-<script type="module" src="light_u.js?v=20261217a"></script>
-<script type="module" src="people_u.js?v=20261217a"></script>
-<script type="module" src="move_u.js?v=20261217a"></script>
-<script type="module" src="marks_u.js?v=20261217a"></script>
-<script type="module" src="tap_u.js?v=20261217a"></script>
+<script type="module" src="design_u.js?v=20261217b"></script>
+<script type="module" src="sim_u.js?v=20261217b"></script>
+<script type="module" src="light_u.js?v=20261217b"></script>
+<script type="module" src="people_u.js?v=20261217b"></script>
+<script type="module" src="move_u.js?v=20261217b"></script>
+<script type="module" src="marks_u.js?v=20261217b"></script>
+<script type="module" src="tap_u.js?v=20261217b"></script>
 </body>
 </html>

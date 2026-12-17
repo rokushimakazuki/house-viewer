@@ -47,7 +47,7 @@ const ROOMS = [
   { id: 'wic', name: 'WIC', fl: 2, r: [[0, 637, 273, 819]], area: 'WIC' },
   { id: 'out', name: '外（アプローチ・自転車置き場）', fl: 0, r: [], area: '外' },
 ];
-const PLANQ = new URLSearchParams(location.search).get('plan') || '', P1205 = PLANQ === '1205' || PLANQ === '1205b', P1205B = PLANQ === '1205b';   // 上野さんの 12/5 案（?plan=1205）
+const PLANQ = '1205b', P1205 = PLANQ === '1205' || PLANQ === '1205b', P1205B = PLANQ === '1205b';   // 上野さんの 12/5 案（?plan=1205）
 if (P1205) {
   const R = (id) => ROOMS.find((r) => r.id === id);
   R('porch').r = [[0, 0, 227.5, 136.5]]; R('genkan').r = [[0, 136.5, 227.5, 218]];

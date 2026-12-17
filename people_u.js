@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const PLANQ = new URLSearchParams(location.search).get('plan') || '', P1205 = PLANQ === '1205' || PLANQ === '1205b', P1205B = PLANQ === '1205b';   // 上野さんの 12/5 案（?plan=1205）
+const PLANQ = '1205b', P1205 = PLANQ === '1205' || PLANQ === '1205b', P1205B = PLANQ === '1205b';   // 上野さんの 12/5 案（?plan=1205）
 const PX = (x) => (x - 477.75) / 100, PZ = (y) => (y - 409.5) / 100;
 const FL1 = 0.59, F2 = 3.0, WA = 0.24, DOMA = -0.12;   // 1階の床（モデル）・2階の床・和室の畳・土間（1階の床から）
 const PI = Math.PI, clamp = THREE.MathUtils.clamp;

@@ -5,7 +5,7 @@
 // 置いた物はこの端末に覚えておく（localStorage 'elec_u'・'note_u'）。位置は家具の置き場（furn）の中の m
 import * as THREE from 'three';
 
-const FL1 = 0.59, PLANQ = new URLSearchParams(location.search).get('plan') || '', P1205 = PLANQ === '1205' || PLANQ === '1205b', P1205B = PLANQ === '1205b';
+const FL1 = 0.59, PLANQ = '1205b', P1205 = PLANQ === '1205' || PLANQ === '1205b', P1205B = PLANQ === '1205b';
 const toPlan = (L) => ({ x: L.x * 100 + 477.75, y: L.z * 100 + 409.5 });
 // 種類と標準の高さ（床から、cm。一般的な目安。置いた後で 5cm ずつ変えられる）
 const TYPES = [

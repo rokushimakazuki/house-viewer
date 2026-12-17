@@ -6,7 +6,7 @@
 // タップの判定は design_u.js（色選び）の中で行い、ここで登録した window._tapHooks を色選びより先に見る
 import * as THREE from 'three';
 
-const PLANQ = new URLSearchParams(location.search).get('plan') || '', P1205B = PLANQ === '1205b';
+const PLANQ = '1205b', P1205B = PLANQ === '1205b';
 const d = () => window._dbg;
 const PX = (x) => (x - 477.75) / 100, PZ = (y) => (y - 409.5) / 100;
 const FL1 = 0.59, LVY = { 1: 0, 2: 3.0 };
