@@ -112,25 +112,26 @@ export function initExtras(ctx) {
   // 高さの変わる部分：道路・駐車場（南の隣地の低さ dh に合わせて作り直す）
   const varGroup = new THREE.Group(); site.add(varGroup);
   let DH = 0.5;
-  // 西の道路（配置図 12/17。設計GL＝KBM±0）：敷地の北西の角 約−0.10 → 南西の角（H-K4）−0.408。その南はさらに下がる（−0.6 くらい）
-  const RN = -0.10, RS = -0.408;
-  const roadH = (z) => (z <= LOT.N ? RN : z <= LOT.S ? RN + (RS - RN) * (z - LOT.N) / (LOT.S - LOT.N) : Math.max(-0.62, RS - 0.1 * (z - LOT.S)));
+  // 西の道路（配置図 12/17。設計GL＝KBM±0、単位 m）：今の道路の端（H-K7・H-K21）は 北 −0.092 → 南 −0.486（道路の中ほど −0.101／−0.499）。
+  // その南はさらに下がる（−0.59〜−0.61）。道路の端から 0.632m 東が道路後退線（ここまでが将来の道路。南西の角 H-K4 は −0.408）
+  const RN = -0.092, RS = -0.486, RB = LOT.W - 0.632;
+  const roadH = (z) => (z <= LOT.N ? RN : z <= LOT.S ? RN + (RS - RN) * (z - LOT.N) / (LOT.S - LOT.N) : Math.max(-0.61, RS - 0.08 * (z - LOT.S)));
   // 駐車場（12/17 の案）：北から途中までは道路と同じ高さ（道路に沿って下がる）、そこから南は平ら。
-  // 平らにした所と道路の差は、道路ぎわの坂（幅 ramp）でつなぐ。車は基本1台（道路に沿って止める）
+  // 平らにした所と道路の差は、今の道路の端（後退する 0.632m の帯を含む）からの坂（幅 ramp）でつなぐ。車は基本1台（道路に沿って止める）
   const PK = { from: 4.0, ramp: 1.0 };
   const parkH = (x, z) => {
     const e = roadH(z), zf = LOT.N + PK.from, pad = roadH(Math.min(z, zf));
-    const t = Math.min(1, Math.max(0, (x - LOT.W) / PK.ramp)), s = t * t * (3 - 2 * t);
+    const t = Math.min(1, Math.max(0, (x - RB) / PK.ramp)), s = t * t * (3 - 2 * t);
     return e + (pad - e) * s;
   };
   const carMeshes = [];
   function buildVar() {
     varGroup.clear();
     varGroup.add(new THREE.Mesh(slabRect(ROAD.WW, ROAD.NE, ROAD.NN, LOT.N, () => -0.15, -3), [asphM, concM]));        // 北の私道
-    varGroup.add(new THREE.Mesh(slabRect(ROAD.WW, LOT.W, LOT.N, LOT.S, (x, z) => roadH(z), -3, 1, 6), [asphM, concM])); // 西の公道（坂）
+    varGroup.add(new THREE.Mesh(slabRect(ROAD.WW, RB, LOT.N, LOT.S, (x, z) => roadH(z), -3, 1, 6), [asphM, concM])); // 西の公道（坂）
     varGroup.add(new THREE.Mesh(slabRect(ROAD.WW, LOT.W, LOT.S, 40, (x, z) => roadH(z), -3, 1, 12), [asphM, concM]));
-    // 駐車場（道路後退線から家まで 3.28m）
-    varGroup.add(new THREE.Mesh(slabRect(LOT.W, HOUSE.W, LOT.N, LOT.S, parkH, -3, 16, 40), [concM, concM]));
+    // 駐車場（今の道路の端から家まで 0.632＋3.28m。後退する帯もいっしょに舗装する想定）
+    varGroup.add(new THREE.Mesh(slabRect(RB, HOUSE.W, LOT.N, LOT.S, parkH, -3, 18, 40), [concM, concM]));
     // 散水栓（家の西の壁の外、シューズクロークの外。12/17 の図面に手書き）：地面のふた
     const lidM = new THREE.MeshStandardMaterial({ color: 0x55585c, roughness: 0.5, metalness: 0.5 });
     { const x = PX(-30), z = PZ(440), lid = boxAt(lidM, x - 0.11, x + 0.11, 0, 0.012, z - 0.15, z + 0.15); lid.position.y = parkH(x, z) + 0.006; varGroup.add(lid); }

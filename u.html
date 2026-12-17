@@ -74,7 +74,7 @@
   /* 12/9：窓の高さ・テレビは 3D の窓・テレビを押して変える（操作の板からは外す） */
   #barwin, #bar .tvsel, #bar .tvonbtn { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261217c","./furn_u.js":"./furn_u.js?v=20261217c","./props_u.js":"./props_u.js?v=20261217c","./catalog_u.js":"./catalog_u.js?v=20261217c","./around.js":"./around.js?v=20261217c","./around_data.js":"./around_data.js?v=20261217c","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261217d","./furn_u.js":"./furn_u.js?v=20261217d","./props_u.js":"./props_u.js?v=20261217d","./catalog_u.js":"./catalog_u.js?v=20261217d","./around.js":"./around.js?v=20261217d","./around_data.js":"./around_data.js?v=20261217d","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -140,8 +140,8 @@
   <label class="chk"><input type="checkbox" id="sitechk" checked>外まわりを出す（道路・駐車場・フェンス・木・車。ARでは消える）</label>
   <div class="sunrow" style="margin-top:6px"><span style="font-size:13px;color:var(--sub);min-width:9em">駐車場：平らにする位置</span>
     <input id="pkfrom" type="range" min="0" max="10.3" step="0.1" value="4"><span class="t" id="pkfromt" style="min-width:7em"></span></div>
-  <div class="sunrow"><span style="font-size:13px;color:var(--sub);min-width:9em">道路ぎわの坂の幅</span>
-    <input id="pkramp" type="range" min="0.3" max="3.2" step="0.1" value="1"><span class="t" id="pkrampt" style="min-width:7em"></span></div>
+  <div class="sunrow"><span style="font-size:13px;color:var(--sub);min-width:9em">道路の端からの坂の幅</span>
+    <input id="pkramp" type="range" min="0.3" max="3.9" step="0.1" value="1.5"><span class="t" id="pkrampt" style="min-width:7em"></span></div>
   <div id="pkinfo" style="font-size:13px;color:#c8662a;margin:2px 0 6px"></div>
   <label class="chk"><input type="checkbox" id="night">夜にする（照明をつける）</label>
   <label class="chk"><input type="checkbox" id="curt">リビングのカーテンを閉める</label>
@@ -213,7 +213,7 @@
   </div>
   <div class="row" id="barpark" style="display:none;flex-direction:column;align-items:stretch;gap:4px">
     <div class="sunrow"><span style="font-size:13px;white-space:nowrap">平らにする位置</span><input id="pkfrom2" type="range" min="0" max="10.3" step="0.1" value="4"><span class="t" id="pkfromt2" style="min-width:6.5em"></span></div>
-    <div class="sunrow"><span style="font-size:13px;white-space:nowrap">道路ぎわの坂の幅</span><input id="pkramp2" type="range" min="0.3" max="3.2" step="0.1" value="1"><span class="t" id="pkrampt2" style="min-width:3em"></span></div>
+    <div class="sunrow"><span style="font-size:13px;white-space:nowrap">道路の端からの坂の幅</span><input id="pkramp2" type="range" min="0.3" max="3.9" step="0.1" value="1.5"><span class="t" id="pkrampt2" style="min-width:3em"></span></div>
     <div id="pkinfo2" style="font-size:12px;color:#c8662a"></div>
   </div>
   <div class="row"><div class="sunrow">
@@ -521,8 +521,8 @@ function applyPark() {
   const r = ext.setPark(from, ramp);
   $('#pkfromt').textContent = $('#pkfromt2').textContent = '北の端から ' + from.toFixed(1) + 'm'; $('#pkrampt').textContent = $('#pkrampt2').textContent = ramp.toFixed(1) + 'm';
   $('#pkfrom2').value = from; $('#pkramp2').value = ramp;
-  $('#pkinfo').textContent = $('#pkinfo2').textContent = `平らな所の高さ GL${(r.pad * 100).toFixed(0)}cm ／ 南の端で道路との差 ${(r.diff * 100).toFixed(0)}cm ／ 道路ぎわの坂 ${r.pct.toFixed(0)}%` +
-    (r.pct > 12 ? '（急：車の下をこすりやすい）' : '') + ` ／ 道路そのものの坂 約${r.along.toFixed(1)}%（北→南に 約31cm 下がる）`;
+  $('#pkinfo').textContent = $('#pkinfo2').textContent = `平らな所の高さ GL${(r.pad * 100).toFixed(0)}cm ／ 南の端で道路（−49cm）との差 ${(r.diff * 100).toFixed(0)}cm ／ 道路の端からの坂 ${r.pct.toFixed(0)}%` +
+    (r.pct > 12 ? '（急：車の下をこすりやすい）' : '') + ` ／ 道路そのものの坂 約${r.along.toFixed(1)}%（北→南に 約39cm 下がる）`;
 }
 $('#pkfrom').oninput = applyPark; $('#pkramp').oninput = applyPark; applyPark();
 // 「中から見る」の操作バーにも同じスライダー（外から見る場所のときだけ出す）
@@ -571,7 +571,7 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h + (state.bake ? '_B' : '');   // _B＝写真風の光（焼き付け）の版
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261217c';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
+const MODEL_V = '20261217d';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
   const man = k.endsWith('_B') ? fetch(`${k}.json?m=${MODEL_V}`).then((r) => r.json()) : Promise.resolve(null);
   if (!loading[k]) loading[k] = man.then((mf) => new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
@@ -1214,12 +1214,12 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261217c"></script>
-<script type="module" src="sim_u.js?v=20261217c"></script>
-<script type="module" src="light_u.js?v=20261217c"></script>
-<script type="module" src="people_u.js?v=20261217c"></script>
-<script type="module" src="move_u.js?v=20261217c"></script>
-<script type="module" src="marks_u.js?v=20261217c"></script>
-<script type="module" src="tap_u.js?v=20261217c"></script>
+<script type="module" src="design_u.js?v=20261217d"></script>
+<script type="module" src="sim_u.js?v=20261217d"></script>
+<script type="module" src="light_u.js?v=20261217d"></script>
+<script type="module" src="people_u.js?v=20261217d"></script>
+<script type="module" src="move_u.js?v=20261217d"></script>
+<script type="module" src="marks_u.js?v=20261217d"></script>
+<script type="module" src="tap_u.js?v=20261217d"></script>
 </body>
 </html>
