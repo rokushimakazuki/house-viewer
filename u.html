@@ -74,7 +74,7 @@
   /* 12/9：窓の高さ・テレビは 3D の窓・テレビを押して変える（操作の板からは外す） */
   #barwin, #bar .tvsel, #bar .tvonbtn { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261218a","./furn_u.js":"./furn_u.js?v=20261218a","./props_u.js":"./props_u.js?v=20261218a","./catalog_u.js":"./catalog_u.js?v=20261218a","./around.js":"./around.js?v=20261218a","./around_data.js":"./around_data.js?v=20261218a","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261218b","./furn_u.js":"./furn_u.js?v=20261218b","./props_u.js":"./props_u.js?v=20261218b","./catalog_u.js":"./catalog_u.js?v=20261218b","./around.js":"./around.js?v=20261218b","./around_data.js":"./around_data.js?v=20261218b","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -571,11 +571,11 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h + (state.bake ? '_B' : '');   // _B＝写真風の光（焼き付け）の版
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261218a';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
+const MODEL_V = '20261218b';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
   const man = k.endsWith('_B') ? fetch(`${k}.json?m=${MODEL_V}`).then((r) => r.json()) : Promise.resolve(null);
   if (!loading[k]) loading[k] = man.then((mf) => new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
-    prepModel(g.scene); if (mf) applyBake(g.scene, k, mf); stairKneeWall(g.scene, !!mf); if (furnOK) hideBoxFurniture(g.scene);
+    prepModel(g.scene); if (mf) applyBake(g.scene, k, mf); stairKneeWall(g.scene, !!mf); splitGate(g.scene); if (furnOK) hideBoxFurniture(g.scene);
     g.scene.visible = false; models[k] = g.scene; rig.add(g.scene); res(g.scene);
   }, undefined, rej)));
   return loading[k];
@@ -629,6 +629,46 @@ function stairKneeWall(root, baked) {
   cap.castShadow = cap.receiveShadow = !baked; cap.name = 'stair_kneecap';
   (host || root).add(wall, cap);
 }
+// ---- 和室の北（ダイニング側）の柱2本と格子（12/18）----
+// 家のモデルでは柱は woodceil、格子は tread の中にまとめて入っている。その三角形を別の物に分けて、
+// 「西の柱（和室の入口側）＋格子」を消したり戻したりできるようにする。柱をタップすると板が出る（tap_u.js）
+// 西の柱 x=-0.288〜-0.168、東の柱 x=1.078〜1.198（z=-0.515〜-0.395）、格子 x=-0.148〜1.088（z=-0.475〜-0.435、高さ 0.8〜2.99）
+const GATE = { off: false, list: [] };
+try { GATE.off = localStorage.getItem('washitsu_gate') === 'off'; } catch (e) { /* 使えないときは、ある状態 */ }
+function splitGate(root) {
+  const cut = [];
+  root.traverse((o) => { if (o.isMesh && (o.material.name === 'woodceil' || o.material.name === 'tread') && o.geometry.index) cut.push(o); });
+  for (const o of cut) {
+    const g = o.geometry, P = g.attributes.position, idx = g.index.array, keep = [], parts = { west: [], east: [], lat: [] };
+    const box = (x0, x1, z0, z1, y0) => (i) => { const x = P.getX(i), z = P.getZ(i), y = P.getY(i); return x >= x0 && x <= x1 && z >= z0 && z <= z1 && y >= y0; };
+    const T = o.material.name === 'woodceil'
+      ? [['west', box(-0.289, -0.167, -0.516, -0.394, 0.58)], ['east', box(1.077, 1.199, -0.516, -0.394, 0.58)]]
+      : [['lat', box(-0.149, 1.089, -0.476, -0.434, 0.79)]];
+    for (let t = 0; t < idx.length; t += 3) {
+      const tri = [idx[t], idx[t + 1], idx[t + 2]];
+      const hit = T.find(([, f]) => tri.every(f));
+      (hit ? parts[hit[0]] : keep).push(...tri);
+    }
+    if (keep.length === idx.length) continue;
+    g.setIndex(keep);
+    for (const k in parts) {
+      if (!parts[k].length) continue;
+      const ng = new THREE.BufferGeometry();
+      for (const a in g.attributes) ng.setAttribute(a, g.attributes[a]);
+      ng.setIndex(parts[k]);
+      const m = new THREE.Mesh(ng, o.material); m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow;
+      m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale);
+      m.userData.gate = k; m.visible = !(GATE.off && k !== 'east');
+      o.parent.add(m); GATE.list.push(m);
+    }
+  }
+}
+GATE.set = (off) => {
+  GATE.off = off; for (const m of GATE.list) m.visible = !(off && m.userData.gate !== 'east');
+  try { localStorage.setItem('washitsu_gate', off ? 'off' : 'on'); } catch (e) { /* 保存できなくても切り替えはできる */ }
+  const d = window._dbg; d && d.ext && d.ext.invalidate && d.ext.invalidate();
+};
+window._gate = GATE;
 // ---- 写真風の光（12/9）：Blender（Cycles）で前もって計算した光（ライトマップ）を、壁・床などに貼る ----
 // 作り方：_作業用/scripts/blender/bake_house.py → lm_to_jpg.py。画素＝sRGB(光÷scale)。家の面は太陽・空の光を受けない素材に替え、計算した光だけで明るさを決める
 const BAKE_GAIN = 2.3;   // Blender の写真（露出 +1）に合わせた明るさ
@@ -1263,12 +1303,12 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261218a"></script>
-<script type="module" src="sim_u.js?v=20261218a"></script>
-<script type="module" src="light_u.js?v=20261218a"></script>
-<script type="module" src="people_u.js?v=20261218a"></script>
-<script type="module" src="move_u.js?v=20261218a"></script>
-<script type="module" src="marks_u.js?v=20261218a"></script>
-<script type="module" src="tap_u.js?v=20261218a"></script>
+<script type="module" src="design_u.js?v=20261218b"></script>
+<script type="module" src="sim_u.js?v=20261218b"></script>
+<script type="module" src="light_u.js?v=20261218b"></script>
+<script type="module" src="people_u.js?v=20261218b"></script>
+<script type="module" src="move_u.js?v=20261218b"></script>
+<script type="module" src="marks_u.js?v=20261218b"></script>
+<script type="module" src="tap_u.js?v=20261218b"></script>
 </body>
 </html>

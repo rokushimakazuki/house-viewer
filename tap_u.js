@@ -172,10 +172,24 @@ if (DOORS.length) {
 }
 
 // ---------------- 押した物を見分ける（design_u.js の pick から、手前の物から順に呼ばれる）----------------
+// ---------------- 和室の北の柱と格子（12/18）：西の柱（和室の入口側）と格子を消す・戻す ----------------
+function gatePop(e) {
+  const G = window._gate;
+  const draw = (p) => {
+    p.innerHTML = '';
+    head(p, '和室の北の柱と格子', G.off ? '今は、和室の入口側の柱と格子がない状態です（東の柱だけ残っています）' : '和室の入口側（西）の柱と、柱の間の格子を消して、入口を広くした形を見られます');
+    const r = document.createElement('div'); r.className = 'row'; p.append(r);
+    btn(r, '柱と格子を消す', G.off, () => { G.set(true); draw(p); });
+    btn(r, '柱と格子を戻す', !G.off, () => { G.set(false); draw(p); });
+    const s = document.createElement('div'); s.className = 'sub'; s.textContent = '柱が建物を支える柱かどうかは、上野さんに確認が必要です'; p.append(s);
+  };
+  openPop(e, 'gate', draw);
+}
 window._tapHooks = window._tapHooks || [];
 window._tapHooks.push((h) => {
   const o = h.object;
   const id = doorOf(o); if (id) return () => { closePop(); toggleDoor(id); };
+  if (o.userData && o.userData.gate && window._gate) return (e) => gatePop(e);
   const n = o.material && o.material.name;
   if (n === 'tv' || (o.parent && o.parent.material && o.parent.material.name === 'tv')) return (e) => tvPop(e);
   if (isLivingWindow(h)) return (e) => winPop(e);
