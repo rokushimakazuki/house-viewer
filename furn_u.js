@@ -67,7 +67,7 @@ function chair() {
   }
   return g;
 }
-// ダイニングテーブル：グレーのセラミック天板（厚み 1.2cm）＋黒の幕板と四角い脚。180×90cm・高さ 0.72m
+// ダイニングテーブル：グレーのセラミック天板（厚み 1.2cm）＋黒の幕板と四角い脚。160×90cm・高さ 0.72m（12/18 180→160）
 const T = {
   top: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0 }),
   frame: new THREE.MeshStandardMaterial({ color: 0x1c1c1d, roughness: 0.45, metalness: 0.35 }),
@@ -80,7 +80,7 @@ T.top.name = 'table';   // タップで天板の色・素材を変えられる
   T.top.color.setRGB(0.085 / 0.272, 0.089 / 0.2461, 0.093 / 0.1985, THREE.LinearSRGBColorSpace);   // 写真の平均（リニア値）で割って、グレー（#717577 前後）にする
 }
 function table() {
-  const g = new THREE.Group(), W = 1.8, D = 0.9, H = 0.72;
+  const g = new THREE.Group(), W = 1.6, D = 0.9, H = 0.72;
   g.add(at(box(T.top, W, 0.012, D), 0, H - 0.006, 0));
   for (const sz of [-1, 1]) g.add(at(box(T.frame, W - 0.16, 0.05, 0.02), 0, H - 0.04, sz * (D / 2 - 0.06)));   // 幕板（長手）
   for (const sx of [-1, 1]) g.add(at(box(T.frame, 0.02, 0.05, D - 0.16), sx * (W / 2 - 0.08), H - 0.04, 0));   // 幕板（短手）
@@ -191,7 +191,8 @@ export function addSimpleFurniture(furn, FL1) {
   tryRug();
   const tb = table(); tb.userData.moveId = 'dtable'; put(tb, 501.5, 212.5, 0);
   let ci = 0;
-  for (const x of [441.5, 501.5, 561.5]) for (const [y, a] of [[150, 0], [275, Math.PI]]) { const c = chair(); c.userData.moveId = 'chair' + (++ci); put(c, x, y, a); }
+  for (const x of [449.5, 501.5, 553.5])   // 160cm のテーブルに3脚ずつ（52cm おき）
+    for (const [y, a] of [[150, 0], [275, Math.PI]]) { const c = chair(); c.userData.moveId = 'chair' + (++ci); put(c, x, y, a); }
   addKitchenDetails(furn, FL1);
   addStorage(furn, FL1);
 }

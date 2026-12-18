@@ -169,13 +169,13 @@ const SCENES = [
   {
     id: 'dinner', name: '夕ごはん（家族5人）', fl: 0, view: { p: [345, 335], look: [560, 190], pitch: -24 }, sign: [500, 192, 2.1],
     people: [
-      DIN({ id: 'papa', ...NCH(441.5) }), DIN({ id: 'mama', ...NCH(561.5) }),
-      DIN({ id: 'k1', ...SCH(441.5) }), DIN({ id: 'k2', ...SCH(501.5), seat: 0.55, prop: 'booster', y5: { seat: 0.45, prop: null } }),
-      Object.assign({}, BOUNCER, { y5: DIN({ ...SCH(561.5) }) }),
+      DIN({ id: 'papa', ...NCH(449.5) }), DIN({ id: 'mama', ...NCH(553.5) }),
+      DIN({ id: 'k1', ...SCH(449.5) }), DIN({ id: 'k2', ...SCH(501.5), seat: 0.55, prop: 'booster', y5: { seat: 0.45, prop: null } }),
+      Object.assign({}, BOUNCER, { y5: DIN({ ...SCH(553.5) }) }),
     ],
     dims: [[480, 282, 480, 364, 0.3, '約82cm'], [470, 7.5, 470, 103, 0.3, '約95cm']],
     notes: [
-      '【計算】テーブル 180×90cm・椅子6脚（キッチンに横づけ）。12/5 の最初の案でテーブルを北へ20cm。南の列の椅子の背から和室の段まで 約82cm（柱の所は 約76cm。前は約62cm）。座っている人の後ろを、前を向いたまま通れる',
+      '【計算】テーブル 160×90cm・椅子6脚（キッチンに横づけ）。12/5 の最初の案でテーブルを北へ20cm。南の列の椅子の背から和室の段まで 約82cm（柱の所は 約76cm。前は約62cm）。座っている人の後ろを、前を向いたまま通れる',
       '【計算】北の列の椅子の背から北の壁まで 約95cm（前は約115cm）。キッチンへ行く通り道。1人なら普通に通れる（すれ違いは 110〜120cm が目安）',
       '【仮】座る場所は例。3歳は普通の椅子だと低いので、子ども用の座面（+10cm）を置いた。赤ちゃんはテーブルの西の端でバウンサー',
     ],
@@ -185,8 +185,8 @@ const SCENES = [
     people: [
       { id: 'mama', at: [720, 141], face: [0, 1], pose: 'stand', arms: 'work', neck: 0.35 },
       { id: 'papa', at: [650, 81], face: [0, -1], pose: 'stand', arms: 'work', neck: 0.3 },
-      DIN({ id: 'k1', ...SCH(441.5) }), DIN({ id: 'k2', ...SCH(501.5), seat: 0.55, prop: 'booster', y5: { seat: 0.45, prop: null } }),
-      Object.assign({}, BOUNCER, { y5: DIN({ ...SCH(561.5) }) }),
+      DIN({ id: 'k1', ...SCH(449.5) }), DIN({ id: 'k2', ...SCH(501.5), seat: 0.55, prop: 'booster', y5: { seat: 0.45, prop: null } }),
+      Object.assign({}, BOUNCER, { y5: DIN({ ...SCH(553.5) }) }),
     ],
     dims: [[790, 60, 790, 161, 0.95, '通路 約101cm']],
     notes: [
@@ -245,8 +245,8 @@ const SCENES = [
   {
     id: 'guests', name: '祖父母が来た日（7人で食事）', fl: 0, view: { p: [335, 118], look: [520, 222], pitch: -20 }, sign: [500, 192, 2.1],
     people: [
-      DIN({ id: 'papa', ...NCH(441.5) }), DIN({ id: 'g1', ...NCH(501.5) }), DIN({ id: 'mama', ...NCH(561.5) }),
-      DIN({ id: 'g2', ...SCH(441.5) }), DIN({ id: 'k1', ...SCH(501.5) }), DIN({ id: 'k2', ...SCH(561.5), seat: 0.55, prop: 'booster', y5: { seat: 0.45, prop: null } }),
+      DIN({ id: 'papa', ...NCH(449.5) }), DIN({ id: 'g1', ...NCH(501.5) }), DIN({ id: 'mama', ...NCH(553.5) }),
+      DIN({ id: 'g2', ...SCH(449.5) }), DIN({ id: 'k1', ...SCH(501.5) }), DIN({ id: 'k2', ...SCH(553.5), seat: 0.55, prop: 'booster', y5: { seat: 0.45, prop: null } }),
       Object.assign({}, BOUNCER, { y5: DIN({ at: [380, 192], face: [1, 0], prop: 'chair' }) }),
     ],
     dims: [[480, 282, 480, 364, 0.3, '約82cm']],

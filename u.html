@@ -74,7 +74,7 @@
   /* 12/9：窓の高さ・テレビは 3D の窓・テレビを押して変える（操作の板からは外す） */
   #barwin, #bar .tvsel, #bar .tvonbtn { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261217e","./furn_u.js":"./furn_u.js?v=20261217e","./props_u.js":"./props_u.js?v=20261217e","./catalog_u.js":"./catalog_u.js?v=20261217e","./around.js":"./around.js?v=20261217e","./around_data.js":"./around_data.js?v=20261217e","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261218a","./furn_u.js":"./furn_u.js?v=20261218a","./props_u.js":"./props_u.js?v=20261218a","./catalog_u.js":"./catalog_u.js?v=20261218a","./around.js":"./around.js?v=20261218a","./around_data.js":"./around_data.js?v=20261218a","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -571,14 +571,63 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h + (state.bake ? '_B' : '');   // _B＝写真風の光（焼き付け）の版
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261217e';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
+const MODEL_V = '20261218a';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
   const man = k.endsWith('_B') ? fetch(`${k}.json?m=${MODEL_V}`).then((r) => r.json()) : Promise.resolve(null);
   if (!loading[k]) loading[k] = man.then((mf) => new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
-    prepModel(g.scene); if (mf) applyBake(g.scene, k, mf); if (furnOK) hideBoxFurniture(g.scene);
+    prepModel(g.scene); if (mf) applyBake(g.scene, k, mf); stairKneeWall(g.scene, !!mf); if (furnOK) hideBoxFurniture(g.scene);
     g.scene.visible = false; models[k] = g.scene; rig.add(g.scene); res(g.scene);
   }, undefined, rej)));
   return loading[k];
+}
+// ---- 階段の格子 → 斜めの腰壁（12/18）----
+// 家のモデル（GLB）の階段の東の格子（x=-1.612〜-1.572、z=-0.405〜0.43、床〜天井の縦の板11本）を消し、
+// 同じ所に、階段の傾きに合わせた腰壁（厚み10cm・段の先を結んだ線から 85cm 上が天端）と木の笠木を置く。
+// 腰壁の南は、もとからある壁（z=0.41〜）につながる。上は開いたまま（2階・吹抜けが見える）
+const KW = { x0: -1.642, x1: -1.542, z0: -0.455, z1: 0.41, fl: 0.59, h: 0.85 };
+const nosing = (z) => 0.7775 + (0.1875 / 0.2275) * (z + 0.455);   // 段の先を結んだ線（1段目の先 z=-0.455・高さ FL+18.75cm、けあげ 18.75cm、踏み面 22.75cm）
+function stairKneeWall(root, baked) {
+  let wallM = null, treadM = null, host = null;
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const n = o.material.name;
+    if (n === 'wall' && !wallM) { wallM = o.material; host = o.parent; }
+    if (n === 'tread') {
+      treadM = o.material;
+      const g = o.geometry, P = g.attributes.position, idx = g.index.array, keep = [];
+      const inSlat = (i) => { const x = P.getX(i), z = P.getZ(i); return x > -1.6125 && x < -1.5715 && z > -0.41 && z < 0.435; };
+      for (let t = 0; t < idx.length; t += 3) {
+        const a = idx[t], b = idx[t + 1], c = idx[t + 2];
+        const all = inSlat(a) && inSlat(b) && inSlat(c);
+        const tall = Math.max(P.getY(a), P.getY(b), P.getY(c)) > 2.4;
+        const off = [a, b, c].some((i) => P.getX(i) > -1.611);
+        if (!(all && (tall || off))) keep.push(a, b, c);
+      }
+      g.setIndex(keep);
+    }
+  });
+  if (!wallM || !treadM) return;
+  const top = (z) => nosing(z) + KW.h;
+  // 腰壁：東西の面（台形）・天端（斜め）・北の端の面。uv は m 単位（壁の模様の大きさを家の壁とそろえる）
+  const pos = [], uv = [];
+  const quad = (A, B, C, D, uvs) => { for (const [p, q] of [[A, uvs[0]], [C, uvs[2]], [B, uvs[1]], [A, uvs[0]], [D, uvs[3]], [C, uvs[2]]]) { pos.push(...p); uv.push(...q); } };
+  const { x0, x1, z0, z1, fl } = KW, t0 = top(z0), t1 = top(z1);
+  quad([x1, fl, z0], [x1, fl, z1], [x1, t1, z1], [x1, t0, z0], [[z0, fl], [z1, fl], [z1, t1], [z0, t0]]);   // 東（ダイニング側）
+  quad([x0, fl, z1], [x0, fl, z0], [x0, t0, z0], [x0, t1, z1], [[z1, fl], [z0, fl], [z0, t0], [z1, t1]]);   // 西（階段側）
+  quad([x0, fl, z0], [x1, fl, z0], [x1, t0, z0], [x0, t0, z0], [[x0, fl], [x1, fl], [x1, t0], [x0, t0]]);   // 北の端
+  quad([x1, t0, z0], [x1, t1, z1], [x0, t1, z1], [x0, t0, z0], [[z0, x1], [z1, x1], [z1, x0], [z0, x0]]);   // 天端
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals();
+  // 写真風の光の版は、光の画像（2つ目の uv）がないので、光を付けない同じ色の素材にする
+  const mk = (m, col) => { if (!baked) return m; const b = new THREE.MeshBasicMaterial({ name: m.name, map: m.map, color: m.color.clone().multiplyScalar(col) }); b.userData.baked = true; return b; };
+  const wall = new THREE.Mesh(g, mk(wallM, 0.92)); wall.castShadow = wall.receiveShadow = !baked; wall.name = 'stair_kneewall';
+  // 笠木：幅12cm・厚み2.5cm の木の板を天端に沿って
+  const len = Math.hypot(z1 - z0, t1 - t0), ang = Math.atan2(t1 - t0, z1 - z0);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.025, len + 0.02), mk(treadM, 1));
+  cap.position.set((x0 + x1) / 2, (t0 + t1) / 2 + 0.0125 / Math.cos(ang), (z0 + z1) / 2); cap.rotation.x = -ang;
+  cap.castShadow = cap.receiveShadow = !baked; cap.name = 'stair_kneecap';
+  (host || root).add(wall, cap);
 }
 // ---- 写真風の光（12/9）：Blender（Cycles）で前もって計算した光（ライトマップ）を、壁・床などに貼る ----
 // 作り方：_作業用/scripts/blender/bake_house.py → lm_to_jpg.py。画素＝sRGB(光÷scale)。家の面は太陽・空の光を受けない素材に替え、計算した光だけで明るさを決める
@@ -1214,12 +1263,12 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261217e"></script>
-<script type="module" src="sim_u.js?v=20261217e"></script>
-<script type="module" src="light_u.js?v=20261217e"></script>
-<script type="module" src="people_u.js?v=20261217e"></script>
-<script type="module" src="move_u.js?v=20261217e"></script>
-<script type="module" src="marks_u.js?v=20261217e"></script>
-<script type="module" src="tap_u.js?v=20261217e"></script>
+<script type="module" src="design_u.js?v=20261218a"></script>
+<script type="module" src="sim_u.js?v=20261218a"></script>
+<script type="module" src="light_u.js?v=20261218a"></script>
+<script type="module" src="people_u.js?v=20261218a"></script>
+<script type="module" src="move_u.js?v=20261218a"></script>
+<script type="module" src="marks_u.js?v=20261218a"></script>
+<script type="module" src="tap_u.js?v=20261218a"></script>
 </body>
 </html>
