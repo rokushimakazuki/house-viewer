@@ -96,7 +96,7 @@ function elecTap(u) {
 // 引き戸 dir：開ける向き（+1＝東か南へ）、side：戸が付いている壁の面（+1＝東か南の面）
 // 開口と高さは 3D の家（make_house_u1205b.py の「室内ドアの上の垂れ壁」2.0m）に合わせる。開き方は 12/5 プランシートの記号から
 const DOORS = P1205B ? [
-  { id: 'ldk', name: 'ホールからLDKへのドア', lv: 1, ax: 'x', c: 227.5, s0: 256, s1: 334, type: 'hinge', hinge: 's1', swing: +1 },
+  { id: 'ldk', name: 'ホールからLDKへのドア', lv: 1, ax: 'x', c: 227.5, s0: 256, s1: 334, type: 'hinge', hinge: 's0', swing: +1 },   // 12/20：12/4 の図面では蝶番は北（玄関側）。LDK 側へ開く
   { id: 'toilet1', name: '1階トイレのドア', lv: 1, ax: 'x', c: 136.5, s0: 555.1, s1: 627.9, type: 'hinge', hinge: 's1', swing: +1 },
   { id: 'study', name: '書斎のドア', lv: 1, ax: 'y', c: 637, s0: 145.6, s1: 218.4, type: 'hinge', hinge: 's1', swing: +1 },
   { id: 'datsui', name: '脱衣所のドア', lv: 2, ax: 'y', c: 182, s0: 100, s1: 171, type: 'hinge', hinge: 's1', swing: +1 },

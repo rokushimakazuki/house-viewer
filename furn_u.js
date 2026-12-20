@@ -408,21 +408,23 @@ const UNITS = [
   { id: 'slide', name: 'すべり台・ブランコ（折りたたみ）', lv: '1', r: [440, 450, 580, 620], h: [0.24, 1.44], f: 'N', kind: 'item', col: 0xd0a030 },
   { id: 'mat', name: '折りたたみマット', lv: '1', r: [375, 368, 435, 398], h: [0.24, 0.44], f: 'S', kind: 'item', col: 0xd0a030, note: '収納(1)の扉が開く範囲（扉から60cm）をあけた' },
   // ---- 2階 WIC ----
-  { id: 'wicdr', name: 'WIC の引き出しケース', lv: '2', r: [10, 770, 262, 815], h: [0, 0.72], f: 'N', kind: 'drawers', col: 0xb05a6a, carcass: 'case', front: 'case',
+  { id: 'wicdr', name: 'WIC の引き出しケース', lv: '2', r: [60, 772, 218, 812], h: [0, 0.72], f: 'N', kind: 'drawers', col: 0xb05a6a, carcass: 'case', front: 'case',
     cols: 4, rows: [[0.36, 0.72], [0, 0.36]],
     dl: [['肌着・靴下（大人）', 0xe9e6e0], ['Tシャツ（大人）', 0x5a7a9a], ['ズボン（大人）', 0x3a4a5a], ['パジャマ（大人）', 0x9a8aa8],
       ['子どもの肌着', 0xf2e2c8], ['子どもの服', 0xe07a5f], ['子どものズボン', 0x5fa8d3], ['タオルケット・季節の小物', 0xc8d8c0]],
-    note: '上に掛ける服（家族全員で約2.5m）。洋室にクローゼットが無いので、掛ける服はぎりぎり。引き出しの分け方は一例' },
-  { id: 'wicshelf', name: 'WIC の棚（バッグ・帽子）', lv: '2', r: [135, 643, 265, 683], h: [0, 1.8], f: 'S', kind: 'shelf', col: 0xb05a6a,
-    b: [0, 0.45, 0.9, 1.35],
-    it: [[0, '旅行かばん', 2, 'suit', 0.45, 0.4, 0.3, [0x2b2b2d, 0x6a7a8a]], [1, 'バッグ', 4, 'bag', 0.28, 0.3, 0.15, [0x8a5a3a, 0x2b2b2d, 0xc8b8a0, 0x4a5a6a]],
-      [2, '帽子・ベルト・小物（かご）', 3, 'bk_misc', 0.3, 0.2, 0.3, 0xc8a878], [3, 'シーズン外の小物（箱）', 3, 'cb', 0.35, 0.25, 0.3, CB]],
-    note: '入口（北の壁の西より）にかからないよう、東に寄せた' },
+    note: '南のハンガーパイプの下に置く（12/20：パイプを図面どおり西・南・東のコの字に）。引き出しの分け方は一例' },
+  // 12/20：図面では WIC のハンガーパイプが西・南・東のコの字。床置きの棚は東のパイプとぶつかるので、バッグ・帽子は東のパイプの上の枕棚へ
+  { id: 'wicshelf', name: 'WIC の枕棚（バッグ・帽子）', lv: '2', r: [226, 642, 268, 810], h: [1.8, 2.2], f: 'W', kind: 'shelf', col: 0xb05a6a,
+    b: [0.02],
+    it: [[0, 'バッグ・帽子（例）', 4, 'bag', 0.28, 0.3, 0.15, [0x8a5a3a, 0x2b2b2d, 0xc8b8a0, 0x4a5a6a]], [0, '旅行かばん', 1, 'suit', 0.45, 0.35, 0.3, [0x2b2b2d]]],
+    note: '図面の枕棚（パイプの上）。中身は例' },
   // ---- 2階 ランドリー・子ども部屋 ----
-  { id: 'laundry', name: 'ランドリーの棚', lv: '2', r: [5, 445, 40, 541], h: [0, 1.8], f: 'E', kind: 'shelf', col: 0x3f9a9a,
-    b: [0, 0.4, 0.8, 1.2, 1.55],
-    it: [[0, '洗剤・柔軟剤のストック', 4, 'bottle', 0.2, 0.3, 0.12, [0x7fb0d0, 0xe6e6e0, 0xd0a0c0, 0x9fc47e]], [1, 'バスタオル', 3, 'towel', 0.32, 0.3, 0.3, [0xf2f0ea, 0xd8e4ea, 0xe8dcc8]],
-      [2, 'フェイスタオル', 4, 'towel', 0.24, 0.22, 0.3, [0xf2f0ea, 0xd8e4ea]], [3, '洗濯ネット・ハンガー（かご）', 2, 'bk_misc', 0.35, 0.2, 0.3, 0xc8a878], [4, '掃除用品のストック', 2, 'cb', 0.35, 0.2, 0.3, CB]] },
+  // 12/20 六嶋さん：洗濯機（南向きの扉・前面 y≈440）が開くように小さく、備え付けではなく市販のスチールラックに（幅46・奥行30・高さ180 の例）。洗濯機の前は約60cmあく
+  { id: 'laundry', name: 'ランドリーの棚（市販のラック）', lv: '2', r: [5, 495, 35, 541], h: [0, 1.8], f: 'E', kind: 'shelf', col: 0x3f9a9a, rack: true,
+    b: [0.05, 0.42, 0.8, 1.18, 1.55],
+    it: [[0, '洗剤・柔軟剤のストック', 2, 'bottle', 0.2, 0.3, 0.12, [0x7fb0d0, 0xe6e6e0]], [1, 'バスタオル', 1, 'towel', 0.32, 0.3, 0.26, [0xf2f0ea]],
+      [2, 'フェイスタオル', 2, 'towel', 0.2, 0.2, 0.26, [0xf2f0ea, 0xd8e4ea]], [3, '洗濯ネット・ハンガー（かご）', 1, 'bk_misc', 0.4, 0.2, 0.26, 0xc8a878], [4, '掃除用品のストック', 1, 'cb', 0.4, 0.2, 0.26, CB]],
+    note: '市販のスチールラック（例：幅46・奥行30・高さ180・5段）。洗濯機の扉が開くように、洗濯機の前を約60cmあけた' },
   { id: 'kidchest', name: '子どもの服（チェスト）', lv: '2', r: [510, 225, 590, 268], h: [0, 0.85], f: 'N', kind: 'drawers', col: 0x3f9a9a, carcass: 'chest', front: 'chest',
     cols: 2, rows: [[0.64, 0.84], [0.43, 0.64], [0.22, 0.43], [0.02, 0.22]],
     dl: [['肌着', 0xf2e2c8], ['靴下・小物', 0xe07a5f], ['Tシャツ', 0x5fa8d3], ['長そで', 0xf2cc8f], ['ズボン', 0x3a4a5a], ['スカート・半ズボン', 0xd77fa1], ['パジャマ', 0x9a8aa8], ['園・学校の物', 0x81b29a]],
@@ -466,7 +468,7 @@ if (P1205) {   // 上野さんの 12/5 案。決まっていない所は【仮�
     Object.assign({}, old.balls, { r: [42, 418, 80, 450], f: 'E', note: '【仮】家族用シューズクロークの奥（框の手前）にかごで置く' }),
     { id: 'closet_a', name: '収納(2)（北半分）', lv: '1', r: [244, 5, 313, 112], h: [0, 2.2], f: 'E', kind: 'shelf', col: 0x6b8f5e, sd: 0.35,
       b: old.store2.b, it: old.store2.it,
-      note: '【仮】今の収納(2)の物をここへ。12/5 の図面：西の壁ぞいに奥行約35cmの棚、東（ダイニング側）に幅約1.6mの引違い戸（3Dでは開かない）。中の奥行は約70cm' },
+      note: '【仮】今の収納(2)の物をここへ。12/5 の図面：西の壁ぞいに奥行約35cmの棚、東（ダイニング側）に幅約1.6mの引違い戸（タップで開く）。中の奥行は約70cm' },
     { id: 'closet_b', name: '収納(2)（南半分）', lv: '1', r: [244, 116, 313, 222], h: [0, 2.2], f: 'E', kind: 'shelf', col: 0x6b8f5e, sd: 0.35,
       b: [0, 0.6, 1.2, 1.8],
       it: [[0, 'ホットプレート・季節の家電（例）', 2, 'cb', 0.4, 0.3, 0.45, CB], [1, '書類・アルバムの箱（例）', 3, 'cb', 0.3, 0.3, 0.4, CB], [2, 'おもちゃのストック（例）', 2, 'cont', 0.35, 0.25, 0.4, 0x5a6e7f]],
@@ -509,6 +511,8 @@ const SM = {
   chest: new THREE.MeshStandardMaterial({ color: 0xd9cbb4, roughness: 0.6 }),
   knob: new THREE.MeshStandardMaterial({ color: 0x2a2b2c, roughness: 0.5, metalness: 0.4 }),
   tray: new THREE.MeshStandardMaterial({ color: 0xdedad2, roughness: 0.8 }),
+  rack: new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.3, metalness: 0.8 }),   // スチールラックの柱
+  rackBoard: new THREE.MeshStandardMaterial({ color: 0xd5d8dc, roughness: 0.4, metalness: 0.6, transparent: true, opacity: 0.85 }),
 };
 const MC = {};
 const mat = (col) => MC[col] || (MC[col] = new THREE.MeshStandardMaterial({ color: col, roughness: 0.8 }));
@@ -539,6 +543,12 @@ const tag = (o, id) => { o.traverse((m) => { m.userData.storeId = id; m.userData
 
 function buildShelf(u, g, W, D, H) {
   const sd = u.sd || D, zc = -D / 2 + sd / 2, cur = {};
+  if (u.rack) {   // 市販のスチールラック：4本の柱と金網の棚板
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.0125, 0.0125, H, 10), SM.rack); m.position.set(sx * (W / 2 - 0.015), H / 2, sz * (D / 2 - 0.015)); m.castShadow = true; g.add(m);
+    }
+    for (const b of u.b) { const m = new THREE.Mesh(new THREE.BoxGeometry(W - 0.01, 0.012, D - 0.01), SM.rackBoard); m.position.set(0, b - 0.006, 0); m.castShadow = m.receiveShadow = true; g.add(m); }
+  } else
   for (const b of u.b) {
     const [y, f0, f1] = Array.isArray(b) ? b : [b, 0, 1];
     if (y > 0) { const bw = W * (f1 - f0); const m = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.02, sd), SM.board); m.position.set(-W / 2 + W * f0 + bw / 2, y - 0.01, zc); m.receiveShadow = m.castShadow = true; g.add(m); }
@@ -644,7 +654,7 @@ function buildLeaf(u, FL1) {
   const pv = new THREE.Group(); pv.position.set(PX(d.x + 2), FL1 + LV[u.lv] + d.h0, PZ(d.y1));
   const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.035, H, L), SM.chest); leaf.position.set(0, H / 2, -L / 2); leaf.castShadow = true; leaf.userData.sync = d.sync; pv.add(leaf);
   const kb = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.02, 0.12), SM.knob); kb.position.set(0.03, 1.0 - d.h0, -L + 0.08); pv.add(kb);
-  storeGroup.add(tag(pv, u.id)); u.pivot = pv;
+  storeGroup.add(tag(pv, u.id)); (u.pivots = u.pivots || []).push(pv);
 }
 // ---- 設備・ベッド（家のモデルでは 'fixture' の箱。ビューアでは隠して、ここで形のある物を出す）----
 // [形, 階, x, y, 幅, 奥行, 高さ(cm), 向き(rad・プランシートと同じ), 追加]
@@ -664,8 +674,10 @@ const FIX = [
   // 1階
   ['toilet', '1', 48, 500, 40, 80, 62, 4.712389, { tankless: true }],   // タンクなし（ツアー 11/27）
   ['basin2', '1', 54.5, 407.5, 65, 45, 85, 4.712389, { small: true }],   // 手洗い（南海プライウッド S タイプ・ニッチの中）
-  ['closet', '2', 136.5, 793, 253, 60, 170, 0, { n: 30, max: 0.85 }],          // WIC 南のパイプの服（上着・シャツ）
-  ['closet', '2', 31.5, 658, 204, 60, 170, 1.5707964, { n: 26, pole: true, max: 1.2 }],   // WIC 西の壁に新しいパイプ（コート・ワンピースなど長い物も）
+  // WIC の服（12/20：パイプは 12/4 の図面どおり 西・南・東 のコの字。パイプと枕棚は wicPipes() が作る）
+  ['closet', '2', 138, 785, 158, 60, 170, 0, { n: 20, max: 0.85 }],                // 南のパイプ（上着・シャツ。下に引き出しケース）
+  ['closet', '2', 36, 683, 246, 60, 170, 1.5707964, { n: 28, max: 1.2 }],          // 西のパイプ（コート・ワンピースなど長い物も）
+  ['closet', '2', 242, 725.5, 153, 60, 170, 1.5707964, { n: 18, max: 0.85 }],      // 東のパイプ
 ];
 if (P1205) for (const f of FIX) {   // 12/5 案：トイレは今の収納(2)の場所、手洗いはシューズクロークの南（カウンター x 37.5〜81・y 468〜528、鏡は東向き）
   if (f[0] === 'toilet' && f[1] === '1') f[3] = 591.5;
@@ -753,17 +765,32 @@ function hookModel() {
   const byMat = {};
   d.rig.traverse((o) => { if (o.isMesh && o.material && o.material.name && !o.material.userData.baked && !o.userData.storeId && !byMat[o.material.name]) byMat[o.material.name] = o.material; });   // 写真風の光の素材（2つ目のUVが要る）は使わない
   // 収納(1)：家のモデルの扉（washdoor）と取っ手（washknob）を、蝶番（北の端・和室側の面）を軸に回す
+  // 12/20：家のモデルは2つ（見えている方と、切り替え用に裏で読んだ方）あることがあるので、まだつないでいない扉は全部つなぐ
   const u = byId.store1;
   if (u) {
-    let door = null, knob = null;
-    d.rig.traverse((o) => { if (o.isMesh && !o.userData.hooked) { const n = o.material && o.material.name; if (n === 'washdoor') door = o; if (n === 'washknob') knob = o; } });
-    if (door && door.parent) {
+    const doors = [], knobs = [];
+    d.rig.traverse((o) => { if (o.isMesh && !o.userData.hooked) { const n = o.material && o.material.name; if (n === 'washdoor') doors.push(o); if (n === 'washknob') knobs.push(o); } });
+    for (const door of doors) {
+      if (!door.parent) continue;
+      const knob = knobs.find((k) => k.parent === door.parent);
+      // 家のモデルでは washdoor に、ダイニング横の収納(2)の引き戸2枚（北の方 y 31〜194）も一緒に入っていた。
+      // そのまま回すと引き戸ごと大きく回って飛んでいき、閉められなくなる。収納(1)の扉（z > 0）だけを切り出して回し、引き戸は横に動かす
+      const sl = splitSlides(door);
+      if (sl.length && P1205) {
+        const ids = ['closet_a', 'closet_b'];   // 北の戸（収納(2)の北半分）・南の戸（南半分）
+        sl.sort((a, b) => a.userData.z0 - b.userData.z0).slice(0, 2).forEach((m, i) => {
+          const cu = byId[ids[i]]; m.userData.hooked = true; m.userData.sync = 'tread';
+          if (!cu) return;
+          m.traverse((o) => { o.userData.storeId = cu.id; o.userData.noOcc = true; });
+          (cu.slides = cu.slides || []).push(m); cu.slideD = i === 0 ? 0.8 : -0.8; applyUnit(cu);
+        });
+      }
       const bb = new THREE.Box3().setFromObject(door), par = door.parent;
       const pv = new THREE.Group(); par.add(pv); par.updateMatrixWorld(true);
       pv.position.copy(par.worldToLocal(new THREE.Vector3(bb.max.x, bb.min.y, bb.max.z)));
       pv.updateMatrixWorld(true); pv.attach(door); if (knob) pv.attach(knob);
       for (const o of [door, knob]) if (o) { o.userData.hooked = true; o.userData.storeId = 'store1'; }
-      door.userData.sync = 'tread'; u.pivot = pv; applyUnit(u);
+      door.userData.sync = 'tread'; (u.pivots = u.pivots || []).push(pv); applyUnit(u);
     }
   }
   // 見た目を合わせる（扉＝建具の色、カップボードの引き出し＝キッチンの扉の色、収納(1)の扉＝和室の扉の色）
@@ -771,11 +798,66 @@ function hookModel() {
   for (const root of all) root.traverse((o) => { if (o.isMesh && o.userData.sync && byMat[o.userData.sync] && o.material !== byMat[o.userData.sync]) o.material = byMat[o.userData.sync]; });
 }
 setInterval(hookModel, 1500);
+// 12/20：WIC のハンガーパイプと枕棚を、12/4 の図面どおり 西・南・東 のコの字にする（家のモデルは南の壁ぎわに1本だけ）
+// 図面の写真から読んだ位置（平面図の cm）：パイプ 西 x36（y560〜806）・南 y785（x59〜217）・東 x242（y649〜802）、枕棚はパイプの外側の壁まで
+function wicPipes(d) {
+  if (!P1205B) return;
+  let pipe = null, shelf = null;
+  d.rig.traverse((o) => { if (o.isMesh && o.material) { if (o.material.name === 'pipe' && !o.userData.wicFixed) pipe = o; if (o.material.name === 'shelf' && !shelf) shelf = o; } });
+  if (!pipe || !pipe.parent) return;
+  pipe.userData.wicFixed = true;
+  const P = pipe.geometry.attributes.position; let k = -1;
+  for (let i = 0; i < P.count; i++) if (P.getZ(i) > 3.5) { if (k < 0) k = i; P.setXYZ(i, P.getX(k), P.getY(k), P.getZ(k)); }   // 元の南の1本はつぶして消す
+  P.needsUpdate = true; pipe.geometry.computeBoundingSphere();
+  const g = new THREE.Group(); g.name = 'wic_pipes'; g.userData.noOcc = true;
+  const Y = 5.275;
+  const rod = (x0, z0, x1, z1) => {
+    const L = Math.hypot(x1 - x0, z1 - z0), m = new THREE.Mesh(new THREE.CylinderGeometry(0.0125, 0.0125, L, 12), pipe.material);
+    m.position.set((x0 + x1) / 2, Y, (z0 + z1) / 2); m.rotation.set(x0 === x1 ? Math.PI / 2 : 0, 0, x0 === x1 ? 0 : Math.PI / 2); m.castShadow = true; g.add(m);
+  };
+  rod(PX(36), PZ(560), PX(36), PZ(806)); rod(PX(59), PZ(785), PX(217), PZ(785)); rod(PX(242), PZ(649), PX(242), PZ(802));
+  const sm = shelf ? shelf.material : SM.board;
+  for (const [x0, y0, x1, y1] of [[5, 548, 53, 812], [53, 767, 224, 812], [224, 640, 270, 812]]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry((x1 - x0) / 100, 0.02, (y1 - y0) / 100), sm);
+    m.position.set(PX((x0 + x1) / 2), 5.38, PZ((y0 + y1) / 2)); m.castShadow = m.receiveShadow = true; g.add(m);
+  }
+  pipe.parent.add(g);
+}
+setInterval(() => { const d = window._dbg; if (d && d.rig) wicPipes(d); }, 1500);
+// washdoor の中から、z < 0 の部分（収納(2)の引き戸）を戸ごとに別のメッシュへ分け、元のメッシュには収納(1)の扉だけを残す
+function splitSlides(door) {
+  const g0 = door.geometry.index ? door.geometry.toNonIndexed() : door.geometry;
+  const P = g0.attributes.position, n = P.count / 3;
+  const keep = [], parts = {};
+  for (let t = 0; t < n; t++) {
+    let zc = 0; for (let k = 0; k < 3; k++) zc += P.getZ(t * 3 + k) / 3;
+    if (zc > 0) { keep.push(t); continue; }
+    const key = zc < -2.97 ? 'a' : 'b'; (parts[key] = parts[key] || []).push(t);
+  }
+  if (!Object.keys(parts).length) return [];
+  const make = (tris) => {   // 位置・法線・UV など、元の属性を全部写す
+    const g = new THREE.BufferGeometry();
+    for (const [nm, A] of Object.entries(g0.attributes)) {
+      const s = A.itemSize, arr = new A.array.constructor(tris.length * 3 * s);
+      tris.forEach((t, i) => { for (let k = 0; k < 3 * s; k++) arr[i * 3 * s + k] = A.getComponent ? A.getComponent(t * 3 + Math.floor(k / s), k % s) : A.array[t * 3 * s + k]; });
+      g.setAttribute(nm, new THREE.BufferAttribute(arr, s, A.normalized));
+    }
+    g.computeBoundingBox(); g.computeBoundingSphere(); return g;
+  };
+  door.geometry = make(keep);
+  return Object.values(parts).map((tris) => {
+    const m = new THREE.Mesh(make(tris), door.material); m.castShadow = door.castShadow; m.receiveShadow = door.receiveShadow;
+    m.position.copy(door.position); m.quaternion.copy(door.quaternion); m.scale.copy(door.scale);
+    m.userData.z0 = m.geometry.boundingBox.min.z; m.userData.base = m.position.clone();
+    door.parent.add(m); return m;
+  });
+}
 
 // ---- 開け閉め（なめらかに動かす）----
 function applyUnit(u) {
   if (u.set) u.set(u.cur);
-  if (u.pivot) u.pivot.rotation.y = -1.75 * u.cur[0];   // 開き戸：手前（東）へ約100°
+  if (u.pivots) for (const pv of u.pivots) pv.rotation.y = -1.75 * u.cur[0];   // 開き戸：手前（東）へ約100°
+  if (u.slides) for (const m of u.slides) m.position.z = m.userData.base.z + u.slideD * Math.max(u.cur[0], u.cur[1]);   // 収納(2)の引き戸：もう1枚の戸の後ろへ
   const open = u.tgt.some((v) => v > 0);
   for (const s of u.labels) s.visible = open;
 }
@@ -827,7 +909,7 @@ function showPop(u) {
     btn('右の戸を開ける', u.tgt[1] > 0, () => { setTarget(u, [0, 1]); showPop(u); });
     btn('閉める', !isOpen(u), () => { setTarget(u, [0, 0]); showPop(u); });
   } else if (u.kind !== 'item') {
-    const moving = u.set || u.pivot;
+    const moving = u.set || u.pivots || u.slides;
     btn(moving ? (isOpen(u) ? '閉める' : '開ける') : (isOpen(u) ? '名札を消す' : '名札を出す'), false, () => { setTarget(u, isOpen(u) ? [0, 0] : [1, 0]); showPop(u); });
   }
   if (row.childElementCount) pop.append(row);
