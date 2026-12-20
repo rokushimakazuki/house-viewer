@@ -74,7 +74,7 @@
   /* 12/9：窓の高さ・テレビは 3D の窓・テレビを押して変える（操作の板からは外す） */
   #barwin, #bar .tvsel, #bar .tvonbtn { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261220e","./furn_u.js":"./furn_u.js?v=20261220e","./props_u.js":"./props_u.js?v=20261220e","./catalog_u.js":"./catalog_u.js?v=20261220e","./around.js":"./around.js?v=20261220e","./around_data.js":"./around_data.js?v=20261220e","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261220f","./furn_u.js":"./furn_u.js?v=20261220f","./props_u.js":"./props_u.js?v=20261220f","./catalog_u.js":"./catalog_u.js?v=20261220f","./around.js":"./around.js?v=20261220f","./around_data.js":"./around_data.js?v=20261220f","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -571,7 +571,7 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h + (state.bake ? '_B' : '');   // _B＝写真風の光（焼き付け）の版
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261220e';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
+const MODEL_V = '20261220f';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
   const man = k.endsWith('_B') ? fetch(`${k}.json?m=${MODEL_V}`).then((r) => r.json()) : Promise.resolve(null);
   if (!loading[k]) loading[k] = man.then((mf) => new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
@@ -690,13 +690,14 @@ function toilet2Storage(root, baked) {
   const b = addFaces(host || root, bpos, buv, baseM, 1, baked, 'toilet2_storage_base'); if (b) b.castShadow = false;
 }
 // 12/20：2階の洗面所の収納(3)。戸の東の奥（戸がなくて物を入れにくい所）を仕切って、脱衣所から使う小さな収納に（図面の手書きの青い線）。
-// 洗面所側の戸（6）はやめて壁に。仕切りの西（幅50cm弱）は、どこからも使えない所になる（使い方は上野さんに相談）
-const SS3 = { fl: 3.59, top: 5.99, head: 5.59, px0: 54, px1: 59, oz0: 145, oz1: 177, wx: 98.5 };
+// 洗面所側の戸（6）はやめて、仕切りの西は洗面所から使う扉のない棚に（12/20 六嶋さんのスケッチ）。
+// 下はカウンター（高さ90cm）の端の裏になって手が届かないので、棚はカウンターの高さから上（底・棚2枚・天井の板で 4本の線）
+const SS3 = { fl: 3.59, top: 5.99, head: 5.59, px0: 54, px1: 59, oz0: 145, oz1: 177, wx: 98.5, nb: 0.9, nsh: [1.27, 1.63] };
 function senmenStorage(root, baked) {
   let wallM = null, shelfM = null, baseM = null, host = null;
   const meshes = [];
   root.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.index) meshes.push(o); });
-  const { fl, top, head, px0, px1, oz0, oz1, wx } = SS3;
+  const { fl, top, head, px0, px1, oz0, oz1, wx, nb, nsh } = SS3;
   for (const o of meshes) {
     const n = o.material.name;
     if (n === 'wall') {
@@ -712,7 +713,11 @@ function senmenStorage(root, baked) {
   }
   if (!wallM) return;
   const pos = [], uv = [], spos = [], suv = [], bpos = [], buv = [];
-  boxFaces(7.5, 53, 177, 187, fl, top, pos, uv);       // 洗面所側の戸（6）をふさぐ
+  boxFaces(7.5, 53, 177, 187, fl, fl + nb - 0.02, pos, uv);   // 洗面所側の戸（6）の所：カウンターの高さまでは壁
+  boxFaces(7.5, 53, 177, 187, head, top, pos, uv);     //   上の垂れ壁（もとの戸と同じ高さ 2.0m）
+  boxFaces(7, px0, 144, 187.5, fl + nb - 0.02, fl + nb, spos, suv); //   扉のない棚の底の板（カウンターと同じ高さ。壁の上にかぶせる）
+  for (const h of nsh) boxFaces(7, px0, 144, 184, fl + h - 0.01, fl + h + 0.01, spos, suv);   //   棚 2枚
+  boxFaces(7, px0, 144, 177, head - 0.02, head, spos, suv);          //   天井の板（垂れ壁の下の高さ）
   boxFaces(px0, px1, 144, 177, fl, top, pos, uv);      // 仕切り（青い線）
   boxFaces(86, wx, 136.5, oz0, fl, top, pos, uv);      // 脱衣所の西の壁：収納の入口の北の袖
   boxFaces(86, wx, oz0, oz1, head, top, pos, uv);      //   入口の上の垂れ壁
@@ -1442,13 +1447,13 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261220e"></script>
-<script type="module" src="sim_u.js?v=20261220e"></script>
-<script type="module" src="light_u.js?v=20261220e"></script>
-<script type="module" src="people_u.js?v=20261220e"></script>
-<script type="module" src="move_u.js?v=20261220e"></script>
-<script type="module" src="marks_u.js?v=20261220e"></script>
-<script type="module" src="tap_u.js?v=20261220e"></script>
-<script type="module" src="zumen_u.js?v=20261220e"></script>
+<script type="module" src="design_u.js?v=20261220f"></script>
+<script type="module" src="sim_u.js?v=20261220f"></script>
+<script type="module" src="light_u.js?v=20261220f"></script>
+<script type="module" src="people_u.js?v=20261220f"></script>
+<script type="module" src="move_u.js?v=20261220f"></script>
+<script type="module" src="marks_u.js?v=20261220f"></script>
+<script type="module" src="tap_u.js?v=20261220f"></script>
+<script type="module" src="zumen_u.js?v=20261220f"></script>
 </body>
 </html>
