@@ -456,7 +456,8 @@ function panel() {
   const f = el('div', null, 'row'); f.style.cssText = 'border-top:1px solid #444;padding-top:6px;margin-top:8px';
   btn(f, '平面図と一覧を出す', () => showSheet());
   btn(f, '一覧を文字でコピー', () => copyText());
-  btn(f, vis.elec ? '電気を隠す' : '電気を出す', () => { vis.elec = !vis.elec; save(); rebuild(); panel(); });
+  btn(f, vis.elec ? 'おすすめ案の電気を隠す' : 'おすすめ案の電気を出す', () => { vis.elec = !vis.elec; save(); rebuild(); panel(); });
+  if (window._zumen) btn(f, window._zumen.on ? '工務店の図面の電気を隠す' : '工務店の図面の電気（12/4）を出す', () => { window._zumen.set(!window._zumen.on); panel(); }, window._zumen.on ? 'on' : '');
   btn(f, vis.note ? '付箋を隠す' : '付箋を出す', () => { vis.note = !vis.note; save(); rebuild(); panel(); });
   pn.append(f);
 }

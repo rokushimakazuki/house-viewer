@@ -185,9 +185,22 @@ function gatePop(e) {
   };
   openPop(e, 'gate', draw);
 }
+// 工務店の図面（12/4）の電気の印（zumen_u.js）
+function zumenPop(e, z) {
+  openPop(e, 'zumen', (p) => {
+    const fl = z.fl === 'L' ? 'ロフト' : z.fl + '階';
+    head(p, z.name, `工務店の図面（12/4）・${fl}・${z.room}`);
+    const s = document.createElement('div'); s.className = 'sub';
+    s.textContent = (z.ceil ? '天井に付く' : `床から ${z.h}cm`) + (z.memo ? '・' + z.memo : '') + '。位置は図面の写真から読んだので 10〜20cm ずれることがあります';
+    p.append(s);
+    const r = document.createElement('div'); r.className = 'row'; p.append(r);
+    btn(r, '図面の電気を隠す', false, () => { closePop(); window._zumen && window._zumen.set(false); });
+  });
+}
 window._tapHooks = window._tapHooks || [];
 window._tapHooks.push((h) => {
   const o = h.object;
+  if (o.userData && o.userData.zumen) { const z = o.userData.zumen; return (e) => zumenPop(e, z); }
   const id = doorOf(o); if (id) return () => { closePop(); toggleDoor(id); };
   if (o.userData && o.userData.gate && window._gate) return (e) => gatePop(e);
   const n = o.material && o.material.name;

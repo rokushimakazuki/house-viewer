@@ -74,7 +74,7 @@
   /* 12/9：窓の高さ・テレビは 3D の窓・テレビを押して変える（操作の板からは外す） */
   #barwin, #bar .tvsel, #bar .tvonbtn { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261220a","./furn_u.js":"./furn_u.js?v=20261220a","./props_u.js":"./props_u.js?v=20261220a","./catalog_u.js":"./catalog_u.js?v=20261220a","./around.js":"./around.js?v=20261220a","./around_data.js":"./around_data.js?v=20261220a","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261220b","./furn_u.js":"./furn_u.js?v=20261220b","./props_u.js":"./props_u.js?v=20261220b","./catalog_u.js":"./catalog_u.js?v=20261220b","./around.js":"./around.js?v=20261220b","./around_data.js":"./around_data.js?v=20261220b","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -571,7 +571,7 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h + (state.bake ? '_B' : '');   // _B＝写真風の光（焼き付け）の版
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261220a';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
+const MODEL_V = '20261220b';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
   const man = k.endsWith('_B') ? fetch(`${k}.json?m=${MODEL_V}`).then((r) => r.json()) : Promise.resolve(null);
   if (!loading[k]) loading[k] = man.then((mf) => new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
@@ -1337,12 +1337,13 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261220a"></script>
-<script type="module" src="sim_u.js?v=20261220a"></script>
-<script type="module" src="light_u.js?v=20261220a"></script>
-<script type="module" src="people_u.js?v=20261220a"></script>
-<script type="module" src="move_u.js?v=20261220a"></script>
-<script type="module" src="marks_u.js?v=20261220a"></script>
-<script type="module" src="tap_u.js?v=20261220a"></script>
+<script type="module" src="design_u.js?v=20261220b"></script>
+<script type="module" src="sim_u.js?v=20261220b"></script>
+<script type="module" src="light_u.js?v=20261220b"></script>
+<script type="module" src="people_u.js?v=20261220b"></script>
+<script type="module" src="move_u.js?v=20261220b"></script>
+<script type="module" src="marks_u.js?v=20261220b"></script>
+<script type="module" src="tap_u.js?v=20261220b"></script>
+<script type="module" src="zumen_u.js?v=20261220b"></script>
 </body>
 </html>
