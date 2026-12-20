@@ -74,7 +74,7 @@
   /* 12/9：窓の高さ・テレビは 3D の窓・テレビを押して変える（操作の板からは外す） */
   #barwin, #bar .tvsel, #bar .tvonbtn { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261218b","./furn_u.js":"./furn_u.js?v=20261218b","./props_u.js":"./props_u.js?v=20261218b","./catalog_u.js":"./catalog_u.js?v=20261218b","./around.js":"./around.js?v=20261218b","./around_data.js":"./around_data.js?v=20261218b","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261220a","./furn_u.js":"./furn_u.js?v=20261220a","./props_u.js":"./props_u.js?v=20261220a","./catalog_u.js":"./catalog_u.js?v=20261220a","./around.js":"./around.js?v=20261220a","./around_data.js":"./around_data.js?v=20261220a","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -571,14 +571,48 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h + (state.bake ? '_B' : '');   // _B＝写真風の光（焼き付け）の版
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261218b';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
+const MODEL_V = '20261220a';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
   const man = k.endsWith('_B') ? fetch(`${k}.json?m=${MODEL_V}`).then((r) => r.json()) : Promise.resolve(null);
   if (!loading[k]) loading[k] = man.then((mf) => new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
-    prepModel(g.scene); if (mf) applyBake(g.scene, k, mf); stairKneeWall(g.scene, !!mf); splitGate(g.scene); if (furnOK) hideBoxFurniture(g.scene);
+    prepModel(g.scene); if (mf) applyBake(g.scene, k, mf); drawingFix(g.scene); stairKneeWall(g.scene, !!mf); splitGate(g.scene); if (furnOK) hideBoxFurniture(g.scene);
     g.scene.visible = false; models[k] = g.scene; rig.add(g.scene); res(g.scene);
   }, undefined, rej)));
   return loading[k];
+}
+// ---- 12/17 打合せの図面の手書き修正（12/20）----
+// ① 2階の窓3つ（洋室1の南・洋室2の北・洋室3の北。縦すべり出し 07409）の上端を FL+2000 → FL+2100 に（窓ごと10cm上げる）
+// ② 軒の出を 450 → 600（通り芯から）。屋根の傾き 2.5寸のまま外へ伸ばす
+// ③ 屋根の高さを図面に合わせる：最高高さ 7.380（GL から）。モデルは 7.006 だったので全体を 0.374 上げ、外壁の上端も軒天まで伸ばす
+const WIN2F = [[-0.62, 0.15, 2.29], [0.30, 1.07, -4.12], [3.02, 3.79, -4.12]];
+const EAVE = { add: 0.15, slope: 0.25, lift: 0.374 };
+function drawingFix(root) {
+  const on = (v, a) => Math.abs(v - a) < 0.003;
+  const soffitY = 5.957 + EAVE.lift - EAVE.add * EAVE.slope;
+  root.traverse((o) => {
+    if (!o.isMesh || !o.geometry || !o.material) return;
+    const n = o.material.name, P = o.geometry.attributes.position; let ch = false;
+    for (let i = 0; i < P.count; i++) {
+      let x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+      if (n === 'frame' || n === 'glass' || n === 'wall' || n === 'siding') {
+        if (y > 4.6 && y < 5.62 && WIN2F.some((w) => x >= w[0] && x <= w[1] && Math.abs(z - w[2]) < 0.12)) { P.setY(i, y + 0.1); ch = true; continue; }
+      }
+      if ((n === 'siding' || n === 'accent') && y > 6.2 && y < 6.22) { P.setY(i, soffitY + 0.005); ch = true; continue; }
+      if ((n === 'roof' || n === 'soffit') && y > 5.9) {
+        // 軒天は 1cm 余分に外へ出し 2mm 下げて、軒先の板の下にもぐらせる（つなぎ目に細いすき間の光が出ないように）
+        let mv = false; const d = EAVE.add + (n === 'soffit' ? 0.01 : 0);
+        if (on(x, 5.227)) { x += d; mv = true; }
+        if (on(x, -5.227)) { x -= d; mv = true; }
+        if (on(x, -1.597)) { x += d; mv = true; }
+        if (on(z, -4.545)) { z -= d; mv = true; }
+        if (on(z, 2.725) || on(z, 4.545)) { z += d; mv = true; }
+        y = n === 'soffit' ? soffitY - 0.002 : y + EAVE.lift - (mv ? EAVE.add * EAVE.slope : 0);
+        P.setXYZ(i, x, y, z); ch = true; continue;
+      }
+      if ((n === 'skylight' || n === 'steel') && y > 6.5) { P.setY(i, y + EAVE.lift); ch = true; }
+    }
+    if (ch) { P.needsUpdate = true; o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere(); }
+  });
 }
 // ---- 階段の格子 → 斜めの腰壁（12/18）----
 // 家のモデル（GLB）の階段の東の格子（x=-1.612〜-1.572、z=-0.405〜0.43、床〜天井の縦の板11本）を消し、
@@ -1303,12 +1337,12 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261218b"></script>
-<script type="module" src="sim_u.js?v=20261218b"></script>
-<script type="module" src="light_u.js?v=20261218b"></script>
-<script type="module" src="people_u.js?v=20261218b"></script>
-<script type="module" src="move_u.js?v=20261218b"></script>
-<script type="module" src="marks_u.js?v=20261218b"></script>
-<script type="module" src="tap_u.js?v=20261218b"></script>
+<script type="module" src="design_u.js?v=20261220a"></script>
+<script type="module" src="sim_u.js?v=20261220a"></script>
+<script type="module" src="light_u.js?v=20261220a"></script>
+<script type="module" src="people_u.js?v=20261220a"></script>
+<script type="module" src="move_u.js?v=20261220a"></script>
+<script type="module" src="marks_u.js?v=20261220a"></script>
+<script type="module" src="tap_u.js?v=20261220a"></script>
 </body>
 </html>
