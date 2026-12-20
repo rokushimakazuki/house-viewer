@@ -74,7 +74,7 @@
   /* 12/9：窓の高さ・テレビは 3D の窓・テレビを押して変える（操作の板からは外す） */
   #barwin, #bar .tvsel, #bar .tvonbtn { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261220c","./furn_u.js":"./furn_u.js?v=20261220c","./props_u.js":"./props_u.js?v=20261220c","./catalog_u.js":"./catalog_u.js?v=20261220c","./around.js":"./around.js?v=20261220c","./around_data.js":"./around_data.js?v=20261220c","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261220e","./furn_u.js":"./furn_u.js?v=20261220e","./props_u.js":"./props_u.js?v=20261220e","./catalog_u.js":"./catalog_u.js?v=20261220e","./around.js":"./around.js?v=20261220e","./around_data.js":"./around_data.js?v=20261220e","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -571,11 +571,11 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h + (state.bake ? '_B' : '');   // _B＝写真風の光（焼き付け）の版
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261220c';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
+const MODEL_V = '20261220e';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
   const man = k.endsWith('_B') ? fetch(`${k}.json?m=${MODEL_V}`).then((r) => r.json()) : Promise.resolve(null);
   if (!loading[k]) loading[k] = man.then((mf) => new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
-    prepModel(g.scene); if (mf) applyBake(g.scene, k, mf); drawingFix(g.scene); stairKneeWall(g.scene, !!mf); splitGate(g.scene); if (furnOK) hideBoxFurniture(g.scene);
+    prepModel(g.scene); if (mf) applyBake(g.scene, k, mf); drawingFix(g.scene); toilet2Storage(g.scene, !!mf); senmenStorage(g.scene, !!mf); stairKneeWall(g.scene, !!mf); splitGate(g.scene); if (furnOK) hideBoxFurniture(g.scene);
     g.scene.visible = false; models[k] = g.scene; rig.add(g.scene); res(g.scene);
   }, undefined, rej)));
   return loading[k];
@@ -618,6 +618,111 @@ function drawingFix(root) {
 // 家のモデル（GLB）の階段の東の格子（x=-1.612〜-1.572、z=-0.405〜0.43、床〜天井の縦の板11本）を消し、
 // 同じ所に、階段の傾きに合わせた腰壁（厚み10cm・段の先を結んだ線から 85cm 上が天端）と木の笠木を置く。
 // 腰壁の南は、もとからある壁（z=0.41〜）につながる。上は開いたまま（2階・吹抜けが見える）
+// ---- 2階トイレの西の小部屋を収納に（12/20 六嶋さん。2階平面図のピンクの線＝壁、廊下側に手書きで「引戸」）----
+// 家のモデルでは、この小部屋（x 182〜273・y 182〜273）とトイレがひと続きで、入口は y=273 の壁の x 238〜318。
+// y=273 の壁（x 182〜420）を作り直す：収納の入口 x 190〜265（引違い戸・上は垂れ壁）／トイレとの間の壁 x=273／トイレの入口 x 278〜350（上は垂れ壁）。
+// 位置は平面図の cm（原点＝北西の角）。壁の厚さ 10cm、高さは 2階の床 3.59〜天井 5.99、垂れ壁は FL+2000（5.59）から
+// 壁や棚を作り直す道具（toilet2Storage・senmenStorage）。座標は平面図の cm（北西の角が 0,0）、高さは m
+const pX = (x) => (x - 477.75) / 100, pZ = (y) => (y - 409.5) / 100;
+// 箱を面ごとに足す。uv は m 単位（家の壁の模様の大きさとそろえる）
+function boxFaces(x0, x1, z0, z1, y0, y1, P_, U_) {
+  const a = pX(x0), b = pX(x1), c = pZ(z0), d = pZ(z1);
+  const q = (A, B, C, D, ua, ub, uc, ud) => { for (const [p, w] of [[A, ua], [B, ub], [C, uc], [A, ua], [C, uc], [D, ud]]) { P_.push(...p); U_.push(...w); } };
+  q([a, y0, d], [b, y0, d], [b, y1, d], [a, y1, d], [a, y0], [b, y0], [b, y1], [a, y1]);   // 南の面
+  q([b, y0, c], [a, y0, c], [a, y1, c], [b, y1, c], [b, y0], [a, y0], [a, y1], [b, y1]);   // 北の面
+  q([b, y0, d], [b, y0, c], [b, y1, c], [b, y1, d], [d, y0], [c, y0], [c, y1], [d, y1]);   // 東の面
+  q([a, y0, c], [a, y0, d], [a, y1, d], [a, y1, c], [c, y0], [d, y0], [d, y1], [c, y1]);   // 西の面
+  q([a, y1, d], [b, y1, d], [b, y1, c], [a, y1, c], [a, d], [b, d], [b, c], [a, c]);       // 上
+  q([a, y0, c], [b, y0, c], [b, y0, d], [a, y0, d], [a, c], [b, c], [b, d], [a, d]);       // 下
+}
+// 家のモデルの三角形を外す（3つの頂点がみな out(x, y, z) に入る物。x・z は平面図の cm、y は m）
+function cutTris(o, out, spare) {
+  const g = o.geometry, P = g.attributes.position, idx = g.index.array, keep = [];
+  const at = (i) => [P.getX(i) * 100 + 477.75, P.getY(i), P.getZ(i) * 100 + 409.5];
+  let cut = 0;
+  for (let t = 0; t < idx.length; t += 3) {
+    const tri = [idx[t], idx[t + 1], idx[t + 2]], v = tri.map(at);
+    if (v.every((p) => out(...p)) && !(spare && spare(v))) { cut++; continue; }
+    keep.push(...tri);
+  }
+  if (cut) { g.setIndex(keep); g.computeBoundingSphere(); }
+  return cut;
+}
+// 作った面を家の材料でメッシュにする（写真風の光のときは光を焼き付けない材料に）
+function addFaces(parent, pos, uv, m, col, baked, name) {
+  if (!pos.length || !m) return null;
+  let mat = m;
+  if (baked) { mat = new THREE.MeshBasicMaterial({ name: m.name, map: m.map, color: m.color.clone().multiplyScalar(col) }); mat.userData.baked = true; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+  const o = new THREE.Mesh(g, mat); o.name = name; o.castShadow = o.receiveShadow = !baked;
+  parent.add(o); return o;
+}
+// 12/20：2階トイレの西の小部屋を収納に（ピンクの線が壁）。トイレの入口は収納との間の壁の東へ
+const ST2 = { fl: 3.59, top: 5.99, head: 5.59, z0: 268, z1: 278 };
+function toilet2Storage(root, baked) {
+  let wallM = null, baseM = null, host = null;
+  const meshes = [];
+  root.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.index) meshes.push(o); });
+  for (const o of meshes) {
+    const n = o.material.name;
+    if (n === 'wall' && !wallM) { wallM = o.material; host = o.parent; }
+    if (n === 'baseboard' && !baseM) baseM = o.material;
+    if (n !== 'wall' && n !== 'baseboard') continue;
+    // 作り直す壁（と巾木）の三角形を外す。x=409.5 の壁の端の面（y=273 ちょうど）は残す
+    cutTris(o, (x, y, z) => x > 181.5 && x < 420.5 && z > (n === 'wall' ? 267.5 : 262) && z < (n === 'wall' ? 278.5 : 284) && y > 3.55,
+      (v) => v.every((p) => Math.abs(p[2] - 273) < 0.6));
+  }
+  if (!wallM) return;
+  const pos = [], uv = [], bpos = [], buv = [];
+  const { fl, top, head, z0, z1 } = ST2;
+  boxFaces(182, 190, z0, z1, fl, top, pos, uv);     // 収納の入口の西の袖
+  boxFaces(190, 265, z0, z1, head, top, pos, uv);   // 収納の入口の上の垂れ壁
+  boxFaces(265, 278, z0, z1, fl, top, pos, uv);     // 収納とトイレの入口の間
+  boxFaces(268, 278, 187, z0, fl, top, pos, uv);    // 収納とトイレの間の壁（ピンクの線）
+  boxFaces(278, 350, z0, z1, head, top, pos, uv);   // トイレの入口の上の垂れ壁
+  boxFaces(350, 420, z0, z1, fl, top, pos, uv);     // トイレの入口の東（引き戸がこの壁の廊下側をすべる）
+  // 巾木（高さ6cm・厚み1cm）
+  const bb = 0.06;
+  for (const [x0, x1] of [[187, 190], [265, 268], [350, 409.5]]) boxFaces(x0, x1, z0 - 1, z0, fl, fl + bb, bpos, buv);
+  for (const [x0, x1] of [[177, 190], [265, 278], [350, 420]]) boxFaces(x0, x1, z1, z1 + 1, fl, fl + bb, bpos, buv);
+  boxFaces(267, 268, 187, z0, fl, fl + bb, bpos, buv); boxFaces(278, 279, 187, z0, fl, fl + bb, bpos, buv);
+  addFaces(host || root, pos, uv, wallM, 0.92, baked, 'toilet2_storage_wall');
+  const b = addFaces(host || root, bpos, buv, baseM, 1, baked, 'toilet2_storage_base'); if (b) b.castShadow = false;
+}
+// 12/20：2階の洗面所の収納(3)。戸の東の奥（戸がなくて物を入れにくい所）を仕切って、脱衣所から使う小さな収納に（図面の手書きの青い線）。
+// 洗面所側の戸（6）はやめて壁に。仕切りの西（幅50cm弱）は、どこからも使えない所になる（使い方は上野さんに相談）
+const SS3 = { fl: 3.59, top: 5.99, head: 5.59, px0: 54, px1: 59, oz0: 145, oz1: 177, wx: 98.5 };
+function senmenStorage(root, baked) {
+  let wallM = null, shelfM = null, baseM = null, host = null;
+  const meshes = [];
+  root.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.index) meshes.push(o); });
+  const { fl, top, head, px0, px1, oz0, oz1, wx } = SS3;
+  for (const o of meshes) {
+    const n = o.material.name;
+    if (n === 'wall') {
+      if (!wallM) { wallM = o.material; host = o.parent; }
+      // 脱衣所の西の壁（収納との間）を作り直す。もとは北の続きの壁より 2.5cm 西に引っ込んでいて、段に黒い影が出ていたので面をそろえる
+      cutTris(o, (x, y, z) => x > 85.5 && x < 96.5 && z > 136 && z < 182.5 && y > 3.55);
+      cutTris(o, (x, y, z) => x > 7 && x < 53.5 && z > 176.5 && z < 187.5 && y > 5.5);     // 戸（6）の上の垂れ壁（あれば）
+    }
+    if (n === 'baseboard' && !baseM) baseM = o.material;
+    // 外壁の材料（siding）が家の中の壁の面に 2か所はみ出して、壁とチラついて黒い筋に見えていた（脱衣所の西の壁・収納の北の壁）
+    if (n === 'siding') cutTris(o, (x, y, z) => y > 3.55 && ((x > 98 && x < 99 && z > 128.5 && z < 137) || (x > 83 && x < 91.5 && z > 143.5 && z < 144.5)));
+    if (n === 'shelf') { if (!shelfM) shelfM = o.material; cutTris(o, (x, y, z) => x > 4.5 && x < 86.5 && z > 141 && z < 172 && y > 3.9 && y < 5.3); }   // 収納(3)の可動棚
+  }
+  if (!wallM) return;
+  const pos = [], uv = [], spos = [], suv = [], bpos = [], buv = [];
+  boxFaces(7.5, 53, 177, 187, fl, top, pos, uv);       // 洗面所側の戸（6）をふさぐ
+  boxFaces(px0, px1, 144, 177, fl, top, pos, uv);      // 仕切り（青い線）
+  boxFaces(86, wx, 136.5, oz0, fl, top, pos, uv);      // 脱衣所の西の壁：収納の入口の北の袖
+  boxFaces(86, wx, oz0, oz1, head, top, pos, uv);      //   入口の上の垂れ壁
+  boxFaces(86, wx, oz1, 182, fl, top, pos, uv);        //   入口の南の袖
+  boxFaces(wx, wx + 0.8, 136.5, oz0, fl, fl + 0.06, bpos, buv);   // 脱衣所側の巾木（北の袖。南の袖は廊下側の壁の中）
+  for (const h of [0.4, 0.8, 1.2, 1.6]) boxFaces(px1, 85.5, 144, 177, fl + h - 0.01, fl + h + 0.01, spos, suv);   // 可動棚 4枚（奥行き 27cm）
+  addFaces(host || root, pos, uv, wallM, 0.92, baked, 'senmen_storage_wall');
+  addFaces(host || root, spos, suv, shelfM || wallM, 1, baked, 'senmen_storage_shelf');
+  const b = addFaces(host || root, bpos, buv, baseM, 1, baked, 'senmen_storage_base'); if (b) b.castShadow = false;
+}
 const KW = { x0: -1.642, x1: -1.542, z0: -0.455, z1: 0.41, fl: 0.59, h: 0.85 };
 const nosing = (z) => 0.7775 + (0.1875 / 0.2275) * (z + 0.455);   // 段の先を結んだ線（1段目の先 z=-0.455・高さ FL+18.75cm、けあげ 18.75cm、踏み面 22.75cm）
 function stairKneeWall(root, baked) {
@@ -1337,13 +1442,13 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261220c"></script>
-<script type="module" src="sim_u.js?v=20261220c"></script>
-<script type="module" src="light_u.js?v=20261220c"></script>
-<script type="module" src="people_u.js?v=20261220c"></script>
-<script type="module" src="move_u.js?v=20261220c"></script>
-<script type="module" src="marks_u.js?v=20261220c"></script>
-<script type="module" src="tap_u.js?v=20261220c"></script>
-<script type="module" src="zumen_u.js?v=20261220c"></script>
+<script type="module" src="design_u.js?v=20261220e"></script>
+<script type="module" src="sim_u.js?v=20261220e"></script>
+<script type="module" src="light_u.js?v=20261220e"></script>
+<script type="module" src="people_u.js?v=20261220e"></script>
+<script type="module" src="move_u.js?v=20261220e"></script>
+<script type="module" src="marks_u.js?v=20261220e"></script>
+<script type="module" src="tap_u.js?v=20261220e"></script>
+<script type="module" src="zumen_u.js?v=20261220e"></script>
 </body>
 </html>

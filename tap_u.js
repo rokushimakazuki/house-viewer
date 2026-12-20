@@ -100,9 +100,13 @@ const DOORS = P1205B ? [
   { id: 'toilet1', name: '1階トイレのドア', lv: 1, ax: 'x', c: 136.5, s0: 555.1, s1: 627.9, type: 'hinge', hinge: 's1', swing: +1 },
   { id: 'study', name: '書斎のドア', lv: 1, ax: 'y', c: 637, s0: 145.6, s1: 218.4, type: 'hinge', hinge: 's1', swing: +1 },
   { id: 'datsui', name: '脱衣所のドア', lv: 2, ax: 'y', c: 182, s0: 100, s1: 171, type: 'hinge', hinge: 's1', swing: +1 },
-  { id: 'store3', name: '収納(3)の扉', lv: 2, ax: 'y', c: 182, s0: 7.5, s1: 53, type: 'hinge', hinge: 's0', swing: +1 },
+  // 12/20：収納(3)は洗面所側の戸をやめて、東の奥を脱衣所から使う小さな収納に（u.html の senmenStorage）。開き方は仮
+  { id: 'store3', name: '脱衣所の小さな収納の扉', lv: 2, ax: 'x', c: 92.25, s0: 145, s1: 177, type: 'hinge', hinge: 's0', swing: +1 },
   { id: 'bath', name: '浴室の戸', lv: 2, ax: 'x', c: 182, s0: 101, s1: 175, type: 'hinge', hinge: 's0', swing: +1 },
-  { id: 'toilet2', name: '2階トイレの引き戸', lv: 2, ax: 'y', c: 273, s0: 238, s1: 318, type: 'slide', dir: +1, side: +1 },
+  // 12/20：トイレの西の小部屋を収納に（u.html の toilet2Storage）。トイレの入口は収納との間の壁（x=273）の東へ
+  { id: 'toilet2', name: '2階トイレの引き戸', lv: 2, ax: 'y', c: 273, s0: 278, s1: 350, type: 'slide', dir: +1, side: +1 },
+  { id: 'store2a', name: '2階の収納（トイレの西）の引違い戸', lv: 2, ax: 'y', c: 273, s0: 190, s1: 229, type: 'slide', dir: +1, side: +1 },
+  { id: 'store2b', name: '2階の収納（トイレの西）の引違い戸', lv: 2, ax: 'y', c: 273, s0: 226, s1: 265, type: 'slide', dir: -1, side: +1, track: 1 },
   { id: 'room2', name: '洋室2の引き戸', lv: 2, ax: 'y', c: 273, s0: 420, s1: 502, type: 'slide', dir: +1, side: +1 },
   { id: 'room1', name: '洋室1の引き戸', lv: 2, ax: 'y', c: 364, s0: 331, s1: 411, type: 'slide', dir: +1, side: -1 },
   { id: 'room3', name: '洋室3の引き戸', lv: 2, ax: 'x', c: 682.5, s0: 277.6, s1: 354.9, type: 'slide', dir: -1, side: -1 },
@@ -138,7 +142,7 @@ function buildDoor(D) {
     D.apply = (f) => { pv.rotation.y = D.ang * f; };
     g.add(pv);
   } else {
-    const off = D.side * (0.05 + TH / 2 + 0.008);   // 壁の面の外（アウトセット）
+    const off = D.side * (0.05 + TH / 2 + 0.008 + (D.track || 0) * (TH + 0.006));   // 壁の面の外（アウトセット）。track＝引違いの手前のレール
     const w = W + 0.04, m = leaf(w); const p0 = at((D.s0 + D.s1) / 2, off); m.position.copy(p0).setY(y0 + DH / 2);
     const k = new THREE.Mesh(D.ax === 'x' ? new THREE.BoxGeometry(0.03, 0.3, 0.025) : new THREE.BoxGeometry(0.025, 0.3, 0.03), knobMat);
     m.add(k); k.position.copy(ax.clone().multiplyScalar(-D.dir * (w / 2 - 0.06))).addScaledVector(nm, D.side * 0.025).setY(1.0 - DH / 2);
