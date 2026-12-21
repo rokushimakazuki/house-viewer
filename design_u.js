@@ -188,6 +188,35 @@ if (!TOPS[topSel]) topSel = 'pattern';
 const OAK = 'oak_wood_planks';   // 写真の木（パターンと候補の両方で使う）
 export const PATTERNS = {
   orig: { name: 'はじめの色' },
+  // ---- 12/21 インテリアコーディネートの提案（3案）。家じゅうの色に加えて、部屋ごとのアクセント壁（parts）・カーテン・家具の色までそろえる ----
+  // parts のキー：wall|ACC|面の名前（下の FACES）＝その壁の面だけ、wall|ROOM|washitsu＝和室の壁ぜんぶ
+  q1: { name: '★提案A グレージュ×ウォールナット（いちばんのおすすめ）',
+    note: '床とドアを永大スキスムSのライトグレージュでそろえ、下り天井・階段・小上がりはショコラブラウン（ウォールナット色）で引きしめる。キッチンはSTEDIA ルオントグレージュ＋天板ルイスグレー。テレビの壁は石目ベージュ（エコカラット調・オプション）。寝室の頭側の壁はモカ、子ども部屋は1面だけくすみ色、トイレ・洗面・書斎にもアクセントの壁',
+    floor: ['wood', OAK, 0xbbac94, 1.0], wall: ['cloth', 0xd9d3c9], ceiling: ['cloth', 0xe3e0da], accent: ['stone', 0xa89b88],
+    woodceil: ['wood', OAK, 0x644732, 1.0], tread: ['wood', OAK, 0x644732, 1.0], riser: ['wood', OAK, 0x644732, 1.0], oriage: ['wood', OAK, 0x6a4a34, 1.0],
+    kitchen: ['concrete', 0x9f968e, 0.5], counter: ['plain', 0xe8e5e0, 0.3], door: ['wood', OAK, 0xc3bbac, 1.0], baseboard: 0xc3bbac, frame: 0x262728, steel: 0x1c1d1e,
+    sofa: ['plain', 0xb3a78f, 1.0], rug: ['tint', 0xffe2b8, 2.0], table: ['wood', OAK, 0x5c3c2a, 1.1], chair_seat: ['plain', 0x9a6a42, 0.62], chair_wood: ['plain', 0x1f1f20, 0.45],
+    tatami: ['ryukyu', 0xbab6a8], curtain: ['plain', 0xcbc2b4, 1.0], siding: 0x898177, roof: 0x2b2c2e, soffit: 0x847868,
+    parts: { 'wall|ACC|bed3': ['cloth', 0x8f7a68], 'wall|ACC|kid1': ['cloth', 0xa9b4bb], 'wall|ACC|kid2': ['cloth', 0xb7bea9], 'wall|ACC|toil1': ['stone', 0x6f655d],
+      'wall|ACC|toil2': ['cloth', 0x9aa391], 'wall|ACC|senmen': ['stone', 0xd2cdc5], 'wall|ACC|shosai': ['cloth', 0x3d4f63], 'wall|ROOM|washitsu': ['cloth', 0xe2d8c3] } },
+  q2: { name: '★提案B 白×明るいオーク×黒（湘南ナチュラル）',
+    note: '白い壁・白木目のドア（スキスムS ハーモニックホワイト）に、床と木の部分をネイキッドライトでそろえて、吹抜けの光を家じゅうに回す。テレビの壁は明るい木のルーバー（オプション）、キッチンはSTEDIA トワルグレー＋天板グレインホワイト。黒は窓の枠・椅子の脚・照明に少しだけ。ソファはくすみグリーンで、寝室はくすみブルー、子ども部屋はセージとサンド',
+    floor: ['wood', OAK, 0xb59264, 1.0], wall: ['cloth', 0xe0ded9], ceiling: ['cloth', 0xe6e4e0], accent: ['louver', 0xa57a52],
+    woodceil: ['wood', OAK, 0xceac7e, 1.0], tread: ['wood', OAK, 0xceac7e, 1.0], riser: ['wood', OAK, 0xceac7e, 1.0], oriage: ['wood', OAK, 0xc8a47a, 0.9],
+    kitchen: ['concrete', 0xbfc0bb, 0.5], counter: ['plain', 0xffffff, 0.3], door: ['wood', OAK, 0xdfdcd4, 1.0], baseboard: 0xdfdcd4, frame: 0x262728, steel: 0x1c1d1e,
+    sofa: ['plain', 0x7f8a76, 1.0], rug: ['tint', 0xfff4e2, 2.6], table: ['wood', OAK, 0xb08a60, 1.0], chair_seat: ['plain', 0xb9bab8, 0.62], chair_wood: ['plain', 0x1f1f20, 0.45],
+    tatami: ['ryukyu', 0xc2aa7c], curtain: ['plain', 0xe9e5dc, 1.0], siding: 0xf8f9f3, roof: 0x2b2c2e, soffit: 0xd8ccbc,
+    parts: { 'wall|ACC|bed3': ['cloth', 0x8d9aa3], 'wall|ACC|kid1': ['cloth', 0xb8c0ae], 'wall|ACC|kid2': ['cloth', 0xd8c8b0], 'wall|ACC|toil1': ['cloth', 0x3d4f63],
+      'wall|ACC|toil2': ['cloth', 0xb8c0ae], 'wall|ACC|senmen': ['stone', 0xdedbd5], 'wall|ACC|shosai': ['cloth', 0x8f9a86], 'wall|ROOM|washitsu': ['cloth', 0xe4ddcf] } },
+  q3: { name: '★提案C チャコール×グレージュ（ホテルライク）',
+    note: '床はスキスムT モカベージュオーク（明るめのグレージュでほこりが目立ちにくい）、ドアはノーブルグレー。濃い色は目線より上と縦の面だけ：下り天井はチャコール、テレビの壁は石目ダークグレー（エコカラット調・オプション）、キッチンはSTEDIA ロッシュチャコールに天板はグレーの大理石（オプション）。寝室の頭側はチャコールでホテルのように。テーブルは汚れに強いセラミック',
+    floor: ['wood', OAK, 0xa2968d, 1.0], wall: ['cloth', 0xcac6c0], ceiling: ['cloth', 0xd8d5d0], accent: ['stone', 0x4a4b4e],
+    woodceil: ['cloth', 0x4a4a4b], tread: ['wood', OAK, 0x644732, 1.0], riser: ['wood', OAK, 0x644732, 1.0], oriage: ['wood', OAK, 0x6a4a34, 1.0],
+    kitchen: ['concrete', 0x49463d, 0.5], counter: ['marble', 0x8d8c89, 0xe0dfda], door: ['plain', 0xbebfba, 0.55], baseboard: 0xbebfba, frame: 0x262728, steel: 0x1c1d1e,
+    sofa: ['plain', 0x8e8a84, 1.0], rug: ['tint', 0x8a8a8a], table: ['concrete', 0x4a4b4d, 0.6], chair_seat: ['plain', 0xb3a99b, 0.62], chair_wood: ['plain', 0x1f1f20, 0.45],
+    tatami: ['ryukyu', 0xbab6a8], curtain: ['plain', 0xb8b4ad, 1.0], siding: 0x575855, roof: 0x1e1f21, soffit: 0x865841,
+    parts: { 'wall|ACC|bed3': ['cloth', 0x4a4a4b], 'wall|ACC|kid1': ['cloth', 0xa9b3b8], 'wall|ACC|kid2': ['cloth', 0xcdbab0], 'wall|ACC|toil1': ['stone', 0x4a4b4e],
+      'wall|ACC|toil2': ['cloth', 0xb8afa3], 'wall|ACC|senmen': ['stone', 0xa6a5a1], 'wall|ACC|shosai': ['cloth', 0x4a4a4b], 'wall|ROOM|washitsu': ['cloth', 0xd8d1c4] } },
   p1: { name: '① グレー×木の床', note: '薄いグレーのクロス、オークの挽き板の床、テレビの壁はグレーの石目タイル（エコカラット調）、キッチンはコンクリート調、扉は濃いグレー（写真1の雰囲気）',
     floor: ['wood', 'oak_wood_planks', 0xa57a52, 1.1], wall: ['cloth', 0xb6b4b0], ceiling: ['cloth', 0xc8c6c2], accent: ['stone', 0x76787b], woodceil: ['wood', 'oak_wood_planks', 0x5e4330, 1.2],
     oriage: ['wood', 'oak_wood_planks', 0x7a5a40, 1.1], tread: 0x5e4029, riser: 0x4e3626, kitchen: ['concrete', 0x75777a, 1.3], counter: ['concrete', 0x86888b, 1.1], door: 0x393b3e, frame: 0x262728,
@@ -273,7 +302,10 @@ const WOODS = [['白木（明るい）', ['wood', OAK, W_LIGHT, 0.9]], ['ナチ�
   ['ウォールナット', ['wood', OAK, W_WAL, 1.1]], ['ダークブラウン', ['wood', OAK, W_DARK, 1.1]], ['グレージュ塗装', ['plain', 0xb3aa9c, 0.6]], ['白', ['plain', 0xe8e5df, 0.6]], ['黒', ['plain', 0x262626, 0.6]]];
 const CLOTHS = [['白', ['cloth', 0xdedcd8]], ['オフホワイト（生成り）', ['cloth', 0xe4ddcf]], ['薄いグレー', ['cloth', 0xb6b4b0]], ['グレージュ', ['cloth', 0xc4bbad]], ['ベージュ', ['cloth', 0xcdbfa6]],
   ['モカ', ['cloth', 0x8f7a68]], ['濃いグレー', ['cloth', 0x7d7b78]], ['チャコール', ['cloth', 0x4a4a4b]], ['くすみグリーン（セージ）', ['cloth', 0x8f9a86]], ['ネイビー', ['cloth', 0x3d4f63]],
-  ['テラコッタ', ['cloth', 0xb06a4c]], ['白い塗り壁', ['concrete', 0xd6d3cc, 0.7]], ['コンクリート調', ['concrete', 0x9c9a96, 1.2]], ['木の羽目板', ['wood', OAK, W_NAT, 1.0]]];
+  ['テラコッタ', ['cloth', 0xb06a4c]], ['白い塗り壁', ['concrete', 0xd6d3cc, 0.7]], ['コンクリート調', ['concrete', 0x9c9a96, 1.2]], ['木の羽目板', ['wood', OAK, W_NAT, 1.0]],
+  // 12/21 提案で使う色（あとから足したので最後に。保存してある番号がずれないように）
+  ['くすみブルー', ['cloth', 0x8d9aa3]], ['淡いブルーグレー', ['cloth', 0xa9b4bb]], ['淡いセージ', ['cloth', 0xb8c0ae]], ['サンドベージュ', ['cloth', 0xd8c8b0]], ['グレージュピンク', ['cloth', 0xcdbab0]],
+  ['石目・ダークグレー（エコカラット調）', ['stone', 0x4a4b4e]], ['石目・グレージュ（エコカラット調）', ['stone', 0x6f655d]], ['タイル調・白', ['stone', 0xdedbd5]]];
 const FABRIC = (pal) => pal.map(([n, c]) => [n, ['plain', c, 1.0]]);
 export const CHOICES = {
   floor: { label: '床', opts: [['ハーモニックホワイト', ['wood', OAK, 0xcac5bc, 1.0], '標準：永大 スキスムS（シート）'], ['ライトグレージュ', ['wood', OAK, 0xbbac94, 1.0], '標準：永大 スキスムS（シート）'], ['パールペール', ['wood', OAK, 0xc4aa81, 1.0], '標準：永大 スキスムS（シート）'], ['ネイキッドライト', ['wood', OAK, 0xb59264, 1.0], '標準：永大 スキスムS（シート）'], ['グレースミディアム', ['wood', OAK, 0xa46f3d, 1.0], '標準：永大 スキスムS（シート）'], ['ショコラブラウン', ['wood', OAK, 0x634632, 1.0], '標準：永大 スキスムS（シート）'], ['ディープブラック', ['wood', OAK, 0x43352a, 1.0], '標準：永大 スキスムS（シート）'], ['ブリーチメープル', ['wood', OAK, 0xccc7be, 1.0], '標準：永大 スキスムT（シート）'], ['ティンバーハート', ['wood', OAK, 0xb19476, 1.0], '標準：永大 スキスムT（シート）'], ['オーガニックペカン', ['wood', OAK, 0xbaa583, 1.0], '標準：永大 スキスムT（シート）'], ['モスオーク', ['wood', OAK, 0x896a4d, 1.0], '標準：永大 スキスムT（シート）'], ['ボールドチーク', ['wood', OAK, 0x826a57, 1.0], '標準：永大 スキスムT（シート）'], ['ホワイトアカシア', ['wood', OAK, 0xc6c1b3, 1.0], '標準：永大 スキスムT（シート）'], ['パールグレーペカン', ['wood', OAK, 0xb7a99c, 1.0], '標準：永大 スキスムT（シート）'], ['モカベージュオーク', ['wood', OAK, 0xa2968d, 1.0], '標準：永大 スキスムT（シート）'], ['ホワイト（アッシュ柄）', ['wood', OAK, 0xbfbab0, 1.0], '標準：ウッドワン コンビットリアージュ152'], ['ペール（メープル柄）', ['wood', OAK, 0xc6a981, 1.0], '標準：ウッドワン コンビットリアージュ152'], ['ライトクリア（オーク柄）', ['wood', OAK, 0xb89665, 1.0], '標準：ウッドワン コンビットリアージュ152'], ['ライトブラウン（ブラックチェリー柄）', ['wood', OAK, 0x936237, 1.0], '標準：ウッドワン コンビットリアージュ152'], ['ダークブラウン（ウォールナット柄）', ['wood', OAK, 0x512f21, 1.0], '標準：ウッドワン コンビットリアージュ152'], ['ショコラブラック（オーク柄）', ['wood', OAK, 0x433530, 1.0], '標準：ウッドワン コンビットリアージュ152'], ['グレージュ（オーク柄）', ['wood', OAK, 0x7f6e62, 1.0], '標準：ウッドワン コンビットリアージュ152'], ['ライトグレージュ（チョークドオーク柄）', ['wood', OAK, 0xab977c, 1.0], '標準：ウッドワン コンビットリアージュ152'], ['ナットホワイト', ['wood', OAK, 0xbcb2a4, 1.0], '標準：ウッドワン コンビットリアージュ152'], ['ナットブラウン', ['wood', OAK, 0x896c53, 1.0], '標準：ウッドワン コンビットリアージュ152'], ['ヒッコリーブラック', ['wood', OAK, 0x1f1e23, 1.0], '標準：ノダ カナエルEフロア'], ['ウォールナットダーク', ['wood', OAK, 0x4a3a2f, 1.0], '標準：ノダ カナエルEフロア'], ['チェリーミディアム', ['wood', OAK, 0x866240, 1.0], '標準：ノダ カナエルEフロア'], ['オークライト', ['wood', OAK, 0xae9254, 1.0], '標準：ノダ カナエルEフロア'], ['メープルペール', ['wood', OAK, 0xb99972, 1.0], '標準：ノダ カナエルEフロア'], ['メープルミルキー', ['wood', OAK, 0xb9a99f, 1.0], '標準：ノダ カナエルEフロア'], ['オークグレージュ', ['wood', OAK, 0x817b62, 1.0], '標準：ノダ カナエルEフロア'], ['アッシュホワイト', ['wood', OAK, 0xc6c3be, 1.0], '標準：ノダ カナエルEフロア'], ['オークキャメルライト', ['wood', OAK, 0xa8926d, 1.0], '標準：ノダ カナエルEフロア'], ['ブラックチェリー', ['wood', OAK, 0x8e6546, 1.1], '標準：朝日ウッドテック ライブナチュラル（天然木）'], ['シカモア', ['wood', OAK, 0xbbaa91, 1.1], '標準：朝日ウッドテック ライブナチュラル（天然木）'], ['ハードメイプル', ['wood', OAK, 0x9f856a, 1.1], '標準：朝日ウッドテック ライブナチュラル（天然木）'], ['ブラックウォルナット', ['wood', OAK, 0x745843, 1.1], '標準：朝日ウッドテック ライブナチュラル（天然木）'], ['バーチ', ['wood', OAK, 0xb6987d, 1.1], '標準：朝日ウッドテック ライブナチュラル（天然木）'], ['オーク', ['wood', OAK, 0x8b6f50, 1.1], '標準：朝日ウッドテック ライブナチュラル（天然木）'], ['ヘリンボーン（オーク）', ['herring', W_NAT], '標準外（イメージ）'], ['ヘリンボーン（ウォールナット）', ['herring', W_WAL], '標準外（イメージ）'], ['グレーのタイル', ['tile', 0x6f6b67], '標準外（イメージ）'], ['モルタル調', ['concrete', 0x63625f, 1.2], '標準外（イメージ）']] },
@@ -300,6 +332,7 @@ export const CHOICES = {
   rug: { label: 'ラグ', opts: [['グレー', ['tint', 0xffffff]], ['濃いグレー', ['tint', 0x8a8a8a]], ['ライトグレー', ['tint', 0xffffff, 1.7]], ['ベージュ', ['tint', 0xffe2b8, 2.0]], ['アイボリー', ['tint', 0xfff4e2, 2.6]], ['くすみグリーン', ['tint', 0xc8dcb4, 1.5]], ['ネイビー', ['tint', 0x8aa0c8, 0.9]], ['テラコッタ', ['tint', 0xffa880, 1.8]]] },
   siding: { label: '外壁', opts: [['メレホワイト', ['siding', 0xaeaba2], '標準：ニチハ COOL イルミオ（16mm）'], ['メレグレー', ['siding', 0x898177], '標準：ニチハ COOL イルミオ（16mm）'], ['メレブラウン', ['siding', 0x816556], '標準：ニチハ COOL イルミオ（16mm）'], ['メレブラック', ['siding', 0x575855], '標準：ニチハ COOL イルミオ（16mm）'], ['イルミオホワイト', ['siding', 0xf8f9f3], '標準：ニチハ COOL イルミオ（16mm）'], ['イルミオアイボリー', ['siding', 0xf6efdf], '標準：ニチハ COOL イルミオ（16mm）'], ['イルミオライトグレー', ['siding', 0xd0cfd7], '標準：ニチハ COOL イルミオ（16mm）'], ['イルミオネイビー', ['siding', 0x2c3c4c], '標準：ニチハ COOL イルミオ（16mm）'], ['イルミオブラック', ['siding', 0x43464d], '標準：ニチハ COOL イルミオ（16mm）'], ['スティルMGアッシュホワイト', ['siding', 0xb0acaa], '標準：ニチハ Fu-ge プレミアム（一部）'], ['スティルMGブラウン', ['siding', 0x7c564c], '標準：ニチハ Fu-ge プレミアム（一部）'], ['スティルMGアッシュブラウン', ['siding', 0x535258], '標準：ニチハ Fu-ge プレミアム（一部）'], ['スティルMGブラック', ['siding', 0x4f535c], '標準：ニチハ Fu-ge プレミアム（一部）'], ['カルナウッド ホワイトアッシュ', ['siding', 0xeee7d6], '標準：ニチハ Fu-ge プレミアム（一部）'], ['カルナウッド ミディアムブラウン', ['siding', 0x755b4f], '標準：ニチハ Fu-ge プレミアム（一部）'], ['カルナウッド ダークブラウン', ['siding', 0x4c4241], '標準：ニチハ Fu-ge プレミアム（一部）'], ['カルナウッド カーボンブラック', ['siding', 0x383638], '標準：ニチハ Fu-ge プレミアム（一部）'], ['カルナウッド スモークシルバー', ['siding', 0x7c7465], '標準：ニチハ Fu-ge プレミアム（一部）'], ['カルナウッド ダークグリーン', ['siding', 0x494f48], '標準：ニチハ Fu-ge プレミアム（一部）'], ['レセピMGホワイト', ['siding', 0xccc2b8], '標準：ニチハ Fu-ge プレミアム（一部）'], ['レセピMGチャコール', ['siding', 0x635957], '標準：ニチハ Fu-ge プレミアム（一部）'], ['レセピMGネロ', ['siding', 0x393536], '標準：ニチハ Fu-ge プレミアム（一部）'], ['レセピMGネイビー', ['siding', 0x34373e], '標準：ニチハ Fu-ge プレミアム（一部）']] },
   soffit: { label: '軒天', opts: [['シェルホワイト', ['plain', 0xf9f3e3, 0.8], '標準：ニチハ 軒天12 スチップル調'], ['ナチュラルベージュ', ['plain', 0xd8ccbc, 0.8], '標準：ニチハ 軒天12 スチップル調'], ['ナチュラルブラックⅡ', ['plain', 0x22231e, 0.8], '標準：ニチハ 軒天12 スチップル調'], ['ナチュラルオーカー', ['plain', 0x413527, 0.8], '標準：ニチハ 軒天12 スチップル調'], ['ナチュラルマルベリー', ['plain', 0x847868, 0.8], '標準：ニチハ 軒天12 スチップル調'], ['ティンバーベージュ（OP）', ['plain', 0xa57b4d, 0.8], 'オプション：ニチハ 軒天12 木目調'], ['ティンバーブラウン（OP）', ['plain', 0x865841, 0.8], 'オプション：ニチハ 軒天12 木目調'], ['ティンバーチャコール（OP）', ['plain', 0x3d3531, 0.8], 'オプション：ニチハ 軒天12 木目調']] },
+  curtain: { label: 'カーテン（リビング・自分たちで用意）', opts: FABRIC([['白（リネン調）', 0xe9e5dc], ['生成り', 0xddd3c2], ['グレージュ', 0xcbc2b4], ['ライトグレー', 0xb8b4ad], ['チャコール', 0x55534f], ['くすみグリーン', 0x8f9a86], ['ネイビー', 0x3d4f63]]) },
   frame: { label: '窓の枠（標準仕様書に記載なし・イメージ）', opts: [['黒', ['plain', 0x262728, 0.45]], ['白', ['plain', 0xe6e3dd, 0.45]], ['ブロンズ', ['plain', 0x5a4a3c, 0.45]], ['シルバー', ['metal', 0xb5b8bb]]] },
 };
 let OVR = {};
@@ -340,6 +373,7 @@ function applyPattern(m, p) {
 
 let current = 'orig';
 try { current = localStorage.getItem('design_u') || 'orig'; } catch (e) { /* 使えないときは、はじめの色 */ }
+{ const q = new URLSearchParams(location.search).get('design'); if (q && PATTERNS[q]) current = q; }   // 12/21：?design=q1 で、その雰囲気で開く（提案のページから）
 if (!PATTERNS[current]) current = 'orig';
 const KEYS = [...new Set(['floor', 'wall', 'ceiling', 'accent', 'woodceil', 'tread', 'oriage', 'riser', 'kitchen', 'counter', 'door', 'frame', 'steel', 'baseboard', 'siding', 'roof', 'soffit', ...Object.keys(CHOICES)])];
 function applyAll() {
@@ -484,23 +518,84 @@ function splitPart(mesh, key) {
   mesh.add(part); (mesh.userData.parts ||= {})[key] = part;
   return part;
 }
+// ---- 部屋ごとのアクセント壁（12/21 提案）：パターンの parts と、タップで選んだ面（PARTS）----
+// 壁の三角形が長い（1階の西の壁は端から端まで1枚など）ので、切り出さずに、壁の面の 3mm 手前に「クロスの板」を重ねて貼る。
+// [名前, 軸（x＝東西を向く面・y＝南北を向く面）, 面の位置, 始まり, 終わり, 階, 部屋の側（+1＝東か南）]  平面図の cm。窓やドアのない面だけ
+const FACES = {
+  bed3: ['寝室（洋室3）のベッドの頭側の壁', 'x', 948, 7.5, 359, 2, -1],
+  kid1: ['洋室1の東の壁', 'x', 586.5, 369, 629.5, 2, -1],
+  kid2: ['洋室2の東の壁', 'x', 677.5, 7.5, 268, 2, -1],
+  toil1: ['1階トイレの奥の壁', 'x', 7.5, 551, 632, 1, +1],
+  toil2: ['2階トイレの奥の壁', 'x', 404.5, 187, 268, 2, -1],
+  senmen: ['洗面所の鏡の壁', 'x', 7.5, 187, 359, 2, +1],
+  shosai: ['書斎の机の前の壁', 'y', 811.5, 7.5, 220, 1, -1],
+};
+const accG = new THREE.Group(); accG.name = 'accent_walls';
+const accM = {};
+function accentWalls(d, specOf) {
+  if (!accG.parent) {
+    let base = null; d.rig.traverse((o) => { if (!base && o.isMesh && o.material && o.material.name === 'wall' && !o.userData.partKey) base = o; });
+    if (!base) return;
+    for (const id in FACES) {
+      const [, ax, c, s0, s1, fl, side] = FACES[id];
+      const y0 = fl === 1 ? 0.59 : 3.59, H = 2.4, W = (s1 - s0) / 100;
+      const g = new THREE.PlaneGeometry(W, H);
+      const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * W, uv.getY(i) * H);   // uv は m 単位（クロスの模様の大きさを壁とそろえる）
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial());
+      const mid = (s0 + s1) / 2, off = side * 0.003;
+      if (ax === 'x') { m.position.set(L(c) + off, y0 + H / 2, LZ(mid)); m.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2; }
+      else { m.position.set(L(mid), y0 + H / 2, LZ(c) + off); m.rotation.y = side > 0 ? 0 : Math.PI; }
+      m.receiveShadow = true; m.visible = false;
+      m.userData.partKey = 'wall|ACC|' + id; m.userData.base = base; m.userData.noOcc = true;
+      accG.add(m); accM[id] = m;
+    }
+    d.rig.add(accG);
+  }
+  // ドアと同じく、案E6 の家を見ているときだけ（ほかの間取りでは壁の位置が違う）
+  const v = d.state && d.state.v; accG.visible = !v || v.startsWith('U1205B');
+  const baked = !!state0.baked;
+  for (const id in accM) {
+    const o = accM[id], sp = specOf('wall|ACC|' + id);
+    if (!sp) { o.visible = false; continue; }
+    const tag = sp.tag + (baked ? 'b' : '');
+    if (o.userData.opt !== tag) {
+      const m = baked ? new THREE.MeshBasicMaterial() : new THREE.MeshStandardMaterial();
+      m.name = 'wallpart'; applySpec(m, sp.s, 'wall');
+      if (m.isMeshBasicMaterial) { m.normalMap = null; m.bumpMap = null; m.roughnessMap = null; m.color.multiplyScalar(0.86); }
+      m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; m.needsUpdate = true;
+      o.material.dispose(); o.material = m; o.userData.opt = tag;
+    }
+    o.visible = true;
+  }
+}
+const state0 = { baked: false };
 function applyParts(d) {
+  const pp = PATTERNS[current].parts || {}, cw = CHOICES.wall;
+  // その面の色：タップで選んだもの → パターンの提案 → なし
+  const specOf = (key) => {
+    const i = PARTS[key]; if (i != null && cw.opts[i]) return { s: cw.opts[i][1], tag: 'u' + i };
+    return pp[key] ? { s: pp[key], tag: current } : null;
+  };
   const bases = [];
   d.rig.traverse((o) => { if (o.isMesh && !o.userData.partKey && PART_MATS.includes(o.material.name)) bases.push(o); });
+  state0.baked = bases.some((o) => o.material.isMeshBasicMaterial);
+  const keys = [...new Set([...Object.keys(PARTS), ...Object.keys(pp)])].filter((k) => !k.includes('|ACC|'))
+    .sort((a, b) => (a.includes('|ROOM|') ? 1 : 0) - (b.includes('|ROOM|') ? 1 : 0));
   for (const mesh of bases) {
-    const keys = Object.keys(PARTS).sort((a, b) => (a.includes('|ROOM|') ? 1 : 0) - (b.includes('|ROOM|') ? 1 : 0));
     for (const key of keys) {
       if (!key.startsWith(mesh.material.name + '|')) continue;
-      const part = (mesh.userData.parts && mesh.userData.parts[key]) || splitPart(mesh, key); if (!part) continue;
-      const i = PARTS[key], c = CHOICES[mesh.material.name];
-      if (i == null || !c.opts[i]) { part.material = mesh.material; continue; }
-      if (part.userData.opt !== i || part.material === mesh.material) {
-        const m = mesh.material.clone(); m.name = 'wallpart'; m.userData = {}; applySpec(m, c.opts[i][1], mesh.material.name);
-        part.material = m; part.userData.opt = i;
+      const sp = specOf(key);
+      const part = (mesh.userData.parts && mesh.userData.parts[key]) || (sp && splitPart(mesh, key)); if (!part) continue;
+      if (!sp) { part.material = mesh.material; continue; }
+      if (part.userData.opt !== sp.tag || part.material === mesh.material) {
+        const m = mesh.material.clone(); m.name = 'wallpart'; m.userData = {}; applySpec(m, sp.s, mesh.material.name);
+        if (m.isMeshBasicMaterial) { m.normalMap = null; m.bumpMap = null; m.roughnessMap = null; m.needsUpdate = true; }   // 写真風の光の材料は凹凸の画像を持てない（applyAll と同じ）
+        part.material = m; part.userData.opt = sp.tag;
       }
     }
-    for (const key in (mesh.userData.parts || {})) if (!(key in PARTS)) mesh.userData.parts[key].material = mesh.material;   // 元に戻した面
+    for (const key in (mesh.userData.parts || {})) if (!specOf(key)) mesh.userData.parts[key].material = mesh.material;   // 元に戻した面
   }
+  accentWalls(d, specOf);
 }
 export function setPart(key, i) {
   if (i == null) delete PARTS[key]; else PARTS[key] = i;

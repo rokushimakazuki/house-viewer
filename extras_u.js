@@ -236,6 +236,7 @@ export function initExtras(ctx) {
   // カーテン（リビング南の掃き出し窓。開いた状態は両脇に寄せる）
   const WIN = { x0: PX(645.5), x1: PX(901.5), z: PZ(637) - 0.17 };
   const curtainM = new THREE.MeshStandardMaterial({ color: 0xd8cfc2, roughness: 1, side: THREE.DoubleSide });
+  curtainM.name = 'curtain';   // 12/21：雰囲気（design_u.js）とタップで色を変えられるように
   const curtain = new THREE.Group(); interior.add(curtain);
   let curtainClosed = false, curtainHead = 2.2;
   function panel(xa, xb, y0, y1, folds) {
