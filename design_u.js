@@ -68,6 +68,7 @@ function woodCanvas(key, draw, rx = 1, ry = 1, rot = 0) {
   img.src = 'assets/tex/oak_wood_planks_diff.jpg';
   return (cache[key] = t);
 }
+const paleOak = (rp) => woodCanvas('paleoak' + rp, (g, img) => { g.drawImage(img, 0, 0, 1024, 1024); g.globalAlpha = 0.72; g.fillStyle = '#a2754f'; g.fillRect(0, 0, 1024, 1024); g.globalAlpha = 1; }, rp, rp);
 // ヘリンボーン張り：幅9cm・長さ36cm の板。1枚の絵＝72cm 角（板 8枚分で繰り返す）、床に 45° で貼る
 const herringTex = () => woodCanvas('herring', (g, img) => {
   const w = 128, L = 4 * w, r = rnd(17);
@@ -194,7 +195,7 @@ export const PATTERNS = {
     note: '床とドアを永大スキスムSのライトグレージュでそろえ、下り天井・階段・小上がりはショコラブラウン（ウォールナット色）で引きしめる。キッチンはSTEDIA ルオントグレージュ＋天板ルイスグレー。テレビの壁は石目ベージュ（エコカラット調・オプション）。寝室の頭側の壁はモカ、子ども部屋は1面だけくすみ色、トイレ・洗面・書斎にもアクセントの壁',
     floor: ['wood', OAK, 0xbbac94, 1.0], wall: ['cloth', 0xd9d3c9], ceiling: ['cloth', 0xe3e0da], accent: ['stone', 0xa89b88],
     woodceil: ['wood', OAK, 0x644732, 1.0], tread: ['wood', OAK, 0x644732, 1.0], riser: ['wood', OAK, 0x644732, 1.0], oriage: ['wood', OAK, 0x6a4a34, 1.0],
-    kitchen: ['concrete', 0x9f968e, 0.5], counter: ['plain', 0xe8e5e0, 0.3], door: ['wood', OAK, 0xc3bbac, 1.0], baseboard: 0xc3bbac, frame: 0x262728, steel: 0x1c1d1e,
+    kitchen: ['concrete', 0x9f968e, 0.5], counter: ['plain', 0xe8e5e0, 0.3], door: ['wood', OAK, 0xc3bbac, 0.35], baseboard: 0xc3bbac, frame: 0x262728, steel: 0x1c1d1e,
     sofa: ['plain', 0xb3a78f, 1.0], rug: ['tint', 0xffe2b8, 2.0], table: ['wood', OAK, 0x5c3c2a, 1.1], chair_seat: ['plain', 0x9a6a42, 0.62], chair_wood: ['plain', 0x1f1f20, 0.45],
     tatami: ['ryukyu', 0xbab6a8], curtain: ['plain', 0xcbc2b4, 1.0], siding: 0x898177, roof: 0x2b2c2e, soffit: 0x847868,
     parts: { 'wall|ACC|bed3': ['cloth', 0x8f7a68], 'wall|ACC|kid1': ['cloth', 0xa9b4bb], 'wall|ACC|kid2': ['cloth', 0xb7bea9], 'wall|ACC|toil1': ['stone', 0x6f655d],
@@ -203,7 +204,7 @@ export const PATTERNS = {
     note: '白い壁・白木目のドア（スキスムS ハーモニックホワイト）に、床と木の部分をネイキッドライトでそろえて、吹抜けの光を家じゅうに回す。テレビの壁は明るい木のルーバー（オプション）、キッチンはSTEDIA トワルグレー＋天板グレインホワイト。黒は窓の枠・椅子の脚・照明に少しだけ。ソファはくすみグリーンで、寝室はくすみブルー、子ども部屋はセージとサンド',
     floor: ['wood', OAK, 0xb59264, 1.0], wall: ['cloth', 0xe0ded9], ceiling: ['cloth', 0xe6e4e0], accent: ['louver', 0xa57a52],
     woodceil: ['wood', OAK, 0xceac7e, 1.0], tread: ['wood', OAK, 0xceac7e, 1.0], riser: ['wood', OAK, 0xceac7e, 1.0], oriage: ['wood', OAK, 0xc8a47a, 0.9],
-    kitchen: ['concrete', 0xbfc0bb, 0.5], counter: ['plain', 0xffffff, 0.3], door: ['wood', OAK, 0xdfdcd4, 1.0], baseboard: 0xdfdcd4, frame: 0x262728, steel: 0x1c1d1e,
+    kitchen: ['concrete', 0xbfc0bb, 0.5], counter: ['plain', 0xffffff, 0.3], door: ['wood', OAK, 0xdfdcd4, 0.35], baseboard: 0xdfdcd4, frame: 0x262728, steel: 0x1c1d1e,
     sofa: ['plain', 0x7f8a76, 1.0], rug: ['tint', 0xfff4e2, 2.6], table: ['wood', OAK, 0xb08a60, 1.0], chair_seat: ['plain', 0xb9bab8, 0.62], chair_wood: ['plain', 0x1f1f20, 0.45],
     tatami: ['ryukyu', 0xc2aa7c], curtain: ['plain', 0xe9e5dc, 1.0], siding: 0xf8f9f3, roof: 0x2b2c2e, soffit: 0xd8ccbc,
     parts: { 'wall|ACC|bed3': ['cloth', 0x8d9aa3], 'wall|ACC|kid1': ['cloth', 0xb8c0ae], 'wall|ACC|kid2': ['cloth', 0xd8c8b0], 'wall|ACC|toil1': ['cloth', 0x3d4f63],
@@ -281,7 +282,8 @@ function surface(m, spec, name) {
   const nrm = (tex, rep, k) => { m.normalMap = load(tex + '_nor', false, rep); m.normalScale && m.normalScale.set(k, k); };
   if (kind === 'wood') {
     const [, tex, col, ct] = spec;
-    m.map = load(tex + '_diff', true, rp); tint(m, tex, col); nrm(tex, rp, 0.8 * (ct || 1));
+    const pale = name === 'door' && tex === OAK && new THREE.Color(col).getHSL({}).l > 0.45;   // 白っぽいドア：写真の濃淡が強く出すぎるので、木目をやわらげる（実物の白木目に近く）
+    m.map = pale ? paleOak(rp) : load(tex + '_diff', true, rp); tint(m, tex, col); nrm(tex, rp, 0.8 * (ct || 1));
     m.roughness = name === 'floor' ? 0.7 : 0.85;   // 粗さの画像は使わない（濃くてツヤが出すぎ、空が映った）
   } else if (kind === 'concrete') {
     const [, col, ct] = spec;

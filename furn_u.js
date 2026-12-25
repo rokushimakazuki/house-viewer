@@ -813,7 +813,7 @@ function wicPipes(d) {
   const Y = 5.275;
   const rod = (x0, z0, x1, z1) => {
     const L = Math.hypot(x1 - x0, z1 - z0), m = new THREE.Mesh(new THREE.CylinderGeometry(0.0125, 0.0125, L, 12), pipe.material);
-    m.position.set((x0 + x1) / 2, Y, (z0 + z1) / 2); m.rotation.set(x0 === x1 ? Math.PI / 2 : 0, 0, x0 === x1 ? 0 : Math.PI / 2); m.castShadow = true; g.add(m);
+    m.position.set((x0 + x1) / 2, Y, (z0 + z1) / 2); m.rotation.set(x0 === x1 ? Math.PI / 2 : 0, 0, x0 === x1 ? 0 : Math.PI / 2); m.castShadow = true; m.userData.wicFixed = true; g.add(m);   // 印を付けないと、作ったパイプをまた直そうとして増え続ける
   };
   rod(PX(36), PZ(560), PX(36), PZ(806)); rod(PX(59), PZ(785), PX(217), PZ(785)); rod(PX(242), PZ(649), PX(242), PZ(802));
   const sm = shelf ? shelf.material : SM.board;

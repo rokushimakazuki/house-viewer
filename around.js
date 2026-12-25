@@ -3,6 +3,7 @@
 // 返すのは 2 つのグループ：south（「南側の隣地の低さ」の分だけ下げる）と fixed（そのまま）。
 import * as THREE from 'three';
 import { AROUND } from './around_data.js';
+import { leafMesh } from './leaf_u.js';
 
 const MX = (x) => x - 4.7775 - 0.149, MZ = (y) => y - 4.095;   // 12/17 の配置図で家が東へ 0.149m 動いた分、周りを西へずらす
 
@@ -10,7 +11,7 @@ function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79
 
 // 同じ色の面を 1 つのメッシュにまとめる（Quest で軽くするため）
 class Batch {
-  constructor() { this.m = new Map(); }
+  constructor() { this.m = new Map(); this.leaves = []; }
   tri(key, a, b, c) { let p = this.m.get(key); if (!p) this.m.set(key, p = []); p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); }
   quad(key, a, b, c, d) { this.tri(key, a, b, c); this.tri(key, a, c, d); }
   // 軸に平行でない箱：底面の 4 点（反時計・時計どちらでも）と高さ
@@ -20,6 +21,7 @@ class Batch {
     for (let i = 1; i < n - 1; i++) this.tri(key, [pts[0][0], y1, pts[0][1]], [pts[i][0], y1, pts[i][1]], [pts[i + 1][0], y1, pts[i + 1][1]]);
   }
   blob(key, c, r, sy, rand) {   // ごつごつした球（木の葉のかたまり）
+    this.leaves.push({ c, r, sy, col: key.split('|')[1] }); r *= 0.8;   // 外側は葉の板（leaf_u.js）。中は少し小さくして、すき間から見える暗い所にする
     const g = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(), p = g.attributes.position;
     const jit = new Map();
     for (let i = 0; i < p.count; i += 3) {
@@ -37,6 +39,7 @@ class Batch {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3)); g.computeVertexNormals();
       const m = new THREE.Mesh(g, matOf(key)); m.castShadow = true; m.receiveShadow = true; out.push(m);
     }
+    if (this.leaves.length) out.push(leafMesh(this.leaves));
     return out;
   }
 }
@@ -79,7 +82,7 @@ export function buildAround({ nightMats = [] } = {}) {
   const mat = (key) => {
     if (!mats.has(key)) {
       const [kind, col] = key.split('|');
-      const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(col), roughness: kind === 'roof' ? 0.8 : kind === 'leaf' ? 1 : 0.9, side: kind === 'roof' ? THREE.DoubleSide : THREE.FrontSide, flatShading: kind === 'leaf' });
+      const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(col).multiplyScalar(kind === 'leaf' ? 0.4 : 1), roughness: kind === 'roof' ? 0.8 : kind === 'leaf' ? 1 : 0.9, side: kind === 'roof' ? THREE.DoubleSide : THREE.FrontSide, flatShading: kind === 'leaf' });
       if (kind !== 'roof') m.side = THREE.DoubleSide;
       mats.set(key, m);
     }

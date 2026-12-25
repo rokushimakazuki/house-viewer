@@ -74,7 +74,7 @@
   /* 12/9：窓の高さ・テレビは 3D の窓・テレビを押して変える（操作の板からは外す） */
   #barwin, #bar .tvsel, #bar .tvonbtn { display:none !important; }
 </style>
-<script type="importmap">{"imports":{"./extras_u.js":"./extras_u.js?v=20261221a","./furn_u.js":"./furn_u.js?v=20261221a","./props_u.js":"./props_u.js?v=20261221a","./catalog_u.js":"./catalog_u.js?v=20261221a","./around.js":"./around.js?v=20261221a","./around_data.js":"./around_data.js?v=20261221a","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"./gi_u.js":"./gi_u.js?v=20261225a","./leaf_u.js":"./leaf_u.js?v=20261225a","./extras_u.js":"./extras_u.js?v=20261225a","./furn_u.js":"./furn_u.js?v=20261225a","./props_u.js":"./props_u.js?v=20261225a","./catalog_u.js":"./catalog_u.js?v=20261225a","./around.js":"./around.js?v=20261225a","./around_data.js":"./around_data.js?v=20261225a","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"}}</script>
 </head>
 <body>
 <div id="ui">
@@ -145,6 +145,7 @@
   <div id="pkinfo" style="font-size:13px;color:#c8662a;margin:2px 0 6px"></div>
   <label class="chk"><input type="checkbox" id="night">夜にする（照明をつける）</label>
   <label class="chk"><input type="checkbox" id="curt">リビングのカーテンを閉める</label>
+  <label class="chk"><input type="checkbox" id="gi" checked>本物に近い光（窓や照明の光が部屋に広がる様子。止まると仕上がる）</label>
   <label class="chk" id="bakewrap" hidden><input type="checkbox" id="bake">写真風の光（冬至の朝10時の光を前もって計算した版。読み込みが 約2MB 増える）</label>
   <label class="chk"><input type="checkbox" id="ao" checked>部屋の隅の陰り（iPhone・パソコンのみ。重いときは外す）</label>
 
@@ -244,6 +245,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { initExtras } from './extras_u.js';
 import { addSimpleFurniture } from './furn_u.js';
+import { initGI } from './gi_u.js';
 let ext = null;   // 追加機能（extras.js）
 
 // ---- モデル座標（m）。X=東、Z=南、Y=地面からの高さ。1階床は地面+0.59 ----
@@ -301,6 +303,7 @@ const sunTarget = new THREE.Object3D(); scene.add(sunTarget); sun.target = sunTa
 scene.add(sun);
 
 let envTex = null;
+const SKY_MAX = 4.4501;
 const NIGHT_BG = new THREE.Color(0x0c1220);
 const isPassthrough = () => renderer.xr.isPresenting && renderer.xr.getSession()?.environmentBlendMode !== 'opaque';
 function applyBackground() {
@@ -310,6 +313,8 @@ function applyBackground() {
 }
 new RGBELoader().load('assets/sky/sky_1k.hdr', (t) => {
   t.mapping = THREE.EquirectangularReflectionMapping;
+  // 空の写真に写っている太陽を消す（太陽は別の光で計算しているので、二重にしない。gi の計算と同じ上限）
+  const a = t.image.data, H = THREE.DataUtils; if (a instanceof Uint16Array) { for (let i = 0; i < a.length; i += 4) { const r = H.fromHalfFloat(a[i]), g = H.fromHalfFloat(a[i + 1]), b = H.fromHalfFloat(a[i + 2]); if (r > SKY_MAX || g > SKY_MAX || b > SKY_MAX) { a[i] = H.toHalfFloat(Math.min(r, SKY_MAX)); a[i + 1] = H.toHalfFloat(Math.min(g, SKY_MAX)); a[i + 2] = H.toHalfFloat(Math.min(b, SKY_MAX)); } } }
   envTex = pmrem.fromEquirectangular(t).texture;
   skyBg = t;
   applyBackground();
@@ -497,12 +502,22 @@ const NEIGHBORS = [
 ];
 const nbr = new THREE.Group(); rig.add(nbr);
 let renderHook = null;   // 暮らしの動きの「上から1・2階」は、画面を2つに分けて描く（そのときは AO なし）
-function renderFrame() { if (!renderer.xr.isPresenting && renderHook && renderHook()) return; if (!renderer.xr.isPresenting && aoOn) composer.render(); else renderer.render(scene, camera); }
+let gi = null;   // 家の中の光（gi_u.js、12/25）
+function renderFrame() {
+  const simOpen = window._sim && window._sim.isOpen && window._sim.isOpen();
+  if (gi && gi.frame(!renderer.xr.isPresenting && !simOpen)) return;
+  if (!renderer.xr.isPresenting && renderHook && renderHook()) return; if (!renderer.xr.isPresenting && aoOn) composer.render(); else renderer.render(scene, camera);
+}
 ext = initExtras({
   scene, rig, renderer, camera, composer, models, furn, nbr, NEIGHBORS, ground, state, tex, vars: VARS,
   loadModel: (k) => loadModel(k), curKey: () => curKey(), keyOf: (v, h) => keyOf(v, h), render: renderFrame,
   onNight: () => { applyBackground(); renderer.toneMappingExposure = ext.isNight() ? 1.0 : 1.1; applySun(); },
 });
+gi = initGI({ scene, rig, renderer, camera, sun, hemi, sunState, sunModelDir, sunAngles, seasonMD, isNight: () => ext.isNight(), envTex: () => envTex,
+  focus: () => { const s = window._sim; if (!s || !s.isOpen || !s.isOpen() || inside.on) return null; const v = rig.worldToLocal(orbit.target.clone()), f = s.viewFloor && s.viewFloor(); v.y = f === 2 || f === 'L' ? FL1 + 4.2 : FL1 + 1.2; return v; },
+  refresh: () => { applyBackground(); applySun(); } });
+window._gi = gi;
+$('#gi').checked = gi.on; $('#gi').onchange = () => gi.set($('#gi').checked);
 const nbrChk = document.querySelector('#nbrchk');
 nbrChk.onchange = () => { nbr.visible = nbrChk.checked; };
 // 隣地の高さ：配置図（12/17）では 南の隣地 −579〜−782、東の隣地 ±0〜+22、西の道路は北端 約−100〜南端（H-K4）−408。道路は ext.roadH で固定
@@ -571,7 +586,7 @@ const loader = new GLTFLoader();
 const loading = {};
 const keyOf = (v, h) => v + '_' + h + (state.bake ? '_B' : '');   // _B＝写真風の光（焼き付け）の版
 const curKey = () => keyOf(state.v, state.h);
-const MODEL_V = '20261221a';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
+const MODEL_V = '20261225a';   // 家のモデル（GLB）を作り直したら変える（古いモデルを端末が覚えていても、新しい方を読む）。12/5 テレビのふかし壁を伸ばした。12/8a 案E5 の GLB に入れ替えたのに版を上げ忘れ、スマホが古い改善案を出していた
 function loadModel(k) {
   const man = k.endsWith('_B') ? fetch(`${k}.json?m=${MODEL_V}`).then((r) => r.json()) : Promise.resolve(null);
   if (!loading[k]) loading[k] = man.then((mf) => new Promise((res, rej) => loader.load(`${k}.glb?m=${MODEL_V}`, (g) => {
@@ -850,11 +865,7 @@ function setBake(on) {
   showCurrent().then(() => { if (state.bake) msg('写真風の光：冬至の朝10時の光です（時刻や季節を変えても、家の中の光は変わりません）'); });
   drawHud(); if (inside.on) { label(); updateSee(); }
 }
-if (P1205B) {
-  $('#bakewrap').hidden = false;
-  $('#bake').onchange = () => setBake($('#bake').checked);
-  if (new URLSearchParams(location.search).get('bake') === '1') { $('#bake').checked = true; state.bake = true; sunState.season = '12-22'; sunState.hour = 10; applySun(); }
-}
+// 12/25：古い「写真風の光」（冬至の朝10時だけ・前の間取りで計算）は、gi_u.js の光に置き換えたので選べないようにした
 async function showCurrent() {
   const k = curKey();
   if (!models[k]) msg('読み込み中…');
@@ -1447,13 +1458,13 @@ let hudTimer = 0;
 function drawHudThrottled() { const n = performance.now(); if (n - hudTimer > 150) { hudTimer = n; drawHud(); } }
 </script>
 <!-- 更新したら ?v= をすべて新しくする（スマホに残った古いファイルと混ざらないように。importmap の側も同じ） -->
-<script type="module" src="design_u.js?v=20261221a"></script>
-<script type="module" src="sim_u.js?v=20261221a"></script>
-<script type="module" src="light_u.js?v=20261221a"></script>
-<script type="module" src="people_u.js?v=20261221a"></script>
-<script type="module" src="move_u.js?v=20261221a"></script>
-<script type="module" src="marks_u.js?v=20261221a"></script>
-<script type="module" src="tap_u.js?v=20261221a"></script>
-<script type="module" src="zumen_u.js?v=20261221a"></script>
+<script type="module" src="design_u.js?v=20261225a"></script>
+<script type="module" src="sim_u.js?v=20261225a"></script>
+<script type="module" src="light_u.js?v=20261225a"></script>
+<script type="module" src="people_u.js?v=20261225a"></script>
+<script type="module" src="move_u.js?v=20261225a"></script>
+<script type="module" src="marks_u.js?v=20261225a"></script>
+<script type="module" src="tap_u.js?v=20261225a"></script>
+<script type="module" src="zumen_u.js?v=20261225a"></script>
 </body>
 </html>

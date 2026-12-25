@@ -497,5 +497,6 @@ start();
 window._light = {
   open: openBox, apply, setOcc: (set) => { if (!S) return; const k = set ? [...set].sort().join('|') : ''; if (k === S.occK) return; S.occK = k; S.occ = set; if (S.mode === 'people') apply(); },
   setMode: (m) => { if (!S) return; S.mode = m; apply(); if (box) box.querySelector('#lbm').value = m; refreshBox(); },
+  isRoomOn: (r) => !!S && roomIsOn(r), color: () => new THREE.Color(COLORS[S.K].c),
   mode: () => S && S.mode, toggleRoomAt, ROOMS, FIX, TYPES, VARS, setVar: (id, v) => S && setVar(id, v), state: () => S,
 };

@@ -1,6 +1,7 @@
 // 見た目と検討の追加機能（外まわり・周りの家の外観・夜・カーテン・見え方と日だまりの計算・Quest のメジャーと瞬間移動・比較画像）
 // 座標はすべてモデル座標（m）：X＝東、Z＝南、Y＝敷地の地面(GL)からの高さ。1階の床は +0.59
 import * as THREE from 'three';
+import { leafMesh } from './leaf_u.js';
 import { computeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { buildAround } from './around.js';
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -179,14 +180,15 @@ export function initExtras(ctx) {
 
   // 植栽（配置図の丸 3 本：南西・南東・北東）と庭のテーブル
   function tree(x, z, h, seed) {
-    const r = rng(seed), g = new THREE.Group(); g.position.set(x, 0, z);
+    const r = rng(seed), g = new THREE.Group(), L = []; g.position.set(x, 0, z);
     g.add(boxAt(new THREE.MeshStandardMaterial({ color: 0x6b5442, roughness: 0.9 }), -0.05, 0.05, 0, h * 0.6, -0.05, 0.05));
     for (let i = 0; i < 7; i++) {
       const c = new THREE.Color().setHSL(0.26 + r() * 0.07, 0.35 + r() * 0.2, 0.13 + r() * 0.08);
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.35 + r() * 0.3, 1), new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, flatShading: true }));
+      const R = 0.35 + r() * 0.3, m = new THREE.Mesh(new THREE.IcosahedronGeometry(R * 0.6, 1), new THREE.MeshStandardMaterial({ color: c.clone().multiplyScalar(0.35), roughness: 0.95 }));
       const a = r() * 6.28, d = r() * 0.45;
-      m.position.set(Math.cos(a) * d, h * 0.55 + r() * h * 0.4, Math.sin(a) * d); g.add(m);
+      m.position.set(Math.cos(a) * d, h * 0.55 + r() * h * 0.4, Math.sin(a) * d); g.add(m); L.push({ c: m.position.toArray(), r: R, sy: 1, col: c });
     }
+    g.add(leafMesh(L, seed));
     return g;
   }
   site.add(tree(-6.74, 4.44, 3.0, 21), tree(5.45, 4.21, 3.2, 22), tree(5.26, -4.94, 2.6, 23));
