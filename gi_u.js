@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { unzlibSync } from 'three/addons/libs/fflate.module.js';
 
-const VER = '20261227a';
+const VER = '20261227b';
 export const NX = 86, NY = 56, NZ = 75, CS = 0.125, G0 = [-5.3125, 0.03, -4.6];
 const NV = NX * NY * NZ;
 const q = new URLSearchParams(location.search);
