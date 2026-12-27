@@ -283,7 +283,7 @@ export function initExtras(ctx) {
     if (false) voidLights.push([l, f]);   // 2階の照明（x<0）は動かさない
     if (y < C1 - 0.3) { const cord = boxAt(new THREE.MeshStandardMaterial({ color: 0x222222 }), x - 0.004, x + 0.004, y, C1, z - 0.004, z + 0.004); fixtures.add(cord); const sh = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.18, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0x2a2a2a, side: THREE.DoubleSide })); sh.position.set(x, y + 0.04, z); fixtures.add(sh); }
   }
-  const street = new THREE.PointLight(0xfff0d8, 70, 0, 2); street.position.set(ROAD.WW + 1.25, 4.9, 0.6); lights.add(street);
+  const street = new THREE.PointLight(0xfff0d8, 70, 0, 2); street.name = 'street'; street.position.set(ROAD.WW + 1.25, 4.9, 0.6); lights.add(street);
 
   ext.setVoidCeil = (hFL) => { const y = FL1 + hFL - 0.01; for (const [l, f] of voidLights) { l.position.y = y - 0.06; f.position.y = y + 0.004; } ext.invalidate && ext.invalidate(); };
 

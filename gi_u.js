@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { unzlibSync } from 'three/addons/libs/fflate.module.js';
 
-const VER = '20261225a';
+const VER = '20261227a';
 export const NX = 86, NY = 56, NZ = 75, CS = 0.125, G0 = [-5.3125, 0.03, -4.6];
 const NV = NX * NY * NZ;
 const q = new URLSearchParams(location.search);
@@ -227,7 +227,7 @@ export function initGI(X) {   // X: { scene, rig, renderer, camera, sun, hemi, s
     const L = camIn && w ? Math.exp(s / w) : null, night = X.isNight();
     // 色合わせ（カメラのホワイトバランス）：光の色かぶりを、昼は 7割・夜は 5割だけ戻す
     if (camIn && w) { const m = (r + g + b) / 3, e = night ? 0.5 : 0.72; wbT.set(Math.pow(m / r, e), Math.pow(m / g, e), Math.pow(m / b, e)); wbT.multiplyScalar(1 / (0.2126 * wbT.x + 0.7152 * wbT.y + 0.0722 * wbT.z)); } else wbT.set(1, 1, 1);
-    if (camIn && L) expT = Math.min(night ? 22 : 16, 0.74 / L * Math.pow(L / 0.1, 0.12));
+    if (camIn && L) expT = Math.min(night ? 46 : 16, 0.74 / L * Math.pow(L / 0.1, 0.12));
     else expT = night ? 5 : 1.12 * Math.pow(Math.max(0.12, skyK), -0.45);
     return expT;
   }
@@ -344,7 +344,7 @@ export function initGI(X) {   // X: { scene, rig, renderer, camera, sun, hemi, s
     U.giOn.value = on && gi.ready ? 1 : 0; const live = !!U.giOn.value;
     renderer.toneMapping = live ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping; if (!live) { renderer.toneMappingExposure = X.isNight() ? 1 : 1.1; scene.backgroundIntensity = 1; }
     const S = window._light && window._light.state && window._light.state(); if (S) window._light.apply();
-    if (live) adapt(null); X.refresh(); wake();
+    if (live) adapt(null); else streetLight(true); X.refresh(); wake();
   }
   gi.set = (on) => { gi.on = on; try { localStorage.setItem('gi_off', on ? '0' : '1'); } catch (e) { /* 覚えられなくてもよい */ } apply(on); };
   gi.active = () => gi.on && gi.ready;
@@ -358,6 +358,7 @@ export function initGI(X) {   // X: { scene, rig, renderer, camera, sun, hemi, s
     U.giInv.value.copy(rig.matrixWorld).invert(); renderer.toneMappingExposure = 1; hemi.intensity = 0;
     if (sunE.r > 0) { const m = Math.max(sunE.r, sunE.g, sunE.b); sun.color.copy(sunE).multiplyScalar(1 / m); sun.intensity = m * (camIn ? 0.36 : 1); }
     const ph = window._light && window._light.state && window._light.state(); if (ph) ph.poolG.visible = false;
+    streetLight(!camIn);
     if (!allowStill) { adapt(dt); useSky(); wake(); return false; }
     // 影の細かさ：中にいるときは家のまわりだけを写して細かく
     const sc = sun.shadow.camera, half = camIn ? 8.6 : 20; if (sc.right !== half) { sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix(); sun.shadow.normalBias = camIn ? 0.012 : 0.03; sun.shadow.bias = camIn ? -0.00018 : -0.0004; }
@@ -373,6 +374,7 @@ export function initGI(X) {   // X: { scene, rig, renderer, camera, sun, hemi, s
     gi.n = n; return true;
   };
   let envGenSoon = false, sampling = false;
+  let street = null; function streetLight(on) { street = street || scene.getObjectByName('street'); if (street) street.intensity = on ? 70 : 0; }   // 街灯は影を作らないので、家の中にいるときは消す（壁を突き抜けて、一部の壁だけ明るくなっていた）
   gi.yAt = yAt; gi.quality = () => n; gi.info = () => ({ n, exp: U.giExp.value, out: U.giOut.value, camIn, terms: terms().map((t) => t[0]), envY: U.giEnvY.value, box: [U.giBoxA.value.toArray(), U.giBoxB.value.toArray()] });
   fetch(`gi/meta.json?v=${VER}`).then((r) => r.json()).then((m) => { meta = m; if (gi.on) compose(); }).catch((e) => { console.warn('gi', e); gi.on = false; });
   return gi;
